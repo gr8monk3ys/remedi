@@ -22,6 +22,7 @@ import "server-only";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
+import { withVerifyFullSslmode } from "./pg-sslmode";
 
 // Extend global type for development singleton
 const globalForPrisma = globalThis as unknown as {
@@ -50,7 +51,7 @@ function createPrismaClient(): PrismaClient {
   const pool =
     globalForPrisma.prismaPool ??
     new Pool({
-      connectionString: databaseUrl,
+      connectionString: withVerifyFullSslmode(databaseUrl),
       max: 3,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
