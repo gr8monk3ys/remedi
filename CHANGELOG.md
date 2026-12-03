@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.2](https://github.com/gr8monk3ys/remedi/compare/v1.5.1...v1.5.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **db:** name sslmode=verify-full for pg instead of require ([9afb06b](https://github.com/gr8monk3ys/remedi/commit/9afb06b34d0ab1be124bcbbf1567fc879d0cb91d))
+* **db:** pin sslmode=verify-full for the pg client ([#203](https://github.com/gr8monk3ys/remedi/issues/203)) ([9afb06b](https://github.com/gr8monk3ys/remedi/commit/9afb06b34d0ab1be124bcbbf1567fc879d0cb91d))
+* **seed:** merge the 16 duplicate remedies; lint scripts, e2e and seed ([#207](https://github.com/gr8monk3ys/remedi/issues/207)) ([b1d314d](https://github.com/gr8monk3ys/remedi/commit/b1d314d8a37e01b1833b4aa57778e5566b637ae4))
+* **seed:** name the surviving entry for remedies curated twice ([#206](https://github.com/gr8monk3ys/remedi/issues/206)) ([d9b14b9](https://github.com/gr8monk3ys/remedi/commit/d9b14b92bff0fe486e5404c8931001330287b305))
+
 ## [1.5.1](https://github.com/gr8monk3ys/remedi/compare/v1.5.0...v1.5.1) (2026-11-25)
 
 
