@@ -1323,7 +1323,7 @@ export const herbalRemedies = [
     usage:
       "Can be taken long-term for immune support. Traditionally simmered in soups.",
     dosage:
-      "250-500 mg extract two to three times daily or 3-6 g dried root in decoction",
+      "250-500 mg extract two to three times daily, or 9-30 g dried root per day as a decoction",
     precautions:
       "May interact with immunosuppressants. Use caution in autoimmune conditions. Avoid during acute infections with fever.",
     scientificInfo:
