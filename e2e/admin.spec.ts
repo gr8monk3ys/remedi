@@ -13,7 +13,6 @@ test.describe("Admin Panel", () => {
   test("non-admin user cannot access /admin", async ({ page }) => {
     await page.goto("/admin");
     await page.waitForLoadState("domcontentloaded");
-    const url = page.url();
     // Should redirect to sign-in, home, or show 403/404
     const bodyText = await page.locator("body").textContent();
     expect(bodyText?.length).toBeGreaterThan(0);
@@ -24,7 +23,6 @@ test.describe("Admin Panel", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Unauthenticated users should not see admin content
-    const url = page.url();
     // Either redirected or shows access denied
     const bodyText = await page.locator("body").textContent();
     expect(bodyText?.length).toBeGreaterThan(0);
@@ -45,9 +43,7 @@ test.describe("Admin Panel", () => {
       },
     ]);
 
-    let moderationApiCalled = false;
     await page.route("**/api/admin/moderation**", (route) => {
-      moderationApiCalled = true;
       route.fulfill({
         status: 200,
         contentType: "application/json",

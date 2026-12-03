@@ -52,7 +52,7 @@ async function main() {
   const missingRequired = missingEnv(REQUIRED_ENV);
   const missingRecommended = missingEnv(RECOMMENDED_ENV);
 
-  let dbOk = false;
+  let dbOk: boolean;
   try {
     await prisma.$queryRaw`SELECT 1`;
     dbOk = true;
