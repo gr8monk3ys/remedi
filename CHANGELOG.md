@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/gr8monk3ys/remedi/compare/v1.5.2...v1.5.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **seed:** restore Astragalus decoction dose to 9-30 g dried root per day ([#208](https://github.com/gr8monk3ys/remedi/issues/208)) ([211604c](https://github.com/gr8monk3ys/remedi/commit/211604cb2d6da92a37faf8be52761cd4b4c6b869))
+
 ## [1.5.2](https://github.com/gr8monk3ys/remedi/compare/v1.5.1...v1.5.2) (2026-12-03)
 
 
