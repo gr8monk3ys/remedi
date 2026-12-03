@@ -35,6 +35,11 @@ import { essentialOilRemedies } from "./remedies-essential-oils.ts";
 import { compoundRemedies } from "./remedies-compounds.ts";
 import { traditionalRemedies } from "./remedies-traditional.ts";
 import { homeopathicRemedies } from "./remedies-homeopathic.ts";
+import {
+  DUPLICATE_REMEDY_SURVIVORS,
+  resolveDuplicateRemedies,
+  type RemedySource,
+} from "./duplicate-remedies.ts";
 
 export const allNaturalRemedies = [
   ...vitaminRemedies,
@@ -54,6 +59,38 @@ export const allNaturalRemedies = [
   ...traditionalRemedies,
   ...homeopathicRemedies,
 ];
+
+type SeedNaturalRemedy = (typeof allNaturalRemedies)[number];
+
+// The same arrays as `allNaturalRemedies`, in the same order, with the file
+// each came from, so a remedy curated in two files can be resolved by name.
+export const naturalRemedySources: RemedySource<SeedNaturalRemedy>[] = [
+  { source: "remedies-vitamins", remedies: vitaminRemedies },
+  { source: "remedies-minerals", remedies: mineralRemedies },
+  { source: "remedies-herbs", remedies: herbalRemedies },
+  { source: "remedies-herbs-extended", remedies: extendedHerbalRemedies },
+  { source: "remedies-amino-acids", remedies: aminoAcidRemedies },
+  { source: "remedies-adaptogens", remedies: adaptogenRemedies },
+  { source: "remedies-probiotics", remedies: probioticRemedies },
+  { source: "remedies-specialty", remedies: specialtyRemedies },
+  { source: "remedies-foods", remedies: foodRemedies },
+  { source: "remedies-additional", remedies: additionalRemedies },
+  { source: "remedies-tcm", remedies: tcmRemedies },
+  { source: "remedies-ayurvedic", remedies: ayurvedicRemedies },
+  { source: "remedies-essential-oils", remedies: essentialOilRemedies },
+  { source: "remedies-compounds", remedies: compoundRemedies },
+  { source: "remedies-traditional", remedies: traditionalRemedies },
+  { source: "remedies-homeopathic", remedies: homeopathicRemedies },
+];
+
+// What the seed writes: one entry per name, with the survivor of each
+// duplicated name chosen in duplicate-remedies.ts rather than by file order.
+// Throws at import if a new duplicate name appears, so the seed and its tests
+// stop instead of dropping a curated entry silently (#116).
+export const seededNaturalRemedies = resolveDuplicateRemedies(
+  naturalRemedySources,
+  DUPLICATE_REMEDY_SURVIVORS,
+);
 
 // Type definitions for seed data
 export interface NaturalRemedyData {
