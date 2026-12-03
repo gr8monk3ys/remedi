@@ -527,7 +527,7 @@ export const mineralRemedies = [
     usage: "Add 1-2 cups to warm bath water. Soak for 20-30 minutes.",
     dosage: "1-2 cups per bath, 2-3 times per week",
     precautions:
-      "Avoid with open wounds. Those with kidney disease should consult doctor. Stay hydrated.",
+      "Avoid with open wounds. Those with kidney disease should consult doctor. May lower blood pressure. Stay hydrated.",
     scientificInfo:
       "Magnesium may be absorbed transdermally, though evidence is limited. Warm baths alone provide relaxation benefits.",
     references: JSON.stringify([

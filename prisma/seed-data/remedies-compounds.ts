@@ -66,39 +66,6 @@ export const compoundRemedies = [
     evidenceLevel: "Moderate",
   },
   {
-    name: "Diindolylmethane (DIM)",
-    description:
-      "A compound from cruciferous vegetables that supports healthy estrogen metabolism.",
-    category: "Bioactive Compound",
-    ingredients: JSON.stringify([
-      "Diindolylmethane",
-      "derived from Indole-3-carbinol",
-    ]),
-    benefits: JSON.stringify([
-      "Estrogen metabolism",
-      "Hormonal balance",
-      "Prostate health",
-      "Breast health",
-      "Acne improvement",
-    ]),
-    usage: "Take 100-200mg daily with food.",
-    dosage: "100-200mg daily",
-    precautions:
-      "May affect hormone levels. Use cautiously with hormone-sensitive conditions.",
-    scientificInfo:
-      "Research shows modulation of estrogen metabolism favoring protective metabolites.",
-    references: JSON.stringify([
-      "Nutrition and Cancer 2016",
-      "British Journal of Nutrition 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "I3C",
-      "Sulforaphane",
-      "Calcium D-Glucarate",
-    ]),
-    evidenceLevel: "Moderate",
-  },
-  {
     name: "Indole-3-Carbinol (I3C)",
     description:
       "A compound from cruciferous vegetables that converts to DIM and supports detoxification.",

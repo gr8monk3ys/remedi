@@ -635,9 +635,9 @@ export const additionalRemedies = [
       "Skin health",
     ]),
     usage: "Take with food for absorption.",
-    dosage: "100-300 mg daily",
+    dosage: "100-200 mg daily",
     precautions:
-      "May affect hormone-sensitive conditions. Can cause harmless change in urine color.",
+      "May affect hormone levels; use cautiously with hormone-sensitive conditions. Can cause harmless change in urine color.",
     scientificInfo:
       "DIM promotes favorable estrogen metabolite ratios (2-hydroxy vs 16-alpha-hydroxy estrogens).",
     references: JSON.stringify([

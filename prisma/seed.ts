@@ -2,7 +2,6 @@ import { PrismaClient, SubscriptionPlan, UserRole } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import {
-  allNaturalRemedies,
   pharmaceuticals,
   remedyMappings,
   seededNaturalRemedies,
@@ -158,7 +157,7 @@ async function main(): Promise<void> {
   console.log(
     `Demo fixtures: ${SHOULD_SEED_DEMO ? "YES (SEED_DEMO=true)" : "no — catalogue only"}`,
   );
-  console.log(`Natural remedy entries: ${allNaturalRemedies.length}`);
+  console.log(`Natural remedy entries: ${seededNaturalRemedies.length}`);
   console.log(`Total pharmaceuticals: ${pharmaceuticals.length}`);
   console.log(`Total mappings: ${remedyMappings.length}`);
 
@@ -203,24 +202,9 @@ async function main(): Promise<void> {
   // Create natural remedies in batches
   console.log("\nCreating natural remedies...");
 
-  // `NaturalRemedy.name` is unique, so a remedy curated in two files can only
-  // be seeded once. Which entry survives is named in
-  // seed-data/duplicate-remedies.ts (#116), not left to file order; the
-  // resolution throws on any duplicate not listed there.
-  const { remedies: naturalRemedies, dropped: droppedRemedies } =
-    seededNaturalRemedies;
-  if (droppedRemedies.length > 0) {
-    console.warn(
-      `  ${droppedRemedies.length} remedy names are curated twice; seeding the ` +
-        `entry named in seed-data/duplicate-remedies.ts and skipping:`,
-    );
-    const byName = [...droppedRemedies].sort((a, b) =>
-      a.name.localeCompare(b.name),
-    );
-    for (const { name, source, keptFrom } of byName) {
-      console.warn(`    ${name} from ${source} (kept ${keptFrom})`);
-    }
-  }
+  // `NaturalRemedy.name` is unique; seed-data/duplicate-remedies.ts refuses a
+  // name curated in two places (#116), so every entry here is its own remedy.
+  const naturalRemedies = seededNaturalRemedies;
 
   for (let i = 0; i < naturalRemedies.length; i += BATCH_SIZE) {
     const batch = naturalRemedies.slice(i, i + BATCH_SIZE);
@@ -263,8 +247,7 @@ async function main(): Promise<void> {
   // Counted, not assumed: the input length is not what lands.
   const remedyCount = await prisma.naturalRemedy.count();
   console.log(
-    `Created ${remedyCount} natural remedies (${allNaturalRemedies.length} entries, ` +
-      `${droppedRemedies.length} duplicate entries skipped).`,
+    `Created ${remedyCount} natural remedies (${naturalRemedies.length} curated entries).`,
   );
   await backfillRemedySourceUrls();
 
@@ -427,7 +410,7 @@ async function main(): Promise<void> {
   }
 
   // Print category breakdown
-  const categoryCounts = seededNaturalRemedies.remedies.reduce(
+  const categoryCounts = seededNaturalRemedies.reduce(
     (acc, remedy) => {
       acc[remedy.category] = (acc[remedy.category] || 0) + 1;
       return acc;

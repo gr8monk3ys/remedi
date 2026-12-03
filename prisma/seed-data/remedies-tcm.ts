@@ -1,44 +1,6 @@
 // Traditional Chinese Medicine (TCM) Herbs
 export const tcmRemedies = [
   {
-    name: "Astragalus (Huang Qi)",
-    description:
-      "A foundational TCM herb used to strengthen the body's protective energy (Wei Qi) and support immune function.",
-    category: "TCM Herb",
-    ingredients: JSON.stringify([
-      "Astragalus membranaceus root",
-      "Polysaccharides",
-      "Saponins",
-      "Flavonoids",
-    ]),
-    benefits: JSON.stringify([
-      "Immune system support",
-      "Energy enhancement",
-      "Cardiovascular health",
-      "Anti-aging properties",
-      "Respiratory health",
-    ]),
-    usage:
-      "Take as directed on product label, typically 500-2000mg daily of standardized extract.",
-    dosage:
-      "500-2000mg standardized extract daily, or 3-6g dried root in decoction",
-    precautions:
-      "May interact with immunosuppressant medications. Avoid during acute infections with fever.",
-    scientificInfo:
-      "Research shows astragalus polysaccharides enhance immune cell activity and have adaptogenic properties.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2014",
-      "Phytomedicine 2016",
-      "Chinese Medicine 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Reishi Mushroom",
-      "Eleuthero",
-      "Codonopsis",
-    ]),
-    evidenceLevel: "Moderate",
-  },
-  {
     name: "Codonopsis (Dang Shen)",
     description:
       "A gentle Qi tonic herb used as a milder alternative to ginseng for building energy and supporting digestion.",

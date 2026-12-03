@@ -36,8 +36,7 @@ import { compoundRemedies } from "./remedies-compounds.ts";
 import { traditionalRemedies } from "./remedies-traditional.ts";
 import { homeopathicRemedies } from "./remedies-homeopathic.ts";
 import {
-  DUPLICATE_REMEDY_SURVIVORS,
-  resolveDuplicateRemedies,
+  assertUniqueRemedyNames,
   type RemedySource,
 } from "./duplicate-remedies.ts";
 
@@ -63,7 +62,7 @@ export const allNaturalRemedies = [
 type SeedNaturalRemedy = (typeof allNaturalRemedies)[number];
 
 // The same arrays as `allNaturalRemedies`, in the same order, with the file
-// each came from, so a remedy curated in two files can be resolved by name.
+// each came from, so a name curated in two files can be reported with both.
 export const naturalRemedySources: RemedySource<SeedNaturalRemedy>[] = [
   { source: "remedies-vitamins", remedies: vitaminRemedies },
   { source: "remedies-minerals", remedies: mineralRemedies },
@@ -83,14 +82,11 @@ export const naturalRemedySources: RemedySource<SeedNaturalRemedy>[] = [
   { source: "remedies-homeopathic", remedies: homeopathicRemedies },
 ];
 
-// What the seed writes: one entry per name, with the survivor of each
-// duplicated name chosen in duplicate-remedies.ts rather than by file order.
-// Throws at import if a new duplicate name appears, so the seed and its tests
-// stop instead of dropping a curated entry silently (#116).
-export const seededNaturalRemedies = resolveDuplicateRemedies(
-  naturalRemedySources,
-  DUPLICATE_REMEDY_SURVIVORS,
-);
+// What the seed writes: every curated remedy, one entry per name. Throws at
+// import if a name is curated twice, so the seed and its tests stop instead
+// of `skipDuplicates` dropping a curated entry silently (#116).
+export const seededNaturalRemedies =
+  assertUniqueRemedyNames(naturalRemedySources);
 
 // Type definitions for seed data
 export interface NaturalRemedyData {
