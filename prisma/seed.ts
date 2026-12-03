@@ -5,6 +5,7 @@ import {
   allNaturalRemedies,
   pharmaceuticals,
   remedyMappings,
+  seededNaturalRemedies,
 } from "./seed-data/index.ts";
 import { seedInteractions } from "./seeds/interactions.ts";
 import type { ProcessedDrug } from "../lib/types.ts";
@@ -202,29 +203,27 @@ async function main(): Promise<void> {
   // Create natural remedies in batches
   console.log("\nCreating natural remedies...");
 
-  // `skipDuplicates` keeps the first entry for a name and silently drops the
-  // rest, so a second curated entry for the same remedy never reaches the
-  // database and nothing said so. These are not near-duplicates: each pair
-  // differs in description, category, dosage and references, so one of two
-  // independently written records is being discarded by file order alone.
-  const namesSeen = new Set<string>();
-  const duplicateNames = new Set<string>();
-  for (const remedy of allNaturalRemedies) {
-    if (namesSeen.has(remedy.name)) duplicateNames.add(remedy.name);
-    namesSeen.add(remedy.name);
-  }
-  if (duplicateNames.size > 0) {
+  // `NaturalRemedy.name` is unique, so a remedy curated in two files can only
+  // be seeded once. Which entry survives is named in
+  // seed-data/duplicate-remedies.ts (#116), not left to file order; the
+  // resolution throws on any duplicate not listed there.
+  const { remedies: naturalRemedies, dropped: droppedRemedies } =
+    seededNaturalRemedies;
+  if (droppedRemedies.length > 0) {
     console.warn(
-      `  ${duplicateNames.size} remedy names appear more than once; only the ` +
-        `first entry for each is kept:`,
+      `  ${droppedRemedies.length} remedy names are curated twice; seeding the ` +
+        `entry named in seed-data/duplicate-remedies.ts and skipping:`,
     );
-    for (const name of [...duplicateNames].sort()) {
-      console.warn(`    ${name}`);
+    const byName = [...droppedRemedies].sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    for (const { name, source, keptFrom } of byName) {
+      console.warn(`    ${name} from ${source} (kept ${keptFrom})`);
     }
   }
 
-  for (let i = 0; i < allNaturalRemedies.length; i += BATCH_SIZE) {
-    const batch = allNaturalRemedies.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < naturalRemedies.length; i += BATCH_SIZE) {
+    const batch = naturalRemedies.slice(i, i + BATCH_SIZE);
     await prisma.naturalRemedy.createMany({
       data: batch.map((remedy) => {
         const references = parseSeedArray(remedy.references);
@@ -258,14 +257,14 @@ async function main(): Promise<void> {
       skipDuplicates: true,
     });
     console.log(
-      `  Created remedies ${i + 1} to ${Math.min(i + BATCH_SIZE, allNaturalRemedies.length)}`,
+      `  Created remedies ${i + 1} to ${Math.min(i + BATCH_SIZE, naturalRemedies.length)}`,
     );
   }
   // Counted, not assumed: the input length is not what lands.
   const remedyCount = await prisma.naturalRemedy.count();
   console.log(
     `Created ${remedyCount} natural remedies (${allNaturalRemedies.length} entries, ` +
-      `${duplicateNames.size} duplicate names).`,
+      `${droppedRemedies.length} duplicate entries skipped).`,
   );
   await backfillRemedySourceUrls();
 
@@ -428,7 +427,7 @@ async function main(): Promise<void> {
   }
 
   // Print category breakdown
-  const categoryCounts = allNaturalRemedies.reduce(
+  const categoryCounts = seededNaturalRemedies.remedies.reduce(
     (acc, remedy) => {
       acc[remedy.category] = (acc[remedy.category] || 0) + 1;
       return acc;
