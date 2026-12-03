@@ -21,29 +21,6 @@ test.describe("Contribute Remedy", () => {
     await page.goto("/contribute");
     await page.waitForLoadState("domcontentloaded");
 
-    // Check for common form elements (be flexible with labels)
-    const hasNameField =
-      (await page
-        .getByLabel(/name/i)
-        .isVisible()
-        .catch(() => false)) ||
-      (await page
-        .locator('input[name="name"], input[placeholder*="name" i]')
-        .isVisible()
-        .catch(() => false));
-
-    const hasDescriptionField =
-      (await page
-        .getByLabel(/description/i)
-        .isVisible()
-        .catch(() => false)) ||
-      (await page
-        .locator(
-          'textarea[name="description"], textarea[placeholder*="description" i]',
-        )
-        .isVisible()
-        .catch(() => false));
-
     // At minimum, the page should have some input fields
     const hasInputs = await page.locator("input, textarea").count();
     // Either form fields exist OR the page redirects to sign-in

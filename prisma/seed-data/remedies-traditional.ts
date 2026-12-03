@@ -99,41 +99,6 @@ export const traditionalRemedies = [
     evidenceLevel: "Limited",
   },
   {
-    name: "Activated Charcoal",
-    description:
-      "Highly porous carbon used for toxin binding and digestive cleansing.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Activated carbon",
-      "from coconut shells, wood, or bamboo",
-    ]),
-    benefits: JSON.stringify([
-      "Toxin binding",
-      "Gas and bloating relief",
-      "Teeth whitening",
-      "Hangover support",
-      "Water filtration",
-    ]),
-    usage:
-      "Take 500-1000mg as needed for digestive issues, away from medications.",
-    dosage:
-      "500-1000mg as needed, 2 hours away from other supplements/medications",
-    precautions:
-      "Absorbs medications and nutrients. Take separately. May cause constipation.",
-    scientificInfo:
-      "Medical use for poisoning; limited evidence for general detox claims.",
-    references: JSON.stringify([
-      "Clinical Toxicology 2017",
-      "Journal of Emergency Medicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Bentonite Clay",
-      "Chlorella",
-      "Psyllium",
-    ]),
-    evidenceLevel: "Limited",
-  },
-  {
     name: "Bentonite Clay",
     description: "Absorbent clay used for detoxification and skin health.",
     category: "Traditional Remedy",
@@ -260,36 +225,6 @@ export const traditionalRemedies = [
     evidenceLevel: "Traditional",
   },
   {
-    name: "Epsom Salt Bath",
-    description:
-      "Magnesium sulfate bath for muscle relaxation, detoxification, and stress relief.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify(["Magnesium sulfate heptahydrate"]),
-    benefits: JSON.stringify([
-      "Muscle relaxation",
-      "Stress relief",
-      "Magnesium absorption",
-      "Detoxification",
-      "Sleep improvement",
-    ]),
-    usage: "Add 2 cups to warm bath and soak for 20-30 minutes.",
-    dosage: "2 cups per bath, 2-3x weekly",
-    precautions:
-      "May lower blood pressure. Avoid with kidney problems. Stay hydrated.",
-    scientificInfo:
-      "Magnesium absorption through skin is debated; relaxation benefits documented.",
-    references: JSON.stringify([
-      "Magnesium Research 2017",
-      "European Journal of Applied Physiology 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Magnesium",
-      "Dead Sea Salt",
-      "Hot Springs",
-    ]),
-    evidenceLevel: "Traditional",
-  },
-  {
     name: "Dry Brushing",
     description:
       "Traditional practice of brushing skin with natural bristles to stimulate lymphatic system.",
@@ -316,39 +251,6 @@ export const traditionalRemedies = [
       "Castor Oil Pack",
       "Rebounding",
     ]),
-    evidenceLevel: "Traditional",
-  },
-  {
-    name: "Bone Broth",
-    description:
-      "Long-simmered broth from animal bones rich in collagen, minerals, and amino acids.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Collagen",
-      "Gelatin",
-      "Glycine",
-      "Proline",
-      "Glucosamine",
-      "Minerals",
-    ]),
-    benefits: JSON.stringify([
-      "Gut healing",
-      "Joint support",
-      "Skin health",
-      "Immune support",
-      "Amino acid nutrition",
-    ]),
-    usage: "Drink 1-2 cups daily as beverage or use in cooking.",
-    dosage: "1-2 cups daily",
-    precautions:
-      "May be high in histamines. Lead concerns with some sources. Quality varies.",
-    scientificInfo:
-      "Contains bioavailable collagen and amino acids; limited clinical research.",
-    references: JSON.stringify([
-      "Food and Nutrition Research 2017",
-      "Nutrients 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Collagen", "Gelatin", "L-Glutamine"]),
     evidenceLevel: "Traditional",
   },
   {
@@ -910,38 +812,6 @@ export const traditionalRemedies = [
     evidenceLevel: "Traditional",
   },
   {
-    name: "Yarrow",
-    description:
-      "Traditional herb for wound healing, fever reduction, and menstrual support.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Achillea millefolium",
-      "Chamazulene",
-      "Achilleine",
-      "Flavonoids",
-      "Tannins",
-    ]),
-    benefits: JSON.stringify([
-      "Wound healing",
-      "Fever reduction",
-      "Menstrual regulation",
-      "Digestive support",
-      "Blood clotting",
-    ]),
-    usage: "Apply poultice to wounds. Drink as tea for fever and digestion.",
-    dosage: "Tea: 1-3 cups daily. Topical: as needed",
-    precautions:
-      "Avoid during pregnancy. May interact with blood thinners. Ragweed allergy.",
-    scientificInfo:
-      "Contains wound-healing and fever-reducing compounds; traditional uses documented.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2017",
-      "Phytomedicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Calendula", "Plantain", "Elderflower"]),
-    evidenceLevel: "Traditional",
-  },
-  {
     name: "Mullein Leaf",
     description:
       "Traditional respiratory herb used for coughs, congestion, and ear health.",
@@ -1050,80 +920,6 @@ export const traditionalRemedies = [
       "Red Raspberry Leaf",
     ]),
     evidenceLevel: "Moderate",
-  },
-  {
-    name: "Dandelion Root",
-    description:
-      "Traditional bitter herb used for liver support, digestion, and as a gentle diuretic.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Taraxacum officinale",
-      "Inulin",
-      "Taraxacin",
-      "Sesquiterpene lactones",
-      "Minerals",
-    ]),
-    benefits: JSON.stringify([
-      "Liver support",
-      "Digestive stimulation",
-      "Gentle diuretic",
-      "Prebiotic fiber",
-      "Blood sugar support",
-    ]),
-    usage:
-      "Drink roasted root as coffee substitute or take as extract/capsule.",
-    dosage: "Tea/decoction: 2-3 cups daily. Extract: as directed",
-    precautions:
-      "May interact with diuretics and diabetes medications. Ragweed allergy.",
-    scientificInfo:
-      "Contains bitter compounds for digestive stimulation; traditional liver tonic.",
-    references: JSON.stringify([
-      "Review of Diabetic Studies 2016",
-      "Journal of Ethnopharmacology 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Milk Thistle",
-      "Burdock Root",
-      "Artichoke",
-    ]),
-    evidenceLevel: "Traditional",
-  },
-  {
-    name: "Burdock Root",
-    description:
-      "Traditional blood purifier and skin support herb with prebiotic properties.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Arctium lappa",
-      "Inulin",
-      "Mucilage",
-      "Polyacetylenes",
-      "Arctigenin",
-    ]),
-    benefits: JSON.stringify([
-      "Skin health",
-      "Blood purification",
-      "Digestive support",
-      "Prebiotic effects",
-      "Lymphatic support",
-    ]),
-    usage:
-      "Drink as decoction or eat as vegetable (gobo). Take as capsule or tincture.",
-    dosage: "Decoction: 2-4 cups daily. Capsules: as directed",
-    precautions:
-      "May lower blood sugar. Avoid with ragweed allergy. Ensure correct identification.",
-    scientificInfo:
-      "Contains inulin prebiotic and compounds with anti-inflammatory effects.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2017",
-      "Inflammopharmacology 2019",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Dandelion Root",
-      "Yellow Dock",
-      "Red Clover",
-    ]),
-    evidenceLevel: "Traditional",
   },
   {
     name: "Yellow Dock Root",
@@ -1285,73 +1081,6 @@ export const traditionalRemedies = [
     references: JSON.stringify(["Journal of Ethnopharmacology 2017"]),
     relatedRemedies: JSON.stringify(["Plantain", "Calendula", "Aloe Vera"]),
     evidenceLevel: "Traditional",
-  },
-  {
-    name: "White Willow Bark",
-    description:
-      "Natural source of salicin, the precursor to aspirin, used for pain and inflammation.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Salix alba",
-      "Salicin",
-      "Flavonoids",
-      "Tannins",
-      "Polyphenols",
-    ]),
-    benefits: JSON.stringify([
-      "Pain relief",
-      "Inflammation reduction",
-      "Fever reduction",
-      "Headache relief",
-      "Back pain support",
-    ]),
-    usage: "Take standardized extract providing 120-240mg salicin daily.",
-    dosage: "120-240mg salicin daily, in divided doses",
-    precautions:
-      "Aspirin-like effects. Avoid with aspirin allergy, bleeding disorders, or before surgery.",
-    scientificInfo:
-      "Clinical trials show effectiveness for low back pain; gentler than aspirin.",
-    references: JSON.stringify([
-      "Phytotherapy Research 2017",
-      "Cochrane Database 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Boswellia", "Devils Claw", "Turmeric"]),
-    evidenceLevel: "Moderate",
-  },
-  {
-    name: "Devils Claw",
-    description:
-      "African herb used for arthritis, back pain, and digestive support.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Harpagophytum procumbens",
-      "Harpagoside",
-      "Harpagide",
-      "Iridoid glycosides",
-    ]),
-    benefits: JSON.stringify([
-      "Arthritis relief",
-      "Back pain support",
-      "Anti-inflammatory effects",
-      "Digestive stimulation",
-      "Appetite improvement",
-    ]),
-    usage: "Take standardized extract providing 50-100mg harpagoside daily.",
-    dosage: "50-100mg harpagoside daily, or 2-4g dried root",
-    precautions:
-      "Avoid with peptic ulcers, gallstones, or during pregnancy. May interact with blood thinners.",
-    scientificInfo:
-      "Clinical trials support use for low back pain and osteoarthritis.",
-    references: JSON.stringify([
-      "Phytomedicine 2017",
-      "Cochrane Database 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "White Willow Bark",
-      "Boswellia",
-      "Turmeric",
-    ]),
-    evidenceLevel: "Moderate",
   },
   {
     name: "Cramp Bark",
@@ -1551,39 +1280,6 @@ export const traditionalRemedies = [
     evidenceLevel: "Traditional",
   },
   {
-    name: "Elecampane",
-    description:
-      "Traditional respiratory herb with antimicrobial and expectorant properties.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Inula helenium",
-      "Inulin",
-      "Alantolactone",
-      "Isoalantolactone",
-      "Essential oils",
-    ]),
-    benefits: JSON.stringify([
-      "Respiratory support",
-      "Cough relief",
-      "Antimicrobial effects",
-      "Digestive aid",
-      "Prebiotic fiber",
-    ]),
-    usage:
-      "Take as decoction, tincture, or honey infusion for respiratory conditions.",
-    dosage: "Decoction: 1-2 cups daily. Tincture: 1-2ml 3x daily",
-    precautions:
-      "May cause allergic reactions. Avoid during pregnancy. High doses may cause GI upset.",
-    scientificInfo:
-      "Contains antimicrobial sesquiterpene lactones and prebiotic inulin.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2017",
-      "Phytomedicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Mullein", "Thyme", "Horehound"]),
-    evidenceLevel: "Traditional",
-  },
-  {
     name: "Horehound",
     description:
       "Traditional bitter herb used for coughs, congestion, and digestive support.",
@@ -1642,68 +1338,6 @@ export const traditionalRemedies = [
       "Lobeline has nicotinic effects; traditional use requires careful dosing.",
     references: JSON.stringify(["Journal of Ethnopharmacology 2017"]),
     relatedRemedies: JSON.stringify(["Mullein", "Grindelia", "Ephedra"]),
-    evidenceLevel: "Traditional",
-  },
-  {
-    name: "Blue Vervain",
-    description:
-      "Traditional nervine herb used for tension, stress, and liver support.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Verbena hastata",
-      "Verbenalin",
-      "Hastatoside",
-      "Flavonoids",
-      "Iridoids",
-    ]),
-    benefits: JSON.stringify([
-      "Nervous tension relief",
-      "Stress support",
-      "Liver health",
-      "Fever reduction",
-      "Sleep improvement",
-    ]),
-    usage: "Take as tea or tincture for nervous tension and stress.",
-    dosage: "Tea: 1-3 cups daily. Tincture: 2-4ml 3x daily",
-    precautions: "May lower blood pressure. Avoid during pregnancy.",
-    scientificInfo:
-      "Contains compounds with sedative and hepatoprotective properties.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2016",
-      "Phytotherapy Research 2018",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Skullcap",
-      "Passionflower",
-      "Lemon Balm",
-    ]),
-    evidenceLevel: "Traditional",
-  },
-  {
-    name: "Wood Betony",
-    description:
-      "Traditional European herb for headaches, anxiety, and digestive support.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Stachys officinalis",
-      "Stachydrine",
-      "Betonicine",
-      "Tannins",
-      "Flavonoids",
-    ]),
-    benefits: JSON.stringify([
-      "Headache relief",
-      "Anxiety reduction",
-      "Digestive support",
-      "Nervous system tonic",
-      "Memory support",
-    ]),
-    usage: "Drink as tea or take tincture for headaches and nervousness.",
-    dosage: "Tea: 1-3 cups daily. Tincture: 2-4ml 3x daily",
-    precautions: "Avoid during pregnancy. May lower blood pressure.",
-    scientificInfo: "Traditional nervine with documented sedative properties.",
-    references: JSON.stringify(["Journal of Ethnopharmacology 2017"]),
-    relatedRemedies: JSON.stringify(["Skullcap", "Vervain", "Lavender"]),
     evidenceLevel: "Traditional",
   },
   {
@@ -1768,73 +1402,6 @@ export const traditionalRemedies = [
       "Traditional lymphatic herb; contains compounds with diuretic properties.",
     references: JSON.stringify(["Journal of Ethnopharmacology 2016"]),
     relatedRemedies: JSON.stringify(["Red Clover", "Burdock", "Dandelion"]),
-    evidenceLevel: "Traditional",
-  },
-  {
-    name: "Red Clover",
-    description:
-      "Traditional blood purifier and womens herb containing isoflavones.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Trifolium pratense",
-      "Isoflavones (genistein, daidzein)",
-      "Coumarins",
-      "Flavonoids",
-    ]),
-    benefits: JSON.stringify([
-      "Menopause support",
-      "Skin health",
-      "Bone health",
-      "Cholesterol support",
-      "Lymphatic cleansing",
-    ]),
-    usage: "Drink as tea or take standardized extract for menopausal symptoms.",
-    dosage: "Tea: 2-3 cups daily. Extract: 40-160mg isoflavones",
-    precautions:
-      "Contains phytoestrogens. Avoid with hormone-sensitive conditions. May interact with blood thinners.",
-    scientificInfo:
-      "Isoflavones have documented effects on menopausal symptoms; research ongoing.",
-    references: JSON.stringify([
-      "Cochrane Database 2015",
-      "Phytomedicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify([
-      "Black Cohosh",
-      "Soy Isoflavones",
-      "Dong Quai",
-    ]),
-    evidenceLevel: "Moderate",
-  },
-  {
-    name: "Marshmallow Root",
-    description:
-      "Soothing mucilaginous herb used for digestive and respiratory comfort.",
-    category: "Traditional Remedy",
-    ingredients: JSON.stringify([
-      "Althaea officinalis",
-      "Mucilage polysaccharides",
-      "Flavonoids",
-      "Pectin",
-      "Asparagine",
-    ]),
-    benefits: JSON.stringify([
-      "Digestive soothing",
-      "Throat comfort",
-      "Cough relief",
-      "Skin healing",
-      "Urinary comfort",
-    ]),
-    usage:
-      "Make cold infusion (steep in cold water 4+ hours) or take as capsule/syrup.",
-    dosage: "Cold infusion: 2-4 cups daily. Capsules: as directed",
-    precautions: "May slow absorption of other medications. Take separately.",
-    scientificInfo:
-      "Mucilage provides mechanical soothing; traditional demulcent.",
-    references: JSON.stringify([
-      "Journal of Ethnopharmacology 2017",
-      "Complementary Therapies in Medicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Slippery Elm", "Licorice", "Aloe Vera"]),
     evidenceLevel: "Traditional",
   },
   {

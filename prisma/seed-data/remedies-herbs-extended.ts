@@ -35,16 +35,24 @@ export const extendedHerbalRemedies = [
     description:
       "Detoxifying root used for skin health and blood purification.",
     category: "Herbal",
-    ingredients: JSON.stringify(["Inulin", "Arctigenin", "Polyphenols"]),
+    ingredients: JSON.stringify([
+      "Inulin",
+      "Arctigenin",
+      "Polyphenols",
+      "Arctium lappa",
+      "Mucilage",
+      "Polyacetylenes",
+    ]),
     benefits: JSON.stringify([
       "Skin health",
       "Liver support",
       "Prebiotic",
       "Blood purification",
     ]),
-    usage: "Can be consumed as food, tea, or supplement.",
+    usage: "Can be consumed as food (gobo), tea, decoction, or supplement.",
     dosage: "1-2 g dried root as tea three times daily",
-    precautions: "May be confused with toxic belladonna. Use reliable sources.",
+    precautions:
+      "May be confused with toxic belladonna. Use reliable sources. May lower blood sugar. Avoid with ragweed allergy.",
     scientificInfo:
       "Burdock root contains inulin prebiotic fiber and arctigenin with anti-inflammatory properties.",
     references: JSON.stringify([
@@ -93,6 +101,8 @@ export const extendedHerbalRemedies = [
       "Genistein",
       "Daidzein",
       "Biochanin A",
+      "Trifolium pratense",
+      "Coumarins",
     ]),
     benefits: JSON.stringify([
       "Menopausal symptoms",
@@ -101,9 +111,9 @@ export const extendedHerbalRemedies = [
       "Skin health",
     ]),
     usage: "Take standardized isoflavone extracts.",
-    dosage: "40-160 mg isoflavones daily",
+    dosage: "40-160 mg isoflavones daily, or 2-3 cups of tea daily",
     precautions:
-      "Avoid with hormone-sensitive conditions. May interact with blood thinners.",
+      "Contains phytoestrogens. Avoid with hormone-sensitive conditions. May interact with blood thinners.",
     scientificInfo:
       "Red clover isoflavones bind to estrogen receptors with selective effects on different tissues.",
     references: JSON.stringify([
@@ -419,16 +429,27 @@ export const extendedHerbalRemedies = [
     description:
       "Nervine herb for stress, tension headaches, and digestive support.",
     category: "Herbal",
-    ingredients: JSON.stringify(["Verbenalin", "Verbascoside", "Iridoids"]),
+    ingredients: JSON.stringify([
+      "Verbenalin",
+      "Verbascoside",
+      "Iridoids",
+      "Verbena hastata",
+      "Hastatoside",
+      "Flavonoids",
+    ]),
     benefits: JSON.stringify([
       "Stress relief",
       "Tension headaches",
       "Digestive support",
       "Nervous exhaustion",
+      "Sleep support",
+      "Liver support",
     ]),
     usage: "Use as tea or tincture.",
-    dosage: "1-2 g dried herb as tea three times daily",
-    precautions: "May stimulate uterine contractions. Avoid during pregnancy.",
+    dosage:
+      "1-2 g dried herb as tea three times daily, or 2-4 ml tincture three times daily",
+    precautions:
+      "May stimulate uterine contractions. Avoid during pregnancy. May lower blood pressure.",
     scientificInfo:
       "Iridoid glycosides have calming effects on the nervous system and support digestion.",
     references: JSON.stringify([
@@ -441,15 +462,23 @@ export const extendedHerbalRemedies = [
     name: "Wood Betony",
     description: "Traditional European herb for headaches and nervous tension.",
     category: "Herbal",
-    ingredients: JSON.stringify(["Betonicine", "Stachydrine", "Tannins"]),
+    ingredients: JSON.stringify([
+      "Betonicine",
+      "Stachydrine",
+      "Tannins",
+      "Stachys officinalis",
+      "Flavonoids",
+    ]),
     benefits: JSON.stringify([
       "Headache relief",
       "Nervous tension",
       "Digestive support",
       "Memory support",
+      "Anxiety relief",
     ]),
     usage: "Use as tea or tincture.",
-    dosage: "1-2 g dried herb as tea three times daily",
+    dosage:
+      "1-2 g dried herb as tea three times daily, or 2-4 ml tincture three times daily",
     precautions: "Avoid during pregnancy. May lower blood pressure.",
     scientificInfo:
       "Wood betony has been used for centuries for nervous conditions and headaches.",
@@ -518,6 +547,8 @@ export const extendedHerbalRemedies = [
       "Azulene",
       "Flavonoids",
       "Tannins",
+      "Achillea millefolium",
+      "Chamazulene",
     ]),
     benefits: JSON.stringify([
       "Wound healing",
@@ -528,7 +559,7 @@ export const extendedHerbalRemedies = [
     usage: "Use as tea, tincture, or topically for wounds.",
     dosage: "1-4 g dried herb as tea three times daily",
     precautions:
-      "Avoid during pregnancy. May cause allergic reactions in those sensitive to Asteraceae.",
+      "Avoid during pregnancy. May cause allergic reactions in those sensitive to Asteraceae, including ragweed. May interact with blood thinners.",
     scientificInfo:
       "Yarrow has hemostatic, anti-inflammatory, and antimicrobial properties. Named after Achilles.",
     references: JSON.stringify([
@@ -676,17 +707,26 @@ export const extendedHerbalRemedies = [
     name: "Elecampane",
     description: "Expectorant herb for deep respiratory conditions.",
     category: "Herbal",
-    ingredients: JSON.stringify(["Inulin", "Alantolactone", "Helenin"]),
+    ingredients: JSON.stringify([
+      "Inulin",
+      "Alantolactone",
+      "Helenin",
+      "Inula helenium",
+      "Isoalantolactone",
+    ]),
     benefits: JSON.stringify([
       "Respiratory support",
       "Expectorant",
       "Digestive aid",
       "Antimicrobial",
+      "Prebiotic",
     ]),
-    usage: "Use as decoction or tincture for respiratory conditions.",
-    dosage: "1-2 g dried root as decoction three times daily",
+    usage:
+      "Use as decoction, tincture, or honey infusion for respiratory conditions.",
+    dosage:
+      "1-2 g dried root as decoction three times daily, or 1-2 ml tincture three times daily",
     precautions:
-      "May cause allergic reactions in those sensitive to Asteraceae.",
+      "May cause allergic reactions in those sensitive to Asteraceae. Avoid during pregnancy. High doses may cause GI upset.",
     scientificInfo:
       "Sesquiterpene lactones have expectorant and antimicrobial properties for respiratory infections.",
     references: JSON.stringify([

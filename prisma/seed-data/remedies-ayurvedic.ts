@@ -1,37 +1,6 @@
 // Ayurvedic Medicine Remedies
 export const ayurvedicRemedies = [
   {
-    name: "Triphala",
-    description:
-      "A classic Ayurvedic formula combining three fruits (Amalaki, Bibhitaki, Haritaki) for digestive health and detoxification.",
-    category: "Ayurvedic",
-    ingredients: JSON.stringify([
-      "Emblica officinalis (Amalaki)",
-      "Terminalia bellirica (Bibhitaki)",
-      "Terminalia chebula (Haritaki)",
-    ]),
-    benefits: JSON.stringify([
-      "Digestive health",
-      "Gentle detoxification",
-      "Antioxidant protection",
-      "Eye health",
-      "Regularity support",
-    ]),
-    usage:
-      "Take 500-1000mg twice daily with warm water, or 1/2-1 tsp powder before bed.",
-    dosage: "500-1000mg twice daily or 1/2-1 tsp powder",
-    precautions:
-      "May cause loose stools initially. Avoid during pregnancy and diarrhea.",
-    scientificInfo:
-      "Research shows antioxidant, anti-inflammatory, and gentle laxative effects.",
-    references: JSON.stringify([
-      "Journal of Alternative and Complementary Medicine 2017",
-      "Phytomedicine 2019",
-    ]),
-    relatedRemedies: JSON.stringify(["Amalaki", "Haritaki", "Bibhitaki"]),
-    evidenceLevel: "Moderate",
-  },
-  {
     name: "Trikatu",
     description:
       "A warming Ayurvedic formula of three pungent herbs that kindles digestive fire (Agni).",

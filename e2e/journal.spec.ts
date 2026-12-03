@@ -14,7 +14,6 @@ test.describe("Remedy Journal", () => {
     await page.goto("/dashboard/journal");
     await page.waitForLoadState("domcontentloaded");
     // Should redirect or show 404
-    const url = page.url();
     const bodyText = await page.locator("body").textContent();
     expect(bodyText?.length).toBeGreaterThan(0);
   });
@@ -113,9 +112,7 @@ test.describe("Remedy Journal", () => {
       },
     ]);
 
-    let insightsCalled = false;
     await page.route("**/api/journal/insights**", (route) => {
-      insightsCalled = true;
       route.fulfill({
         status: 200,
         contentType: "application/json",

@@ -151,9 +151,7 @@ test.describe("Billing", () => {
       },
     ]);
 
-    let checkoutCalled = false;
     await page.route("**/api/checkout**", (route) => {
-      checkoutCalled = true;
       route.fulfill({
         status: 200,
         contentType: "application/json",

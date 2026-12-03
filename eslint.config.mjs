@@ -15,11 +15,7 @@ export default [
       "*.config.js",
       "*.config.mjs",
       ".dependency-cruiser.cjs",
-      "prisma/seed*.js",
-      "prisma/seed*.ts",
-      "scripts/**",
       "public/sw.js",
-      "e2e/**",
       // local agent tooling installed into .github, not product code
       ".github/**",
       // scratch files written by the local Remember plugin; git-ignores them
@@ -69,6 +65,22 @@ export default [
       "@typescript-eslint/no-empty-object-type": "off",
       // General rules
       "no-console": ["warn", { allow: ["debug", "info", "warn", "error"] }],
+    },
+  },
+  // Command-line scripts and the seed run under Node/Bun, not in the browser:
+  // their console output is the interface, and plain .mjs files need Node's
+  // globals declared (TypeScript files get them from @types/node).
+  {
+    files: ["scripts/**/*.{js,mjs,ts}", "prisma/seed*.ts"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+      },
+    },
+    rules: {
+      "no-console": "off",
     },
   },
 ];

@@ -75,7 +75,6 @@ test.describe("Favorites", () => {
     await page.waitForLoadState("domcontentloaded");
 
     // Page should load without redirect
-    const url = page.url();
     // Either we see favorites or are on sign-in (E2E keyless mode)
     const bodyText = await page.locator("body").textContent();
     expect(bodyText?.length).toBeGreaterThan(0);
@@ -142,10 +141,8 @@ test.describe("Favorites", () => {
       });
     });
 
-    let favoriteApiCalled = false;
     await page.route("**/api/favorites**", (route) => {
       if (route.request().method() === "POST") {
-        favoriteApiCalled = true;
         route.fulfill({
           status: 201,
           contentType: "application/json",

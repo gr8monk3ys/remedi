@@ -689,7 +689,13 @@ export const herbalRemedies = [
     description:
       "African herb traditionally used for joint pain, back pain, and inflammation.",
     category: "Herbal",
-    ingredients: JSON.stringify(["Harpagoside", "Harpagide", "Procumbide"]),
+    ingredients: JSON.stringify([
+      "Harpagoside",
+      "Harpagide",
+      "Procumbide",
+      "Harpagophytum procumbens",
+      "Iridoid glycosides",
+    ]),
     benefits: JSON.stringify([
       "Joint pain relief",
       "Back pain support",
@@ -697,9 +703,10 @@ export const herbalRemedies = [
       "Digestive support",
     ]),
     usage: "Take with food. May take several weeks for full effect.",
-    dosage: "600-1200 mg extract daily standardized to harpagosides",
+    dosage:
+      "600-1200 mg extract daily standardized to harpagosides, or 2-4 g dried root daily",
     precautions:
-      "Avoid with peptic ulcers. May affect heart rate and blood pressure medications.",
+      "Avoid with peptic ulcers, gallstones, or during pregnancy. May affect heart rate and blood pressure medications. May interact with blood thinners.",
     scientificInfo:
       "Harpagoside inhibits COX-2 and iNOS expression, reducing inflammatory mediator production.",
     references: JSON.stringify([
@@ -723,17 +730,20 @@ export const herbalRemedies = [
       "Salicortin",
       "Flavonoids",
       "Tannins",
+      "Salix alba",
+      "Polyphenols",
     ]),
     benefits: JSON.stringify([
       "Pain relief",
       "Anti-inflammatory",
       "Fever reduction",
       "Headache relief",
+      "Back pain support",
     ]),
     usage: "Take with food. Slower onset but longer duration than aspirin.",
-    dosage: "240 mg salicin daily in divided doses",
+    dosage: "120-240 mg salicin daily in divided doses",
     precautions:
-      "Avoid if allergic to aspirin. Not for children due to Reye syndrome risk. May increase bleeding.",
+      "Avoid if allergic to aspirin. Not for children due to Reye syndrome risk. May increase bleeding: avoid with bleeding disorders or before surgery.",
     scientificInfo:
       "Salicin is converted to salicylic acid in the body, inhibiting prostaglandin synthesis. Gentler on stomach than aspirin.",
     references: JSON.stringify([
@@ -849,6 +859,7 @@ export const herbalRemedies = [
       "Taraxacin",
       "Sesquiterpene lactones",
       "Phenolic acids",
+      "Taraxacum officinale",
     ]),
     benefits: JSON.stringify([
       "Liver support",
@@ -858,10 +869,11 @@ export const herbalRemedies = [
       "Prebiotic",
     ]),
     usage:
-      "Root for liver support; leaf for diuretic effect. Can be taken as tea, tincture, or capsules.",
-    dosage: "2-8 g dried root daily or 250-500 mg extract",
+      "Root for liver support; leaf for diuretic effect. Can be taken as tea, tincture, or capsules. Roasted root is also drunk as a coffee substitute.",
+    dosage:
+      "2-8 g dried root daily, 250-500 mg extract, or 2-3 cups of tea daily",
     precautions:
-      "May interact with diabetes medications and diuretics. Avoid with bile duct obstruction.",
+      "May interact with diabetes medications and diuretics. Avoid with bile duct obstruction. Use caution with ragweed allergy.",
     scientificInfo:
       "Dandelion stimulates bile production and flow. Inulin content supports beneficial gut bacteria.",
     references: JSON.stringify([
@@ -1018,6 +1030,8 @@ export const herbalRemedies = [
       "Pectin",
       "Flavonoids",
       "Phenolic acids",
+      "Althaea officinalis",
+      "Asparagine",
     ]),
     benefits: JSON.stringify([
       "Digestive soothing",
@@ -1026,8 +1040,9 @@ export const herbalRemedies = [
       "Cough relief",
     ]),
     usage:
-      "Cold infusion extracts more mucilage. Also available as capsules or syrup.",
-    dosage: "2-5 g dried root daily or 300-500 mg extract",
+      "Cold infusion (steeped in cold water for 4+ hours) extracts more mucilage. Also available as capsules or syrup.",
+    dosage:
+      "2-5 g dried root daily, 300-500 mg extract, or 2-4 cups of cold infusion daily",
     precautions:
       "May delay absorption of medications. Take separately from other supplements.",
     scientificInfo:
@@ -1232,6 +1247,9 @@ export const herbalRemedies = [
       "Amla",
       "Tannins",
       "Gallic acid",
+      "Emblica officinalis",
+      "Terminalia bellirica",
+      "Terminalia chebula",
     ]),
     benefits: JSON.stringify([
       "Digestive regularity",
@@ -1242,9 +1260,9 @@ export const herbalRemedies = [
     ]),
     usage:
       "Take before bed for bowel regularity or between meals for other benefits.",
-    dosage: "500-1000 mg twice daily",
+    dosage: "500-1000 mg twice daily, or 1/2-1 tsp powder before bed",
     precautions:
-      "May cause loose stools initially. Start with lower dose. Not for use during pregnancy.",
+      "May cause loose stools initially. Start with lower dose. Not for use during pregnancy or with diarrhea.",
     scientificInfo:
       "Triphala has prebiotic effects, promotes healthy gut flora, and has gentle laxative action from tannins and anthraquinones.",
     references: JSON.stringify([
@@ -1294,6 +1312,7 @@ export const herbalRemedies = [
       "Polysaccharides",
       "Flavonoids",
       "Saponins",
+      "Astragalus membranaceus root",
     ]),
     benefits: JSON.stringify([
       "Immune modulation",
@@ -1304,9 +1323,9 @@ export const herbalRemedies = [
     usage:
       "Can be taken long-term for immune support. Traditionally simmered in soups.",
     dosage:
-      "250-500 mg extract two to three times daily or 9-30 g dried root in decoction",
+      "250-500 mg extract two to three times daily or 3-6 g dried root in decoction",
     precautions:
-      "May interact with immunosuppressants. Use caution in autoimmune conditions.",
+      "May interact with immunosuppressants. Use caution in autoimmune conditions. Avoid during acute infections with fever.",
     scientificInfo:
       "Astragalosides stimulate immune cell activity and have cardioprotective effects. May support telomere length.",
     references: JSON.stringify([

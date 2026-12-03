@@ -148,6 +148,7 @@ export const foodRemedies = [
       "Glutamine",
       "Minerals",
       "Gelatin",
+      "Glucosamine",
     ]),
     benefits: JSON.stringify([
       "Gut health",
@@ -159,7 +160,7 @@ export const foodRemedies = [
     usage: "Drink 1-2 cups daily as a warm beverage or use as base for soups.",
     dosage: "8-16 oz daily",
     precautions:
-      "Quality varies widely. Choose organic, grass-fed sources. May contain lead from bones.",
+      "Quality varies widely. Choose organic, grass-fed sources. May contain lead from bones. May be high in histamines.",
     scientificInfo:
       "Bone broth provides bioavailable collagen peptides and amino acids like glycine and glutamine that support gut and connective tissue.",
     references: JSON.stringify([

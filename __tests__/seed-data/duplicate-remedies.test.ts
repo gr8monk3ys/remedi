@@ -4,60 +4,46 @@ import {
   naturalRemedySources,
   seededNaturalRemedies,
 } from "@/prisma/seed-data";
-import {
-  DUPLICATE_REMEDY_SURVIVORS,
-  resolveDuplicateRemedies,
-} from "@/prisma/seed-data/duplicate-remedies";
+import { assertUniqueRemedyNames } from "@/prisma/seed-data/duplicate-remedies";
 
 const source = (name: string, ...remedyNames: string[]) => ({
   source: name,
   remedies: remedyNames.map((n) => ({ name: n, from: name })),
 });
 
-describe("resolveDuplicateRemedies", () => {
-  it("keeps the named survivor, wherever it sits in file order", () => {
-    const { remedies, dropped } = resolveDuplicateRemedies(
-      [source("a", "Yarrow", "Sage"), source("b", "Yarrow", "Thyme")],
-      { Yarrow: "b" },
-    );
+describe("assertUniqueRemedyNames", () => {
+  it("returns every remedy in source order when names are unique", () => {
+    const remedies = assertUniqueRemedyNames([
+      source("a", "Yarrow", "Sage"),
+      source("b", "Thyme"),
+    ]);
 
     expect(remedies.map((r) => `${r.name}@${r.from}`)).toEqual([
+      "Yarrow@a",
       "Sage@a",
-      "Yarrow@b",
       "Thyme@b",
     ]);
-    expect(dropped).toEqual([{ name: "Yarrow", source: "a", keptFrom: "b" }]);
   });
 
-  it("refuses a duplicate that names no survivor", () => {
+  it("refuses a name curated in two sources, naming both", () => {
     expect(() =>
-      resolveDuplicateRemedies(
-        [source("a", "Yarrow"), source("b", "Yarrow")],
-        {},
-      ),
-    ).toThrow(/"Yarrow" is curated in a and b/);
-  });
-
-  it("refuses a survivor that is not one of the duplicated sources", () => {
-    expect(() =>
-      resolveDuplicateRemedies([source("a", "Yarrow"), source("b", "Yarrow")], {
-        Yarrow: "c",
-      }),
-    ).toThrow(/survivor c is not one of a, b/);
+      assertUniqueRemedyNames([source("a", "Yarrow"), source("b", "Yarrow")]),
+    ).toThrow(/"Yarrow" is curated in a, b/);
   });
 
   it("refuses a name repeated inside one source", () => {
     expect(() =>
-      resolveDuplicateRemedies([source("a", "Yarrow", "Yarrow")], {
-        Yarrow: "a",
-      }),
-    ).toThrow(/appears more than once in a, a/);
+      assertUniqueRemedyNames([source("a", "Yarrow", "Yarrow")]),
+    ).toThrow(/"Yarrow" is curated in a, a/);
   });
 
-  it("refuses a survivor entry once its pair is resolved", () => {
+  it("lists every duplicated name, not just the first", () => {
     expect(() =>
-      resolveDuplicateRemedies([source("a", "Yarrow")], { Yarrow: "a" }),
-    ).toThrow(/no longer duplicated/);
+      assertUniqueRemedyNames([
+        source("a", "Yarrow", "Sage"),
+        source("b", "Yarrow", "Sage"),
+      ]),
+    ).toThrow(/"Yarrow"[\s\S]*"Sage"/);
   });
 });
 
@@ -68,12 +54,10 @@ describe("seeded natural remedies", () => {
     );
   });
 
-  it("seeds one entry per name", () => {
-    const names = seededNaturalRemedies.remedies.map((r) => r.name);
+  it("seeds every curated entry, one per name", () => {
+    const names = seededNaturalRemedies.map((r) => r.name);
     expect(new Set(names).size).toBe(names.length);
     expect(names.length).toBe(488);
-    expect(seededNaturalRemedies.dropped).toHaveLength(
-      Object.keys(DUPLICATE_REMEDY_SURVIVORS).length,
-    );
+    expect(seededNaturalRemedies).toEqual(allNaturalRemedies);
   });
 });
