@@ -71,3 +71,4 @@ reports/
 
 # Stryker mutation testing
 .stryker-tmp/
+CLAUDE.local.md
