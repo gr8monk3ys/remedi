@@ -95,6 +95,20 @@ jobs:
               --body "$body"
           fi
 
+      - name: Close the incident issue once healthy
+        if: steps.probe.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --label uptime --state open \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "\`/api/health\` answers healthy again: ${RUN_URL}"
+          fi
+
       - name: Fail the run so the outage is visible
         if: steps.probe.outputs.ok == 'false'
         run: |
