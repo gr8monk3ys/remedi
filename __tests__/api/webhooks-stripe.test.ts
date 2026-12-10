@@ -423,6 +423,43 @@ describe("/api/webhooks/stripe", () => {
         expect(response.status).toBe(200);
       });
 
+      // The billing portal schedules a period-end cancellation with
+      // `cancel_at`, leaving `cancel_at_period_end` false.
+      it("records a portal cancellation scheduled via cancel_at", async () => {
+        const periodEnd = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+        mockConstructEvent.mockReturnValue({
+          type: "customer.subscription.updated",
+          data: {
+            object: {
+              ...mockStripeSubscription,
+              status: "active",
+              cancel_at_period_end: false,
+              cancel_at: periodEnd,
+              canceled_at: Math.floor(Date.now() / 1000),
+            },
+          },
+        });
+
+        mockFindUnique.mockResolvedValue(mockSubscription);
+        mockUpdate.mockResolvedValue(mockSubscription);
+
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+
+        const response = await POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
+        );
+
+        expect(response.status).toBe(200);
+        expect(mockUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ cancelAtPeriodEnd: true }),
+          }),
+        );
+      });
+
       it("should handle past_due subscription status", async () => {
         mockConstructEvent.mockReturnValue({
           type: "customer.subscription.updated",

@@ -243,7 +243,10 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
       subscriptionItem?.price.recurring?.interval || dbSubscription.interval,
     currentPeriodStart,
     currentPeriodEnd,
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    // The billing portal schedules a period-end cancel via `cancel_at` and
+    // leaves `cancel_at_period_end` false.
+    cancelAtPeriodEnd:
+      subscription.cancel_at_period_end || Boolean(subscription.cancel_at),
     cancelledAt: subscription.canceled_at
       ? new Date(subscription.canceled_at * 1000)
       : null,
