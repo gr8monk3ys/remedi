@@ -76,6 +76,24 @@ export default function Home() {
             <FavoritesSection />
           </section>
 
+          {/* Demo */}
+          <section
+            aria-labelledby="demo-heading"
+            className="mx-auto w-full max-w-3xl pt-4 pb-8"
+          >
+            <h2 id="demo-heading" className="text-sm font-semibold">
+              See it in 40 seconds
+            </h2>
+            <video
+              src="/videos/remedi-demo.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              aria-label="Remedi demo, narrated with captions"
+              className="mt-4 aspect-video w-full rounded-lg border border-border bg-card"
+            />
+          </section>
+
           {/* What a label is allowed to claim */}
           <section className="pt-12 pb-16">
             <h2 className="text-sm font-semibold">

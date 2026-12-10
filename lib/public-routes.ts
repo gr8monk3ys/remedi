@@ -46,6 +46,9 @@ export const PUBLIC_ROUTE_PATTERNS = [
   "/opengraph-image(.*)",
   "/twitter-image(.*)",
   "/llms.txt",
+  // The matcher does not exclude `.mp4`, so the homepage demo video would
+  // otherwise 307 to /sign-in for every signed-out visitor.
+  "/videos/(.*)",
   // Public API routes
   // Exact: `/api/search(.*)` also matched /api/search-history.
   "/api/search",
