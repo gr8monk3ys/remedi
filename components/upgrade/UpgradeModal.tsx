@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Zap, Sparkles, Loader2 } from "lucide-react";
-import { PLANS, type PlanType } from "@/lib/stripe-config";
+import { PLANS, TRIAL_DAYS, type PlanType } from "@/lib/stripe-config";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { toast } from "sonner";
 import { logger } from "@/lib/logger";
@@ -283,7 +283,7 @@ export function UpgradeModal({
                     ) : (
                       <Sparkles className="w-4 h-4" />
                     )}
-                    Start 7-day free trial
+                    Start {TRIAL_DAYS}-day free trial
                   </button>
                 )}
 

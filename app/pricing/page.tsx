@@ -7,17 +7,17 @@ export const dynamic = "force-dynamic";
  * - Visual plan comparison
  * - Annual billing discount (20% off)
  * - FAQ section
- * - Money-back guarantee badge
  */
 
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { ArrowRight, Check, Minus, Plus, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parsePlanType, type PlanType } from "@/lib/stripe";
+import { TRIAL_DAYS } from "@/lib/stripe-config";
 import { getTrialStatus } from "@/lib/trial";
 import { PricingClient } from "./pricing-client";
 
@@ -63,15 +63,9 @@ export default async function PricingPage() {
             Simple, transparent pricing
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Choose the plan that fits how you use Remedi. Every paid plan
-            includes a 14-day money-back guarantee.
+            Choose the plan that fits how you use Remedi. Every account can try
+            Premium free once, for {TRIAL_DAYS} days. No card needed.
           </p>
-
-          {/* Money-back guarantee badge */}
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-            14-Day Money-Back Guarantee
-          </div>
         </section>
 
         {/* Pricing Cards */}
@@ -318,8 +312,7 @@ const faqs = [
   },
   {
     question: "Is there a free trial available?",
-    answer:
-      "Yes! New users can start a 7-day free trial of our Premium plan. No credit card required to start. Experience all premium features before you decide to subscribe.",
+    answer: `Yes. Each account can try Premium free once, for ${TRIAL_DAYS} days. No card is needed, and nothing is charged when it ends: you go back to Free unless you subscribe.`,
   },
   {
     question: "What happens when I upgrade or downgrade?",
@@ -332,17 +325,8 @@ const faqs = [
       "When you choose annual billing, you get 20% off compared to monthly billing.",
   },
   {
-    question: "Do you offer refunds?",
-    answer:
-      "Yes, we offer a 14-day money-back guarantee. If you're not satisfied with your subscription, contact us within 14 days of purchase for a full refund.",
-  },
-  {
     question: "Is my data secure?",
     answer:
       "Absolutely. We use industry-standard encryption and security practices. Your data is never sold to third parties, and you can export or delete your data at any time.",
-  },
-  {
-    question: "Can I use Remedi for professional/commercial purposes?",
-    answer: "Yes, our Premium plan includes commercial use rights.",
   },
 ];

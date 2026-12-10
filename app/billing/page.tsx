@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PLANS, parsePlanType } from "@/lib/stripe";
+import { TRIAL_DAYS } from "@/lib/stripe-config";
 import { ENTITLING_STATUSES } from "@/lib/subscription-status";
 import { BillingClient } from "./billing-client";
 import { formatDate } from "@/lib/utils";
@@ -101,7 +102,6 @@ export default async function BillingPage({
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Get access to more features and unlock the full potential of Remedi.
-            All plans include a 14-day money-back guarantee.
           </p>
         </div>
 
@@ -172,8 +172,8 @@ export default async function BillingPage({
                 Is there a free trial?
               </h3>
               <p className="text-muted-foreground">
-                We offer a 14-day money-back guarantee. If you are not
-                satisfied, contact us for a full refund.
+                Each account can try Premium free once, for {TRIAL_DAYS} days,
+                with no card. Start it from the pricing page.
               </p>
             </div>
             <div className="bg-card rounded-lg p-6">

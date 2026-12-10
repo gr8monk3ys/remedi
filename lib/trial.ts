@@ -1,13 +1,14 @@
 /**
  * Free Trial Management
  *
- * Handles 7-day premium trial functionality for new users.
+ * Handles the no-card premium trial functionality for new users.
  * Includes trial status tracking, expiry notifications, and automatic downgrade.
  */
 
 import { prisma } from "@/lib/db";
 import {
   PLAN_LIMITS,
+  TRIAL_DAYS,
   parsePlanType,
   type PlanType,
   type PlanLimits,
@@ -20,7 +21,7 @@ type TransactionClient = Parameters<
 
 // Trial configuration
 export const TRIAL_CONFIG = {
-  durationDays: 7,
+  durationDays: TRIAL_DAYS,
   plan: "premium" as PlanType,
   features: [
     "Unlimited searches",
