@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import {
   COOKIE_CONSENT_EVENT,
   readCookieConsent,
@@ -75,14 +76,18 @@ export function Analytics({
   // Google Analytics sets cookies, so it may only load once the visitor has
   // actively accepted. Plausible is cookieless and stays exempt.
   const hasGA = !!googleAnalyticsId && consent === "accepted";
+  // Vercel Web Analytics loads behind the same consent gate as GA.
+  const hasVercel = consent === "accepted";
 
   // Don't render anything if no analytics configured
-  if (!hasPlausible && !hasGA) {
+  if (!hasPlausible && !hasGA && !hasVercel) {
     return null;
   }
 
   return (
     <>
+      {hasVercel && <VercelAnalytics />}
+
       {/* Plausible Analytics */}
       {hasPlausible && (
         <Script
