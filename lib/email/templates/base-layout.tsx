@@ -17,6 +17,7 @@ import {
 } from "@react-email/components";
 import * as React from "react";
 import { EMAIL_BRAND, getEmailUrl, EMAIL_URLS } from "../config";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 interface BaseLayoutProps {
   preview: string;
@@ -57,7 +58,7 @@ export function BaseLayout({
                 href={getEmailUrl(EMAIL_URLS.support)}
                 style={styles.footerLink}
               >
-                support@remedi.com
+                {SUPPORT_EMAIL}
               </Link>
             </Text>
 

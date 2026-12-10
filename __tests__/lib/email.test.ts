@@ -883,7 +883,10 @@ describe("Email Templates", () => {
 
       expect(html).toContain("Privacy Policy");
       expect(html).toContain("Terms of Service");
-      expect(html).toContain("support@remedi.com");
+      // Replies and questions go to the owner's inbox, tagged per app;
+      // remedi.com is not a domain he owns.
+      expect(html).toContain("lorenzosca7+remedi@gmail.com");
+      expect(html).not.toContain("support@remedi.com");
     });
 
     it("should include unsubscribe link when URL is provided", async () => {
@@ -955,6 +958,7 @@ describe("Email Service", () => {
         expect.objectContaining({
           from: "Remedi <noreply@remedi.com>",
           to: "alice@example.com",
+          replyTo: "lorenzosca7+remedi@gmail.com",
           subject: expect.stringContaining("Welcome"),
           html: expect.any(String),
         }),

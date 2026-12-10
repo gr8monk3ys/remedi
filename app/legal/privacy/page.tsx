@@ -8,6 +8,7 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 /**
  * The date this policy last changed, in ISO form.
@@ -231,7 +232,7 @@ export default function PrivacyPolicyPage() {
               If you have questions about this privacy policy or your data,
               please contact us at:
             </p>
-            <p className="text-foreground">Email: privacy@remedi.app</p>
+            <p className="text-foreground">Email: {SUPPORT_EMAIL}</p>
           </section>
         </div>
 
