@@ -3,7 +3,8 @@
 Remedi: Next.js 16 (App Router, React 19, TypeScript strict) app that maps
 pharmaceuticals to natural remedies. Bun, Prisma 7 + PostgreSQL, Tailwind 4,
 Clerk auth, Stripe, Resend, OpenAI (optional), Sentry. Live at
-https://remedi.vivancedata.com.
+https://remedi.lscaturchio.xyz (also served at remedi.vivancedata.com;
+canonicals point at the lscaturchio host, `PRODUCTION_URL` in `lib/url.ts`).
 
 ## How we work
 

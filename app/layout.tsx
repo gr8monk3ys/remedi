@@ -11,7 +11,7 @@ import {
   generateOrganizationSchema,
   generateWebSiteSchema,
 } from "@/lib/structured-data";
-import { getBaseUrl } from "@/lib/url";
+import { PRODUCTION_URL } from "@/lib/url";
 import "./globals.css";
 
 // Fonts are self-hosted (app/fonts/*.woff2) rather than fetched from Google
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     template: "%s | Remedi",
   },
   description:
-    "Search a drug and see information on natural remedies related to it: evidence levels and known interactions with medications. Not medical advice, and never a replacement for a prescribed medication.",
+    "Search a drug to see related natural remedies, how strong the evidence is, and known interactions. Not medical advice, never a replacement for a prescription.",
   keywords: [
     "natural remedies",
     "herbal medicine",
@@ -64,7 +64,9 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(getBaseUrl()),
+  // The canonical host, not getBaseUrl(): the same build also answers on
+  // remedi.vivancedata.com, and its canonicals must name remedi.lscaturchio.xyz.
+  metadataBase: new URL(PRODUCTION_URL),
   // No `alternates.canonical` and no `openGraph.url` here on purpose. Next
   // inherits both verbatim into every child route, so a value declared at this
   // level is only ever correct for the homepage: it told /pricing, /about,
@@ -76,14 +78,13 @@ export const metadata: Metadata = {
     siteName: "Remedi",
     title: "Remedi - What honestly relates to your medication",
     description:
-      "Search a drug and see information on natural remedies related to it: evidence levels and known interactions with medications. Not medical advice, and never a replacement for a prescribed medication.",
+      "Search a drug to see related natural remedies, how strong the evidence is, and known interactions. Not medical advice, never a replacement for a prescription.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Remedi - What honestly relates to your medication",
     description:
-      "Search a drug and see information on natural remedies related to it: evidence levels and known interactions with medications. Not medical advice, and never a replacement for a prescribed medication.",
-    creator: "@remedi",
+      "Search a drug to see related natural remedies, how strong the evidence is, and known interactions. Not medical advice, never a replacement for a prescription.",
   },
   robots: {
     index: true,
