@@ -109,7 +109,9 @@ describe("crawler surfaces", () => {
         `${CANONICAL}/remedy/turmeric`,
       ]),
     );
-    expect(urls.every((url) => url.startsWith(CANONICAL))).toBe(true);
+    expect(new Set(urls.map((url) => new URL(url).origin))).toEqual(
+      new Set([CANONICAL]),
+    );
   });
 
   it("keeps the maintenance page out of the index", () => {
