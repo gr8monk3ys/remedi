@@ -99,6 +99,9 @@ export function getUsagePercentage(
 /** Yearly billing discount percentage */
 export const YEARLY_DISCOUNT_PERCENT = 20;
 
+/** Length of the one-time, no-card Premium trial. Copy reads it from here. */
+export const TRIAL_DAYS = 7;
+
 /**
  * Subscription plan configuration
  *

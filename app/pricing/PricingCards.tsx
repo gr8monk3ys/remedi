@@ -8,7 +8,7 @@
 
 import { Check, Loader2, Sparkles, Zap, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PLANS, type PlanType } from "@/lib/stripe-config";
+import { PLANS, TRIAL_DAYS, type PlanType } from "@/lib/stripe-config";
 import { cn } from "@/lib/utils";
 
 interface PricingCardsProps {
@@ -126,7 +126,7 @@ export function PricingCards({
                 ) : (
                   <>
                     <Sparkles />
-                    Start 7-Day Free Trial
+                    Start {TRIAL_DAYS}-Day Free Trial
                   </>
                 )}
               </Button>
