@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/gr8monk3ys/remedi/compare/v1.5.3...v1.6.0) (2026-12-10)
+
+
+### Features
+
+* mount Vercel Web Analytics behind cookie consent ([#214](https://github.com/gr8monk3ys/remedi/issues/214)) ([e785bd8](https://github.com/gr8monk3ys/remedi/commit/e785bd8f8a43fe875af7304bd16da9ed90ff64a2))
+
+
+### Bug Fixes
+
+* **billing:** record portal cancellations scheduled via cancel_at ([#216](https://github.com/gr8monk3ys/remedi/issues/216)) ([1a2b6d4](https://github.com/gr8monk3ys/remedi/commit/1a2b6d43c2fbd289c3d1d47fdf1b69a10986f0a3))
+* **pricing:** make trial and refund copy match what the code does ([#217](https://github.com/gr8monk3ys/remedi/issues/217)) ([3c2675b](https://github.com/gr8monk3ys/remedi/commit/3c2675b8e0899533467bb8339de6283d43a7ae94))
+* **security:** bump @sentry/nextjs past GHSA-mchm-gjx6-7h55 ([#219](https://github.com/gr8monk3ys/remedi/issues/219)) ([09f72b8](https://github.com/gr8monk3ys/remedi/commit/09f72b81935bca7d844e1906512850c6b07f311a))
+
 ## [1.5.3](https://github.com/gr8monk3ys/remedi/compare/v1.5.2...v1.5.3) (2026-12-08)
 
 
