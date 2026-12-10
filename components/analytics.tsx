@@ -3,8 +3,10 @@
 /**
  * Analytics Component
  *
- * Provides privacy-focused analytics using Plausible Analytics.
- * Can also integrate Google Analytics if configured.
+ * Always mounts Vercel Web Analytics, which is cookieless, so every visitor
+ * is counted whatever they chose in the cookie banner. Plausible (also
+ * cookieless) loads when configured. Google Analytics sets cookies, so it
+ * loads only after the visitor accepts.
  *
  * Plausible is recommended because:
  * - Privacy-focused (no cookie consent needed in most regions)
@@ -74,19 +76,13 @@ export function Analytics({
 
   const hasPlausible = !!plausibleDomain;
   // Google Analytics sets cookies, so it may only load once the visitor has
-  // actively accepted. Plausible is cookieless and stays exempt.
+  // actively accepted. Vercel Web Analytics and Plausible are cookieless and
+  // stay exempt, so they count visitors who ignore or decline the banner.
   const hasGA = !!googleAnalyticsId && consent === "accepted";
-  // Vercel Web Analytics loads behind the same consent gate as GA.
-  const hasVercel = consent === "accepted";
-
-  // Don't render anything if no analytics configured
-  if (!hasPlausible && !hasGA && !hasVercel) {
-    return null;
-  }
 
   return (
     <>
-      {hasVercel && <VercelAnalytics />}
+      <VercelAnalytics />
 
       {/* Plausible Analytics */}
       {hasPlausible && (
