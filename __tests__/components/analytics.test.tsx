@@ -4,7 +4,7 @@
  * stays off until the visitor accepts.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { Analytics } from "@/components/analytics";
 import { COOKIE_CONSENT_EVENT } from "@/lib/cookie-consent";
@@ -26,7 +26,8 @@ function gaScripts(): HTMLElement[] {
     .queryAllByTestId("script")
     .filter(
       (el) =>
-        el.dataset.src?.includes("googletagmanager.com") ||
+        (el.dataset.src !== undefined &&
+          new URL(el.dataset.src).hostname === "www.googletagmanager.com") ||
         el.dataset.id === "google-analytics",
     );
 }
@@ -34,6 +35,18 @@ function gaScripts(): HTMLElement[] {
 describe("Analytics", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("leaves Vercel Web Analytics out off Vercel, where its script would 404", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "");
+    vi.mocked(localStorage.getItem).mockReturnValue("accepted");
+    render(<Analytics />);
+    expect(screen.queryByTestId("vercel-analytics")).toBeNull();
   });
 
   it.each([null, "declined", "accepted"])(

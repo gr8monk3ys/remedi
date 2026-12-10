@@ -79,10 +79,13 @@ export function Analytics({
   // actively accepted. Vercel Web Analytics and Plausible are cookieless and
   // stay exempt, so they count visitors who ignore or decline the banner.
   const hasGA = !!googleAnalyticsId && consent === "accepted";
+  // Its script is served only on Vercel; anywhere else (local, CI) it 404s
+  // and logs a console error.
+  const onVercel = !!process.env.NEXT_PUBLIC_VERCEL_ENV;
 
   return (
     <>
-      <VercelAnalytics />
+      {onVercel && <VercelAnalytics />}
 
       {/* Plausible Analytics */}
       {hasPlausible && (
