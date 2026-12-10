@@ -80,6 +80,10 @@ const MUST_BE_PUBLIC = [
   // failed request to the critical path of every page load.
   "/manifest.json",
   "/llms.txt",
+  // The homepage demo video. `.mp4` is not in the matcher's static-file
+  // exclusions, so without an allowlist entry signed-out visitors (everyone
+  // on the homepage) would get a sign-in redirect instead of the video.
+  "/videos/remedi-demo.mp4",
 ];
 
 describe("public route allowlist", () => {

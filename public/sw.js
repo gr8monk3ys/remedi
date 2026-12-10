@@ -103,6 +103,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Video seeks are Range requests answered with 206, which the Cache API
+  // refuses to store; let the browser fetch them directly.
+  if (request.headers.has("range")) {
+    return;
+  }
+
   // Determine caching strategy based on request type
   if (request.method !== "GET") {
     // Don't cache non-GET requests
