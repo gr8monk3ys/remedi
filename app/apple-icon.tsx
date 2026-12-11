@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
+/** The wordmark's ink cell: the prescription sign on label ink. */
 export default function AppleIcon(): ImageResponse {
   return new ImageResponse(
     <div
@@ -12,34 +13,23 @@ export default function AppleIcon(): ImageResponse {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #1e6b38, #2d8a4e)",
+        background: "#16191d",
         borderRadius: "20%",
       }}
     >
       <svg
         aria-hidden="true"
-        width="120"
-        height="120"
-        viewBox="0 0 120 120"
+        width="116"
+        height="116"
+        viewBox="0 0 20 20"
         fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.2"
+        strokeLinecap="square"
       >
-        <path
-          d="M60 12C60 12 100 28 100 60C100 92 60 108 60 108C60 108 20 92 20 60C20 28 60 12 60 12Z"
-          fill="rgba(255,255,255,0.9)"
-        />
-        <path d="M60 30V90" stroke="#1e6b38" strokeWidth="4" />
-        <path
-          d="M60 48C50 40 38 44 38 44"
-          stroke="#1e6b38"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M60 64C70 56 82 60 82 60"
-          stroke="#1e6b38"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        <path d="M5 17V3h5.25a3.5 3.5 0 0 1 0 7H5" />
+        <path d="M9 10l7 7" />
+        <path d="M11.5 17l5-5" />
       </svg>
     </div>,
     { ...size },

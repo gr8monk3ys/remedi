@@ -1,16 +1,18 @@
 /**
  * A first visitor used to get three layers at once over the search box: the
- * welcome tour, the cookie banner and the install-app prompt. They now come
- * one at a time: the cookie choice first, then the tour, and the install
- * prompt only on a return visit.
+ * welcome tour, the cookie banner and the install-app prompt. Now the cookie
+ * bar is the only one: the tour opens only when asked for, and the install
+ * prompt waits for a return visit (a second browser session).
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { PWARegister } from "@/components/PWARegister";
 import { OnboardingWrapper } from "@/components/home/OnboardingWrapper";
 import { COOKIE_CONSENT_EVENT } from "@/lib/cookie-consent";
 import { OnboardingProvider } from "@/lib/context/OnboardingContext";
+import { VISIT_COUNT_KEY } from "@/lib/pwa-install";
 
 let stored: Record<string, string> = {};
 
@@ -47,14 +49,15 @@ describe("install prompt", () => {
   });
 
   it("shows on a return visit", () => {
-    stored["remedi_first_visit"] = "true";
+    // One earlier session on record: this page load is the second visit.
+    stored[VISIT_COUNT_KEY] = "1";
     render(<PWARegister />);
     fireInstallPrompt();
     expect(screen.getByText("Install Remedi App")).toBeInTheDocument();
   });
 
   it("stays hidden for 30 days after Not Now", () => {
-    stored["remedi_first_visit"] = "true";
+    stored[VISIT_COUNT_KEY] = "1";
     stored["pwa-install-dismissed"] = String(Date.now() - 24 * 60 * 60 * 1000);
     render(<PWARegister />);
     fireInstallPrompt();
@@ -63,22 +66,36 @@ describe("install prompt", () => {
 });
 
 describe("welcome tour", () => {
-  it("waits for the cookie choice before opening", async () => {
+  it("does not open by itself, even after the cookie choice", async () => {
     render(
       <OnboardingProvider>
         <OnboardingWrapper />
       </OnboardingProvider>,
     );
-    // Give the lazily loaded tour time to appear if it were going to.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(
-      screen.queryByRole("dialog", { name: /welcome to remedi/i }),
-    ).not.toBeInTheDocument();
 
     stored["cookie-consent"] = "declined";
     act(() => {
       window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT));
     });
+
+    // Give the lazily loaded tour time to appear if it were going to.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(
+      screen.queryByRole("dialog", { name: /welcome to remedi/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens from its button", async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingProvider>
+        <OnboardingWrapper />
+      </OnboardingProvider>,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Take the guided tour" }),
+    );
 
     await waitFor(() =>
       expect(

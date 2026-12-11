@@ -11,21 +11,13 @@
 
 import { useEffect, useState } from "react";
 import { createLogger } from "@/lib/logger";
-import { safeGetItem } from "@/lib/safe-storage";
+import {
+  INSTALL_DISMISSED_KEY,
+  countVisit,
+  shouldOfferInstall,
+} from "@/lib/pwa-install";
 
 const logger = createLogger("pwa");
-
-const INSTALL_DISMISSED_KEY = "pwa-install-dismissed";
-const INSTALL_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
-
-// Offer the install only to someone who came back, and not again within 30
-// days of "Not Now": on a first visit it stacked on top of the cookie banner
-// and the welcome tour.
-function shouldOfferInstall(): boolean {
-  if (!safeGetItem("remedi_first_visit")) return false;
-  const dismissedAt = Number(safeGetItem(INSTALL_DISMISSED_KEY));
-  return !dismissedAt || Date.now() - dismissedAt > INSTALL_SNOOZE_MS;
-}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -106,14 +98,27 @@ export function PWARegister() {
       });
     }
 
+    // Counted once per browser session; the prompt waits for the second.
+    const visitCount = countVisit(window.localStorage, window.sessionStorage);
+
     // Handle install prompt
     const handleBeforeInstallPrompt = (e: Event) => {
-      // Prevent the mini-infobar from appearing
+      // Prevent the mini-infobar from appearing, on a first visit too: the
+      // browser's own banner is the same interruption this rule removes.
       e.preventDefault();
+      let dismissedAt: string | null = null;
+      try {
+        dismissedAt = window.localStorage.getItem(INSTALL_DISMISSED_KEY);
+      } catch {
+        // Storage unavailable: treat as never dismissed.
+      }
+      if (!shouldOfferInstall({ visitCount, dismissedAt, now: Date.now() })) {
+        return;
+      }
       // Save the event for later use
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       // Show install button
-      if (shouldOfferInstall()) setShowInstallPrompt(true);
+      setShowInstallPrompt(true);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -150,8 +155,12 @@ export function PWARegister() {
 
   const handleDismissInstall = () => {
     setShowInstallPrompt(false);
-    // Store dismissal in localStorage to not show again for a while
-    localStorage.setItem(INSTALL_DISMISSED_KEY, Date.now().toString());
+    // Keeps the prompt away for INSTALL_SNOOZE_MS (lib/pwa-install.ts).
+    try {
+      localStorage.setItem(INSTALL_DISMISSED_KEY, Date.now().toString());
+    } catch {
+      // Storage unavailable: the prompt may return on a later visit.
+    }
   };
 
   const handleUpdate = () => {
@@ -166,7 +175,7 @@ export function PWARegister() {
     <>
       {/* Install Prompt */}
       {showInstallPrompt && (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-card shadow-lg rounded-lg p-4 z-50 border border-border">
+        <div className="fixed bottom-4 left-4 right-4 z-50 rounded-lg border border-border-strong bg-card p-4 shadow-lg md:left-auto md:right-4 md:w-96">
           <div className="flex items-start">
             <div className="flex-1">
               {/*
@@ -186,13 +195,13 @@ export function PWARegister() {
               <div className="flex gap-2">
                 <button
                   onClick={handleInstallClick}
-                  className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Install
                 </button>
                 <button
                   onClick={handleDismissInstall}
-                  className="px-4 py-2 bg-muted text-foreground rounded-lg text-sm font-medium hover:bg-muted/80 transition-colors"
+                  className="rounded-md bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   Not Now
                 </button>

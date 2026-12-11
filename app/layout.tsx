@@ -16,12 +16,14 @@ import "./globals.css";
 
 // Fonts are self-hosted (app/fonts/*.woff2) rather than fetched from Google
 // Fonts at build time, so production builds are deterministic and succeed in
-// network-restricted environments. Manrope carries all running text and
-// headings; IBM Plex Mono is reserved for labels, counts and code.
-const manrope = localFont({
-  src: "./fonts/Manrope-Variable.woff2",
-  variable: "--font-manrope",
-  weight: "200 800",
+// network-restricted environments. Public Sans (SIL OFL, licence beside it in
+// app/fonts) carries all running text and headings: the typeface of US
+// federal sites, the same plain register as the drug labels this product is
+// read beside. IBM Plex Mono is reserved for codes and figures.
+const publicSans = localFont({
+  src: "./fonts/PublicSans-Variable.woff2",
+  variable: "--font-public-sans",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -32,7 +34,7 @@ const plexMono = localFont({
   ],
   variable: "--font-plex-mono",
   display: "swap",
-  // Used only for the step numbers below the fold, but preloaded at high
+  // Used only for small figures (relevance, counts), but preloaded at high
   // priority it competed with the render-blocking stylesheet on the critical
   // path. `display: swap` already covers the swap-in.
   preload: false,
@@ -128,7 +130,7 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${manrope.variable} ${plexMono.variable}`}
+      className={`${publicSans.variable} ${plexMono.variable}`}
     >
       <head>
         <script
