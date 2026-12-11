@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/gr8monk3ys/remedi/compare/v1.6.0...v1.7.0) (2026-12-11)
+
+
+### Features
+
+* **home:** add the narrated product demo video to the homepage ([#222](https://github.com/gr8monk3ys/remedi/issues/222)) ([5d7bbd9](https://github.com/gr8monk3ys/remedi/commit/5d7bbd98f96cec7b489cdbac7628d3b8221706be))
+* **home:** propose a dispensing-label identity for the home page ([#225](https://github.com/gr8monk3ys/remedi/issues/225)) ([60b301f](https://github.com/gr8monk3ys/remedi/commit/60b301f7548721d22a59e783f8f90bad6eb45a9b))
+
+
+### Bug Fixes
+
+* count every visitor with Vercel Web Analytics, without waiting for consent ([#220](https://github.com/gr8monk3ys/remedi/issues/220)) ([1ee2ea1](https://github.com/gr8monk3ys/remedi/commit/1ee2ea19961b07c1368884e4d9ac2b1e4451a586))
+* one first-visit layer at a time, and send contact mail to the owner's Gmail ([#221](https://github.com/gr8monk3ys/remedi/issues/221)) ([e68f926](https://github.com/gr8monk3ys/remedi/commit/e68f9267086ef8c50a4ab17d41ea963ad824d8ab))
+
 ## [1.6.0](https://github.com/gr8monk3ys/remedi/compare/v1.5.3...v1.6.0) (2026-12-10)
 
 
