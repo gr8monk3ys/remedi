@@ -1,5 +1,7 @@
 # Remedi
 
+> Remedi is a natural remedy reference for people who take medication: search a drug to see related natural remedies, how strong the evidence is, and known interactions.
+
 Remedi maps pharmaceuticals to natural remedies and warns about interactions
 between the things a person takes. Because a wrong answer here is a health
 risk, the product draws hard lines around what it does and does not claim to
@@ -19,16 +21,22 @@ know.
   answers, and the product is built to keep them distinct. Only the second is
   ever shown as an all-clear.
 
+## Pricing
+
+- Free: 5 searches a day.
+- Basic: $9.99 a month, or $95.90 a year.
+- Premium: $19.99 a month, or $191.90 a year.
+
 ## Pages
 
-- [Home](https://remedi.vivancedata.com/): search a medication
-- [Interaction checker](https://remedi.vivancedata.com/interactions): check substances against each other
-- [Compare](https://remedi.vivancedata.com/compare): compare remedies side by side
-- [Pricing](https://remedi.vivancedata.com/pricing)
-- [FAQ](https://remedi.vivancedata.com/faq)
-- [Medical disclaimer](https://remedi.vivancedata.com/legal/disclaimer)
-- [Privacy policy](https://remedi.vivancedata.com/legal/privacy)
-- [Terms](https://remedi.vivancedata.com/legal/terms)
+- [Home](https://remedi.lscaturchio.xyz/): search a medication
+- [Interaction checker](https://remedi.lscaturchio.xyz/interactions): check substances against each other
+- [Compare](https://remedi.lscaturchio.xyz/compare): compare remedies side by side
+- [Pricing](https://remedi.lscaturchio.xyz/pricing)
+- [FAQ](https://remedi.lscaturchio.xyz/faq)
+- [Medical disclaimer](https://remedi.lscaturchio.xyz/legal/disclaimer)
+- [Privacy policy](https://remedi.lscaturchio.xyz/legal/privacy)
+- [Terms](https://remedi.lscaturchio.xyz/legal/terms)
 
 ## Please note
 
@@ -36,3 +44,5 @@ This is not medical advice, and nothing here replaces a clinician or a
 prescribed medication. Never stop or change a prescribed medication without talking to your doctor or pharmacist. Interaction
 data covers only what has been curated: an interaction nobody has recorded is
 not the same as an interaction that does not exist.
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz)

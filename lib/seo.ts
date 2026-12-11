@@ -20,8 +20,8 @@ import type { Metadata } from "next";
  * measured on production /pricing.
  *
  * Paths stay relative on purpose: Next resolves them against `metadataBase`
- * (lib/url.ts `getBaseUrl()`), so the rendered tag is absolute and sits on
- * whichever origin actually served the page.
+ * (lib/url.ts `PRODUCTION_URL`), so the rendered tag is absolute and names the
+ * canonical host even when the page was served from remedi.vivancedata.com.
  *
  * A page that does not use this helper inherits no canonical at all, which is
  * merely missing rather than actively wrong — the layout no longer declares

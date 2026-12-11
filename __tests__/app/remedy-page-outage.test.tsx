@@ -68,6 +68,18 @@ describe("remedy detail page, when the database is unreachable", () => {
     // This string gets cached, shared and indexed.
     expect(meta.title).toBe("Remedy temporarily unavailable");
     expect(meta.title).not.toMatch(/not found/i);
+    // Nor may the placeholder be indexed in the remedy's place.
+    expect(meta.robots).toMatchObject({ index: false });
+  });
+
+  it("keeps a missing remedy's metadata out of the index", async () => {
+    vi.mocked(getNaturalRemedyById).mockResolvedValue(null);
+
+    const meta = await generateMetadata({
+      params: Promise.resolve({ id: uuid(4) }),
+    });
+
+    expect(meta.robots).toMatchObject({ index: false });
   });
 
   it("still 404s when the database answers and the remedy genuinely is absent", async () => {

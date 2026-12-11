@@ -3,11 +3,14 @@ import { pageMetadata } from "@/lib/seo";
 import { Wrench } from "lucide-react";
 import { RefreshButton } from "./RefreshButton";
 
-export const metadata: Metadata = pageMetadata({
-  path: "/maintenance",
-  title: "Under Maintenance",
-  description: "Remedi is currently undergoing scheduled maintenance.",
-});
+export const metadata: Metadata = {
+  ...pageMetadata({
+    path: "/maintenance",
+    title: "Under Maintenance",
+    description: "Remedi is currently undergoing scheduled maintenance.",
+  }),
+  robots: { index: false, follow: true },
+};
 
 /**
  * Maintenance Mode Page - Server Component

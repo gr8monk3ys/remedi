@@ -6,28 +6,63 @@
  * @see https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
  */
 
+import { PLANS } from "./stripe-config";
 import type { DetailedRemedy } from "./types";
-import { getBaseUrl } from "./url";
+import { PRODUCTION_URL } from "./url";
+
+const DESCRIPTION =
+  "Evidence-rated information on natural remedies and how they relate to and interact with pharmaceutical drugs and supplements.";
+
+/** The maker, as the same Person entity (same @id) on every one of his sites. */
+export const LORENZO_PERSON = {
+  "@type": "Person",
+  "@id": "https://lscaturchio.xyz/#person",
+  name: "Lorenzo Scaturchio",
+  url: "https://lscaturchio.xyz",
+  sameAs: [
+    "https://github.com/gr8monk3ys",
+    "https://linkedin.com/in/lorenzo-scaturchio",
+  ],
+};
 
 /**
  * Organization schema for Remedi
  */
 export function generateOrganizationSchema() {
-  const baseUrl = getBaseUrl();
+  const baseUrl = PRODUCTION_URL;
 
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Remedi",
     url: baseUrl,
-    logo: `${baseUrl}/logo.png`,
-    description:
-      "Evidence-rated information on natural remedies and how they relate to and interact with pharmaceutical drugs and supplements.",
-    sameAs: [
-      // Add social media profiles when available
-      // 'https://twitter.com/remedi',
-      // 'https://facebook.com/remedi',
-    ],
+    // /logo.png never existed; /apple-icon is the 180px PNG app/apple-icon.tsx serves.
+    logo: `${baseUrl}/apple-icon`,
+    description: DESCRIPTION,
+    founder: LORENZO_PERSON,
+  };
+}
+
+/**
+ * WebApplication schema for the homepage. Offers come from PLANS, so the
+ * prices here are the ones the pricing page charges.
+ */
+export function generateWebApplicationSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Remedi",
+    url: PRODUCTION_URL,
+    description: DESCRIPTION,
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Web",
+    offers: [PLANS.free, PLANS.basic, PLANS.premium].map((plan) => ({
+      "@type": "Offer",
+      name: plan.name,
+      price: String(plan.price),
+      priceCurrency: "USD",
+    })),
+    creator: { "@id": LORENZO_PERSON["@id"] },
   };
 }
 
@@ -35,7 +70,7 @@ export function generateOrganizationSchema() {
  * WebSite schema for the homepage
  */
 export function generateWebSiteSchema() {
-  const baseUrl = getBaseUrl();
+  const baseUrl = PRODUCTION_URL;
 
   return {
     "@context": "https://schema.org",
@@ -48,7 +83,8 @@ export function generateWebSiteSchema() {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${baseUrl}/?query={search_term_string}`,
+        // The home search runs ?q= on arrival (components/search/index.tsx).
+        urlTemplate: `${baseUrl}/?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -59,7 +95,7 @@ export function generateWebSiteSchema() {
  * MedicalWebPage schema for remedy detail pages
  */
 export function generateRemedySchema(remedy: DetailedRemedy) {
-  const baseUrl = getBaseUrl();
+  const baseUrl = PRODUCTION_URL;
 
   return {
     "@context": "https://schema.org",

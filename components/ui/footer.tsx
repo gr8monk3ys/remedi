@@ -70,7 +70,17 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>Remedi. For informational purposes only, not medical advice.</p>
+          <p>
+            Remedi. For informational purposes only, not medical advice. Built
+            by{" "}
+            <a
+              href="https://lscaturchio.xyz"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Lorenzo Scaturchio
+            </a>
+            .
+          </p>
           <p className="font-mono">
             Data from OpenFDA and peer-reviewed research
           </p>

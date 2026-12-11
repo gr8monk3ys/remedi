@@ -4,6 +4,7 @@ import { OnboardingWrapper } from "@/components/home/OnboardingWrapper";
 import { FavoritesSection } from "@/components/home/FavoritesSection";
 import { SearchSection } from "@/components/home/SearchSection";
 import { pageMetadata } from "@/lib/seo";
+import { generateWebApplicationSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({ path: "/" });
 
@@ -44,6 +45,12 @@ export default function Home() {
   return (
     <>
       <OnboardingWrapper />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(generateWebApplicationSchema()),
+        }}
+      />
 
       <main className="relative overflow-hidden px-4 pt-14 md:px-8">
         <div className="hero-glow" aria-hidden="true" />
@@ -51,6 +58,10 @@ export default function Home() {
         <div className="relative mx-auto max-w-5xl">
           {/* Hero */}
           <section className="pt-20 pb-10 text-center md:pt-28 md:pb-14">
+            <p className="reveal-up eyebrow mb-5">
+              Remedi is a natural remedy reference for people who take
+              medication
+            </p>
             <h1 className="reveal-up mx-auto max-w-3xl text-4xl font-semibold leading-[1.08] sm:text-5xl md:text-6xl">
               Search a drug. See what honestly
               <span className="block text-muted-foreground">

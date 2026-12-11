@@ -121,7 +121,10 @@ export async function generateMetadata({
   // An outage must not produce a "Not Found" title either — that string gets
   // cached, shared and indexed as a statement that the remedy is gone.
   if (outcome.kind === "unknown") {
-    return { title: "Remedy temporarily unavailable" };
+    return {
+      title: "Remedy temporarily unavailable",
+      robots: { index: false, follow: true },
+    };
   }
 
   const remedy = outcome.data?.remedy ?? null;
@@ -129,6 +132,7 @@ export async function generateMetadata({
   if (!remedy) {
     return {
       title: "Remedy Not Found",
+      robots: { index: false, follow: true },
     };
   }
 

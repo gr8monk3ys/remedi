@@ -1,16 +1,30 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { createLogger } from "@/lib/logger";
-import { getBaseUrl } from "@/lib/url";
+import { PRODUCTION_URL } from "@/lib/url";
 
 const logger = createLogger("sitemap");
+
+/** Public, indexable pages other than the homepage and remedy pages. */
+const STATIC_PATHS = [
+  "/interactions",
+  "/compare",
+  "/pricing",
+  "/faq",
+  "/about",
+  "/landing",
+  "/contribute",
+  "/legal/disclaimer",
+  "/legal/privacy",
+  "/legal/terms",
+];
 
 /**
  * Generates sitemap.xml for search engines
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getBaseUrl();
+  const baseUrl = PRODUCTION_URL;
 
   // Static pages
   const routes: MetadataRoute.Sitemap = [
@@ -20,6 +34,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 1.0,
     },
+    ...STATIC_PATHS.map((path) => ({
+      url: `${baseUrl}${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 
   try {

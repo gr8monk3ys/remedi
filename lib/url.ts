@@ -5,8 +5,13 @@
  * Supports Vercel deployments, custom domains, and local development.
  */
 
-/** The canonical production origin (custom domain). */
-export const PRODUCTION_URL = "https://remedi.vivancedata.com";
+/**
+ * The canonical production origin. Remedi is also served at
+ * remedi.vivancedata.com; canonical tags, the sitemap, robots.txt and JSON-LD
+ * always name this host (not getBaseUrl(), which follows NEXT_PUBLIC_APP_URL),
+ * so the twin never competes with it in search results.
+ */
+export const PRODUCTION_URL = "https://remedi.lscaturchio.xyz";
 
 /**
  * Get the application base URL.
