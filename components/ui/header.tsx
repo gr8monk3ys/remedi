@@ -3,13 +3,14 @@
 import { Component, type ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser, SignInButton, UserButton } from "@clerk/nextjs";
-import { GitCompare, Leaf, Menu } from "lucide-react";
+import { GitCompare, Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCompare } from "@/lib/context/CompareContext";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { RxGlyph, Wordmark } from "@/components/ui/wordmark";
 import {
   Sheet,
   SheetContent,
@@ -124,17 +125,11 @@ export function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md">
+    <header className="fixed top-0 left-0 z-50 w-full border-b border-border-strong bg-background">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
         {/* Logo */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-[15px] font-semibold tracking-tight"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card">
-            <Leaf className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          </span>
-          Remedi
+        <Link href="/" className="flex items-center rounded-sm">
+          <Wordmark />
         </Link>
 
         {/* Desktop Navigation */}
@@ -199,7 +194,7 @@ export function Header() {
             <SheetContent side="right" className="w-72">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2">
-                  <Leaf className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <RxGlyph className="h-4 w-4" />
                   Remedi
                 </SheetTitle>
                 <SheetDescription className="text-sm">

@@ -71,12 +71,19 @@ test.describe("Homepage", () => {
     // Wait for the dynamically loaded search component
     await page.getByRole("searchbox").waitFor({ timeout: 10000 });
 
-    // Check for default suggestion badges
-    await expect(page.getByText("Vitamin D")).toBeVisible();
-    await expect(page.getByText("Ibuprofen")).toBeVisible();
-    await expect(page.getByText("Melatonin")).toBeVisible();
-    await expect(page.getByText("Omega-3")).toBeVisible();
-    await expect(page.getByText("Tylenol")).toBeVisible();
+    // Check for default suggestion badges. By role: the example result under
+    // the search also names Ibuprofen and an Omega-3 remedy.
+    for (const name of [
+      "Vitamin D",
+      "Ibuprofen",
+      "Melatonin",
+      "Omega-3",
+      "Tylenol",
+    ]) {
+      await expect(
+        page.getByRole("button", { name, exact: true }),
+      ).toBeVisible();
+    }
   });
 
   test("explains what each Replacement Type is allowed to claim", async ({
@@ -249,5 +256,49 @@ test.describe("Homepage", () => {
     await expect(footer.getByRole("link", { name: "FAQ" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "About" })).toBeVisible();
     await expect(footer.getByText(/informational purposes/i)).toBeVisible();
+  });
+});
+
+test.describe("Homepage example result", () => {
+  test("shows one marked example under the search", async ({ page }) => {
+    await page.goto("/");
+    const example = page.getByRole("figure", {
+      name: /Example: searching Ibuprofen/i,
+    });
+    await expect(example).toBeVisible();
+    await expect(example.getByText(/Not a live search/i)).toBeVisible();
+    // One mapping of each Replacement Type, each with its label.
+    await expect(example.getByText("Similar use")).toBeVisible();
+    await expect(example.getByText("Complementary")).toBeVisible();
+    await expect(example.getByText("Supportive")).toBeVisible();
+  });
+});
+
+test.describe("Homepage first visit", () => {
+  // No onboarding flags here: this is a visitor's very first page load.
+
+  test("opens no overlay but the cookie bar", async ({ page }) => {
+    await page.goto("/");
+    // Wait for hydration, which is when the tour used to open by itself.
+    await expect(page.getByRole("searchbox")).toBeVisible({ timeout: 10000 });
+
+    await expect(
+      page.getByRole("dialog", { name: "Cookie consent" }),
+    ).toBeVisible();
+    await expect(page.getByText("Welcome to Remedi")).toHaveCount(0);
+    await expect(page.getByText("Install Remedi App")).toHaveCount(0);
+  });
+
+  test("opens the guided tour only when asked", async ({ page }) => {
+    await page.goto("/");
+    // Answer the cookie bar first so it cannot sit over the button.
+    await page
+      .getByRole("dialog", { name: "Cookie consent" })
+      .getByRole("button", { name: "Decline" })
+      .click();
+    await page.getByRole("button", { name: "Take the guided tour" }).click();
+    await expect(
+      page.getByRole("dialog", { name: /Welcome to Remedi/i }),
+    ).toBeVisible();
   });
 });

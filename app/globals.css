@@ -10,29 +10,33 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens.
+ * Design tokens: the dispensing label.
  *
- * One accent (botanical green), hairline borders, a mono face for labels and
- * numbers, and almost no shadow. Light and dark share every token name so
- * components never branch on theme; next-themes toggles the `.dark` class.
+ * Remedi reads like a pharmacy label and its package insert: white label
+ * stock on a cool counter grey, near-black ink for type, rules and the one
+ * action, and three auxiliary-sticker colours that mean exactly one thing
+ * each: the Replacement Type a Remedy Mapping is allowed to claim. Nothing
+ * else is coloured except the status set. Light and dark share every token
+ * name so components never branch on theme; next-themes toggles `.dark`.
  */
 
 :root {
-  --background: #f6f7f4;
-  --foreground: #131a15;
+  --background: #f3f5f6;
+  --foreground: #16191d;
   --card: #ffffff;
-  --card-foreground: #131a15;
+  --card-foreground: #16191d;
   --popover: #ffffff;
-  --popover-foreground: #131a15;
+  --popover-foreground: #16191d;
 
-  --primary: #1f6b45;
+  /* The action colour is the ink itself, like a label printer's. */
+  --primary: #16191d;
   --primary-foreground: #ffffff;
-  --secondary: #eceeea;
-  --secondary-foreground: #131a15;
-  --muted: #eef0ec;
-  --muted-foreground: #5c675f;
-  --accent: #e9f1eb;
-  --accent-foreground: #131a15;
+  --secondary: #e7eaec;
+  --secondary-foreground: #16191d;
+  --muted: #eceef0;
+  --muted-foreground: #545d65;
+  --accent: #e7eaec;
+  --accent-foreground: #16191d;
   --destructive: #b3372b;
   --destructive-foreground: #ffffff;
 
@@ -42,37 +46,46 @@
   --premium: #8a5a14;
   --premium-surface: #fbf3e2;
 
-  --border: rgba(19, 26, 21, 0.1);
-  --border-strong: rgba(19, 26, 21, 0.18);
-  --input: rgba(19, 26, 21, 0.14);
-  --ring: rgba(31, 107, 69, 0.45);
+  --border: rgba(22, 25, 29, 0.14);
+  --border-strong: rgba(22, 25, 29, 0.32);
+  --input: rgba(22, 25, 29, 0.22);
+  --ring: rgba(22, 25, 29, 0.5);
 
-  --radius: 0.5rem;
+  /*
+   * Replacement Type stickers. Pharmacy auxiliary labels are bright fills
+   * printed in black, and so are these, in both themes: a sticker does not
+   * change colour when the lights go down. Ink on each fill clears 9:1.
+   */
+  --label-similar: #f2c94c;
+  --label-complementary: #9ccbeb;
+  --label-supportive: #d5ccec;
+  --label-ink: #16191d;
+  --label-edge: rgba(22, 25, 29, 0.28);
+
+  --radius: 0.25rem;
 
   --chart-1: #1f6b45;
   --chart-2: #35618f;
   --chart-3: #9a6a12;
   --chart-4: #b3372b;
-  --chart-5: #5c675f;
+  --chart-5: #545d65;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #131a15;
-  --sidebar-primary: #1f6b45;
+  --sidebar-foreground: #16191d;
+  --sidebar-primary: #16191d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0ec;
-  --sidebar-accent-foreground: #131a15;
-  --sidebar-border: rgba(19, 26, 21, 0.1);
-  --sidebar-ring: rgba(31, 107, 69, 0.45);
+  --sidebar-accent: #eceef0;
+  --sidebar-accent-foreground: #16191d;
+  --sidebar-border: rgba(22, 25, 29, 0.14);
+  --sidebar-ring: rgba(22, 25, 29, 0.5);
 
   /*
    * Brand green for text on a white chip, pinned across both themes.
    *
    * .premium-gradient-panel is dark in light AND dark mode, so the white CTA
    * that sits on it is white in both. Painting its label with --primary meant
-   * the dark theme's #4fc07c on #ffffff: 2.29:1, which is what Lighthouse
-   * failed on /pricing. This value is the light theme's --primary, so the
-   * button keeps the look it already has in light mode. #1f6b45 on #ffffff is
-   * 6.47:1 — over AA for normal text.
+   * the dark theme's light ink on #ffffff, which failed contrast on /pricing.
+   * #1f6b45 on #ffffff is 6.47:1, over AA for normal text.
    *
    * Deliberately NOT redefined in .dark.
    */
@@ -80,21 +93,21 @@
 }
 
 .dark {
-  --background: #0c100d;
-  --foreground: #e7ebe6;
-  --card: #121814;
-  --card-foreground: #e7ebe6;
-  --popover: #121814;
-  --popover-foreground: #e7ebe6;
+  --background: #0f1214;
+  --foreground: #e6e9eb;
+  --card: #171b1e;
+  --card-foreground: #e6e9eb;
+  --popover: #171b1e;
+  --popover-foreground: #e6e9eb;
 
-  --primary: #4fc07c;
-  --primary-foreground: #07110a;
-  --secondary: #1b221d;
-  --secondary-foreground: #e7ebe6;
-  --muted: #171e19;
-  --muted-foreground: #97a39a;
-  --accent: #1a241d;
-  --accent-foreground: #e7ebe6;
+  --primary: #e6e9eb;
+  --primary-foreground: #0f1214;
+  --secondary: #1f2427;
+  --secondary-foreground: #e6e9eb;
+  --muted: #1b1f22;
+  --muted-foreground: #9aa3aa;
+  --accent: #22272b;
+  --accent-foreground: #e6e9eb;
   --destructive: #e0675a;
   --destructive-foreground: #140807;
 
@@ -104,31 +117,33 @@
   --premium: #e3b45f;
   --premium-surface: rgba(227, 180, 95, 0.12);
 
-  --border: rgba(231, 235, 230, 0.09);
-  --border-strong: rgba(231, 235, 230, 0.16);
-  --input: rgba(231, 235, 230, 0.14);
-  --ring: rgba(79, 192, 124, 0.5);
+  --border: rgba(230, 233, 235, 0.12);
+  --border-strong: rgba(230, 233, 235, 0.28);
+  --input: rgba(230, 233, 235, 0.2);
+  --ring: rgba(230, 233, 235, 0.55);
+
+  --label-edge: rgba(0, 0, 0, 0.4);
 
   --chart-1: #4fc07c;
   --chart-2: #7fa9d6;
   --chart-3: #e0b15a;
   --chart-4: #e0675a;
-  --chart-5: #97a39a;
+  --chart-5: #9aa3aa;
 
-  --sidebar: #121814;
-  --sidebar-foreground: #e7ebe6;
-  --sidebar-primary: #4fc07c;
-  --sidebar-primary-foreground: #07110a;
-  --sidebar-accent: #171e19;
-  --sidebar-accent-foreground: #e7ebe6;
-  --sidebar-border: rgba(231, 235, 230, 0.09);
-  --sidebar-ring: rgba(79, 192, 124, 0.5);
+  --sidebar: #171b1e;
+  --sidebar-foreground: #e6e9eb;
+  --sidebar-primary: #e6e9eb;
+  --sidebar-primary-foreground: #0f1214;
+  --sidebar-accent: #1b1f22;
+  --sidebar-accent-foreground: #e6e9eb;
+  --sidebar-border: rgba(230, 233, 235, 0.12);
+  --sidebar-ring: rgba(230, 233, 235, 0.55);
 }
 
 @theme inline {
   --font-sans:
-    var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+    var(--font-public-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
   --font-mono:
     var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas,
     monospace;
@@ -167,6 +182,11 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-label-similar: var(--label-similar);
+  --color-label-complementary: var(--label-complementary);
+  --color-label-supportive: var(--label-supportive);
+  --color-label-ink: var(--label-ink);
+  --color-label-edge: var(--label-edge);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -193,13 +213,6 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    /* A faint dot grid gives the flat surface some texture without a
-       gradient. It sits under every page, so keep it barely visible. */
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--foreground) 7%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 28px 28px;
     min-height: 100vh;
   }
 
@@ -227,7 +240,8 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--primary) 22%, transparent);
+    background: var(--label-similar);
+    color: var(--label-ink);
   }
 
   *:focus-visible {
@@ -272,7 +286,12 @@
     transform: translateY(-1px);
   }
 
-  /* Soft radial glow behind a hero. */
+  /* The home page's example result steps aside once real results show. */
+  .home-search:has([data-search-result-card]) + .home-example {
+    display: none;
+  }
+
+  /* Soft radial glow behind the /landing hero. */
   .hero-glow {
     position: absolute;
     left: 50%;
@@ -288,20 +307,24 @@
     );
   }
 
-  /* Solid brand band for plan highlights and trial notices. */
+  /*
+   * Ink band for plan highlights and trial notices. Keyed to --label-ink, not
+   * --primary: primary is light ink in dark mode, and these always carry
+   * white text, so they stay dark in both themes.
+   */
   .premium-gradient-band {
     background-image: linear-gradient(
       90deg,
-      var(--primary),
-      color-mix(in srgb, var(--primary) 72%, black)
+      var(--label-ink),
+      color-mix(in srgb, var(--label-ink) 72%, black)
     );
   }
 
   .premium-gradient-panel {
     background-image: linear-gradient(
       160deg,
-      color-mix(in srgb, var(--primary) 85%, black),
-      color-mix(in srgb, var(--primary) 55%, black)
+      color-mix(in srgb, var(--label-ink) 92%, white),
+      var(--label-ink)
     );
   }
 

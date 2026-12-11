@@ -17,6 +17,12 @@ import {
 } from "@/components/onboarding/steps";
 
 interface WelcomeModalProps {
+  /**
+   * Show even when the visitor finished or dismissed the welcome before. The
+   * home page opens it only on request ("Take the guided tour"), so a
+   * returning visitor who asks for it must get it.
+   */
+  forceOpen?: boolean;
   onClose?: () => void;
   onStartTour?: () => void;
   onTrySearch?: (query: string) => void;
@@ -34,6 +40,7 @@ const STEP_TITLES: Record<number, string> = {
 };
 
 export function WelcomeModal({
+  forceOpen = false,
   onClose,
   onStartTour,
   onTrySearch,
@@ -186,7 +193,7 @@ export function WelcomeModal({
   }, [handleSkip, nextStep, prevStep]);
 
   // Don't render if not loaded or shouldn't show
-  if (!isLoaded || !shouldShowWelcome) {
+  if (!isLoaded || (!shouldShowWelcome && !forceOpen)) {
     return null;
   }
 

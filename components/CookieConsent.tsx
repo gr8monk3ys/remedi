@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readCookieConsent, writeCookieConsent } from "@/lib/cookie-consent";
 
@@ -28,23 +27,19 @@ export function CookieConsent() {
     return null;
   }
 
+  // One compact bar flush with the bottom edge, not a floating card: it is
+  // the only overlay a first visit gets, and it must not cover the search.
   return (
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-xl rounded-lg border border-border bg-card p-4 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border-strong bg-card"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <Cookie
-            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            We use essential cookies to run the site, plus cookie-based
-            analytics only if you accept. Declining keeps analytics cookies off.
-          </p>
-        </div>
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:px-8">
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          We use essential cookies to run the site, plus cookie-based analytics
+          only if you accept. Declining keeps analytics cookies off.
+        </p>
         <div className="flex shrink-0 gap-2">
           <Button variant="outline" size="sm" onClick={handleDecline}>
             Decline

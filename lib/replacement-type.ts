@@ -24,7 +24,14 @@ export interface ReplacementTypeMeta {
   label: string;
   /** Plain-language meaning. Must reach the user, not only a mouse tooltip. */
   description: string;
+  /**
+   * The sticker: the label's own fill, printed in ink. These three fills are
+   * the only hues the design spends on Remedy Mappings, so a chip, a result
+   * card's band and the home page example all read from here.
+   */
   badgeClassName: string;
+  /** The same fill as a solid band, for the edge of a result card. */
+  bandClassName: string;
 }
 
 export const REPLACEMENT_TYPE_META: Record<
@@ -35,22 +42,22 @@ export const REPLACEMENT_TYPE_META: Record<
     label: "Similar use",
     description:
       "Studied or traditionally used for a similar purpose. Not a replacement for this medication. Never stop or change a prescribed medication without talking to your doctor or pharmacist.",
-    badgeClassName:
-      "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200",
+    badgeClassName: "border-label-edge bg-label-similar text-label-ink",
+    bandClassName: "bg-label-similar",
   },
   Complementary: {
     label: "Complementary",
     description:
       "Sometimes used alongside conventional treatment, never instead of it. Ask your doctor or pharmacist about interactions first.",
-    badgeClassName:
-      "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-200",
+    badgeClassName: "border-label-edge bg-label-complementary text-label-ink",
+    bandClassName: "bg-label-complementary",
   },
   Supportive: {
     label: "Supportive",
     description:
       "General supportive use only — not a substitute for this medication.",
-    badgeClassName:
-      "border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
+    badgeClassName: "border-label-edge bg-label-supportive text-label-ink",
+    bandClassName: "bg-label-supportive",
   },
 };
 

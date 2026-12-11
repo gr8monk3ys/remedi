@@ -1,40 +1,48 @@
 ---
 name: Remedi Design System
 description: >
-  A pharmacist's reference sheet: a cool off-white page with a faint dot grid,
-  one botanical green, hairline borders, Manrope for reading and IBM Plex Mono
-  for every label, count and code. Light and dark share every token name.
+  A dispensing label and its package insert: white label stock on a cool
+  counter grey, near-black ink for type, rules and the one action, and three
+  auxiliary-sticker colours that each mean one Replacement Type. Public Sans
+  for reading, IBM Plex Mono for figures. Light and dark share every token name.
 colors:
   # Surfaces. Light value first; the `-dark` sibling is the same token under `.dark`.
-  background: "#f6f7f4"
-  background-dark: "#0c100d"
-  foreground: "#131a15"
-  foreground-dark: "#e7ebe6"
+  background: "#f3f5f6"
+  background-dark: "#0f1214"
+  foreground: "#16191d"
+  foreground-dark: "#e6e9eb"
   card: "#ffffff"
-  card-dark: "#121814"
-  muted: "#eef0ec"
-  muted-dark: "#171e19"
-  muted-foreground: "#5c675f"
-  muted-foreground-dark: "#97a39a"
-  secondary: "#eceeea"
-  secondary-dark: "#1b221d"
-  accent: "#e9f1eb"
-  accent-dark: "#1a241d"
-  # The one accent: botanical green
-  primary: "#1f6b45"
-  primary-dark: "#4fc07c"
+  card-dark: "#171b1e"
+  muted: "#eceef0"
+  muted-dark: "#1b1f22"
+  muted-foreground: "#545d65"
+  muted-foreground-dark: "#9aa3aa"
+  secondary: "#e7eaec"
+  secondary-dark: "#1f2427"
+  accent: "#e7eaec"
+  accent-dark: "#22272b"
+  # The action colour is the ink itself
+  primary: "#16191d"
+  primary-dark: "#e6e9eb"
   primary-foreground: "#ffffff"
-  primary-foreground-dark: "#07110a"
-  # Hairlines
-  border: "rgba(19, 26, 21, 0.1)"
-  border-dark: "rgba(231, 235, 230, 0.09)"
-  border-strong: "rgba(19, 26, 21, 0.18)"
-  border-strong-dark: "rgba(231, 235, 230, 0.16)"
-  input: "rgba(19, 26, 21, 0.14)"
-  input-dark: "rgba(231, 235, 230, 0.14)"
-  ring: "rgba(31, 107, 69, 0.45)"
-  ring-dark: "rgba(79, 192, 124, 0.5)"
-  # Semantic status. `success` is the green again on purpose.
+  primary-foreground-dark: "#0f1214"
+  # Rules
+  border: "rgba(22, 25, 29, 0.14)"
+  border-dark: "rgba(230, 233, 235, 0.12)"
+  border-strong: "rgba(22, 25, 29, 0.32)"
+  border-strong-dark: "rgba(230, 233, 235, 0.28)"
+  input: "rgba(22, 25, 29, 0.22)"
+  input-dark: "rgba(230, 233, 235, 0.2)"
+  ring: "rgba(22, 25, 29, 0.5)"
+  ring-dark: "rgba(230, 233, 235, 0.55)"
+  # Replacement Type stickers: the same fills, printed in ink, in both themes
+  label-similar: "#f2c94c"
+  label-complementary: "#9ccbeb"
+  label-supportive: "#d5ccec"
+  label-ink: "#16191d"
+  label-edge: "rgba(22, 25, 29, 0.28)"
+  label-edge-dark: "rgba(0, 0, 0, 0.4)"
+  # Semantic status. `success` is the only green.
   destructive: "#b3372b"
   destructive-dark: "#e0675a"
   destructive-foreground: "#ffffff"
@@ -59,63 +67,63 @@ colors:
   chart-3-dark: "#e0b15a"
   chart-4: "#b3372b"
   chart-4-dark: "#e0675a"
-  chart-5: "#5c675f"
-  chart-5-dark: "#97a39a"
-  # The app-icon and Open Graph mark: a two-stop green, rendered by next/og
-  # where CSS variables do not exist. Not for UI.
+  chart-5: "#545d65"
+  chart-5-dark: "#9aa3aa"
+  # The Open Graph card's two-stop green, rendered by next/og where CSS
+  # variables do not exist. Not for UI; the favicon now uses `foreground`.
   icon-deep: "#1e6b38"
   icon-bright: "#2d8a4e"
 typography:
   display:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.25rem, 5vw, 3.75rem)"
-    fontWeight: 600
-    lineHeight: 1.08
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 6vw, 3.5rem)"
+    fontWeight: 700
+    lineHeight: 1.04
     letterSpacing: "-0.035em"
   heading-1:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 600
     lineHeight: 1.15
     letterSpacing: "-0.035em"
   heading-2:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   heading-3:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   body-lg:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.625
     letterSpacing: "0"
   body:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0"
   nav:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 600
     lineHeight: 1.5
     letterSpacing: "-0.01em"
   body-sm:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.625
     letterSpacing: "0"
   caption:
-    fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -154,13 +162,13 @@ typography:
     5xl: "3rem"
     6xl: "3.75rem"
 rounded:
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "12px"
-  2xl: "16px"
-  3xl: "20px"
-  4xl: "24px"
+  sm: "0px"
+  md: "2px"
+  lg: "4px"
+  xl: "8px"
+  2xl: "12px"
+  3xl: "16px"
+  4xl: "20px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -180,7 +188,7 @@ components:
     padding: "8px 16px"
     height: "36px"
   button-primary-hover:
-    backgroundColor: "rgba(31, 107, 69, 0.9)"
+    backgroundColor: "rgba(22, 25, 29, 0.9)"
     textColor: "{colors.primary-foreground}"
   button-outline:
     backgroundColor: "{colors.card}"
@@ -203,14 +211,14 @@ components:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.foreground}"
   button-tonal:
-    backgroundColor: "rgba(31, 107, 69, 0.05)"
+    backgroundColor: "rgba(22, 25, 29, 0.05)"
     textColor: "{colors.primary}"
     typography: "{typography.body-sm}"
     rounded: "{rounded.md}"
     padding: "8px 16px"
     height: "36px"
   button-tonal-hover:
-    backgroundColor: "rgba(31, 107, 69, 0.1)"
+    backgroundColor: "rgba(22, 25, 29, 0.1)"
     textColor: "{colors.primary}"
   button-ghost:
     backgroundColor: "transparent"
@@ -267,7 +275,7 @@ components:
     rounded: "{rounded.lg}"
     padding: "20px"
   badge:
-    backgroundColor: "rgba(31, 107, 69, 0.1)"
+    backgroundColor: "rgba(22, 25, 29, 0.1)"
     textColor: "{colors.primary}"
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
@@ -322,8 +330,14 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "2px 6px"
+  replacement-type-chip:
+    backgroundColor: "{colors.label-similar}"
+    textColor: "{colors.label-ink}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
   header:
-    backgroundColor: "rgba(246, 247, 244, 0.85)"
+    backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
     typography: "{typography.nav}"
     height: "56px"
@@ -333,133 +347,141 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Pharmacist's Reference Sheet"**
+**Creative North Star: "The Dispensing Label"**
 
-Remedi answers one anxious question: what can I safely take beside this? The
-page is built to be trusted the way a printed reference is trusted. The sheet is
-a cool off-white (`background`) with a barely-there 28px dot grid printed
-through it; the ink is a near-black with a green cast (`foreground`); the
-structure is a 1px hairline (`border`); the labels, counts, prices and reference
-numbers are set in IBM Plex Mono, the way a monograph sets its codes; and one
-botanical green (`primary`) is the only hue on a normal page. It is spent on the
-action, the eyebrow, the leaf mark and the "this is fine" signal, and nowhere
-else.
+Remedi answers one anxious question, usually on a phone right after a pharmacy
+visit: what can I safely take beside this? So the page borrows the two
+documents that person is already holding. The interface is the **label**:
+white stock (`card`) on a cool counter grey (`background`), set in near-black
+ink (`foreground`), ruled off in visible rules (`border`, `border-strong`). The
+long-form sections are the **package insert**: side headings in a left column,
+plain paragraphs beside them, and the disclaimer set like a boxed warning.
 
-The tone is calm and slightly clinical rather than wellness-warm. There is no
-gradient wash, no glassmorphism and almost no shadow; depth is a hairline that
-firms up on hover. Two secondary hues exist because the product needs them to
-mean something: an ochre (`premium`) for the paid tier, and the status set
-(`warning`, `destructive`, `info`) for the safety language the catalogue is
-built around. Nothing else is coloured.
+Colour is spent on one idea. A pharmacist sticks bright auxiliary labels on a
+bottle, printed in black, each meaning one thing; Remedi has three, one per
+Replacement Type: **Similar use** (`label-similar`, caution yellow),
+**Complementary** (`label-complementary`, dispensing blue) and **Supportive**
+(`label-supportive`, lilac). They appear as the chip on every result and as the
+band along a result card's top edge, and nowhere else. The action colour is the
+ink itself, like a label printer's. Ochre (`premium`) still means the paid
+tier, and the status set (`warning`, `destructive`, `info`, `success`) still
+carries safety language. Nothing else is coloured.
 
-Density is compact. Body copy is 14px in most of the app and 16px in the hero
-and search, card padding is 20px, control height is 36px, and section rhythm
-runs 48 to 64px. Weight is nearly binary: 600 for headings and the wordmark, 500
-for controls and mono labels, 400 for everything else.
+There is no gradient on a normal page, no glow, no dot grid and no decorative
+blob. Depth is a rule. Corners are nearly square (2 to 4px), because labels are
+die-cut, not pill-shaped.
 
 **Key Characteristics:**
 
-- Cool off-white sheet with a 7%-alpha dot grid; near-black ink with a green cast
-- One botanical green, and it is also the success colour
-- Hairline borders everywhere; shadows only where a surface actually floats
-- Manrope for reading, IBM Plex Mono for every label, count and code
-- Tight negative tracking on headings, wide positive tracking on the mono eyebrow
+- White label stock on a cool counter grey; ink for type, rules and the action
+- Three sticker fills, one per Replacement Type, printed in ink in both themes
+- Visible rules instead of shadows; a 2px ink box only for the disclaimer
+- Public Sans for every sentence, IBM Plex Mono for figures
+- The wordmark is a two-cell label: an ink cell holding a drawn prescription
+  sign, then "Remedi"
 - Light and dark share every token name; components never branch on theme
 
 ## Colors
 
-Achromatic greens carry the page and one saturated green is the only accent.
 Every colour is a CSS custom property on `:root` and `.dark`, mapped into
 Tailwind 4 through `@theme inline` as `--color-*`, so utilities such as
-`bg-background`, `text-muted-foreground` and `border-border` re-skin without
+`bg-background`, `bg-label-similar` and `border-border-strong` re-skin without
 edits. The frontmatter is normative; this section names the roles.
 
 ### Primary
 
-- **Botanical Green** (`primary`, `#1f6b45`; `#4fc07c` in dark): the action colour.
-  The primary button fill, the leaf mark, the eyebrow, the focus outline, the
-  selection highlight, the tonal button's ink and the hero glow. It doubles as
-  `success` because in this product "safe" and "go" are the same message. It is
-  lightened in dark mode so it still clears AA on the near-black sheet.
-- **Ink** (`foreground`, `#131a15`; `#e7ebe6` in dark): headings, body, the
-  wordmark and, at low alpha, every hairline (`border` is ink at 10%).
+- **Ink** (`foreground` and `primary`, `#16191d`; `#e6e9eb` in dark): headings,
+  body, the wordmark, the primary button fill, the focus outline and, at low
+  alpha, every rule (`border` is ink at 14%, `border-strong` at 32%).
+
+### The Replacement Type stickers
+
+- **Similar use** (`label-similar`, `#f2c94c`): the strongest and rarest
+  claim, so it gets the caution colour.
+- **Complementary** (`label-complementary`, `#9ccbeb`): used alongside, never
+  instead.
+- **Supportive** (`label-supportive`, `#d5ccec`): general support only.
+
+Each is printed in `label-ink` (`#16191d`) in both themes, which clears 9:1 on
+every fill, with a `label-edge` rule so a fill holds its shape on white. They
+come from `lib/replacement-type.ts` (`badgeClassName`, `bandClassName`), so the
+chip, the result card's band and the home page's example cannot disagree.
 
 ### Secondary
 
 - **Premium Ochre** (`premium`, `#8a5a14`; `#e3b45f` in dark) with its tinted
   surface (`premium-surface`, `#fbf3e2`): the paid tier and nothing else.
-  Plan cards, trial banners, the "Premium" chip and the `accent-fade-surface`
-  wash all key off it. It is the only warm colour in the system.
 
 ### Tertiary
 
 - **Status**: `warning` (`#9a6a12`), `destructive` (`#b3372b`), `info`
-  (`#35618f`), each with a dark sibling. They appear as 5% tints behind an alert
-  and as 10% tints behind a badge, with the full colour on the icon or text. They
-  are safety signals, never decoration.
+  (`#35618f`), `success` (`#1f6b45`), each with a dark sibling. They appear as
+  5% tints behind an alert and as 10% tints behind a badge, with the full colour
+  on the icon or text. They are safety signals, never decoration.
 - **Charts** (`chart-1..5`): green, blue, ochre, red, grey. Data only.
-- **Icon mark** (`icon-deep` `#1e6b38`, `icon-bright` `#2d8a4e`): the two-stop
-  gradient behind the leaf on the favicon, the Apple touch icon and the Open
-  Graph card. These are rendered by `next/og` where no CSS variable exists, so
-  they are literal. They are not for UI.
+- **Open Graph mark** (`icon-deep`, `icon-bright`): literal values rendered by
+  `next/og`. Not for UI.
 
 ### Neutral
 
-- **Sheet** (`background`, `#f6f7f4`): the page, with the dot grid over it.
-- **Card** (`card`, `#ffffff`; `#121814` in dark): every bordered surface,
-  every input.
-- **Well** (`muted`, `#eef0ec`) and **hover wash** (`accent`, `#e9f1eb`): the
+- **Counter** (`background`, `#f3f5f6`): the page.
+- **Label stock** (`card`, `#ffffff`; `#171b1e` in dark): every bordered
+  surface, every input, the footer.
+- **Well** (`muted`, `#eceef0`) and **hover wash** (`accent`, `#e7eaec`): the
   secondary button fill, the ghost hover, the tab list and skeleton bases.
-  `accent` carries a hint of green; `muted` does not.
-- **Body grey** (`muted-foreground`, `#5c675f`; `#97a39a` in dark): the lead
-  paragraph, descriptions, footer links, the second line of the hero headline.
-  The lowest grey a reader is asked to read (5.3:1 on the sheet).
-- **Hairlines** (`border` 10% ink, `border-strong` 18%, `input` 14%): the
-  structural line. Hover firms `border` up to `border-strong`.
+- **Body grey** (`muted-foreground`, `#545d65`; `#9aa3aa` in dark): the lead
+  paragraph, descriptions, footer links. The lowest grey a reader is asked to
+  read.
 
 ### Named Rules
 
-**The One Green Rule.** `primary` is the only accent and it is also `success`.
-Do not introduce a second brand hue; if something needs to stand out, it gets
-the green, a heavier weight, or a hairline, in that order.
+**The Sticker Rule.** `label-similar`, `label-complementary` and
+`label-supportive` mean their Replacement Type and nothing else. Do not use
+them for decoration, for evidence levels or for status. Evidence badges
+(`lib/evidence-levels.ts`) still use Tailwind's emerald, sky, amber and stone
+and should move to neutral ink before they sit beside a sticker on one screen.
 
-**The Alpha Hairline Rule.** Borders are ink at 10% alpha, not a solid grey, so
-they sit correctly on the sheet, on a card and on a tinted surface without a
-per-surface variant. Hover raises them to 18% (`border-strong`); it never
-changes their hue.
+**The Ink Is the Action Rule.** The primary button, the active suggestion and
+the focus outline are ink. Do not introduce a brand hue for actions.
 
 **The Ochre Is Money Rule.** `premium` and `premium-surface` mean "the paid
 plan". They never decorate a free surface and are never used as a warning.
 
 ## Typography
 
-**Display and body font:** Manrope (variable, self-hosted from `app/fonts`)
-**Label / data font:** IBM Plex Mono 400 and 500 (self-hosted)
+**Display and body font:** Public Sans (variable, self-hosted from `app/fonts`,
+SIL OFL)
+**Figure font:** IBM Plex Mono 400 and 500 (self-hosted)
 
-**Character:** one humanist sans at two weights carries every sentence; a mono
-face carries every fact. Both are self-hosted (`next/font/local`), exposed as
-`--font-manrope` and `--font-plex-mono`, and mapped to `font-sans` and
+**Character:** Public Sans is the typeface of US federal sites, the plain
+register of the drug label beside which Remedi is read. It carries every
+sentence at 400 and every heading at 600 to 700. Plex Mono carries figures
+that must line up. Both are self-hosted (`next/font/local`), exposed as
+`--font-public-sans` and `--font-plex-mono`, and mapped to `font-sans` and
 `font-mono`. Headings are tracked tight (`-0.02em`, `-0.035em` on `h1`) and
 balanced; paragraphs are `text-wrap: pretty`.
 
 ### Hierarchy
 
-- **Display** (600, `2.25rem` → `3.75rem` across `sm`/`md`, 1.08, `-0.035em`):
-  the home hero only. Its second line is `muted-foreground`.
+- **Display** (700, `2.25rem` → `3.5rem` across `sm`/`md`, 1.04, `-0.035em`):
+  the home hero only, all of it in ink, sized so the search card under it
+  reads as the hero.
 - **Heading 1** (600, `1.875rem`/`2.25rem`, `-0.035em`): page titles via
   `PageHeader`.
 - **Heading 2** (600, `1.5rem`/`1.875rem`, `-0.02em`): section headings.
 - **Heading 3** (600, `1rem`, 1.25): card titles and list-item titles.
 - **Body LG** (400, `1.125rem`, 1.625): the hero lead.
 - **Body** (400, `1rem`, 1.5): the search input and hero copy.
-- **Nav** (600, `0.9375rem`, `-0.01em`): the wordmark, primary nav links,
-  sidebar links, FAQ questions and search-result titles.
+- **Nav** (600, `0.9375rem`, `-0.01em`): primary nav links, sidebar links, FAQ
+  questions and search-result titles. The wordmark is the same size at 700.
+- **Side heading** (700, `1rem`, `-0.01em`): the package-insert section
+  headings in the home page's left column.
 - **Body SM** (400, `0.875rem`, 1.625): the working size of the app: card
   copy, definition lists, footer links, alerts, buttons.
 - **Caption** (400, `0.75rem`): metadata, disclaimers, the footer's legal line.
 - **Eyebrow** (IBM Plex Mono 500, `0.6875rem`, uppercase, `+0.14em`, `primary`):
-  the section label, set with `.eyebrow`; `.eyebrow-muted` for footer column
-  heads.
+  the inner pages' section label, set with `.eyebrow`; not used on the home
+  page, header or footer.
 - **Label** (IBM Plex Mono 500, `0.6875rem`, `+0.02em`): badges, plan chips,
   sidebar section labels, counts.
 - **Data** (IBM Plex Mono 400, `0.75rem`, tabular): numbers that must line up
@@ -468,7 +490,8 @@ balanced; paragraphs are `text-wrap: pretty`.
 ### Named Rules
 
 **The Mono Means Fact Rule.** IBM Plex Mono is for labels, counts, prices,
-codes and reference numbers. A sentence a person would say is set in Manrope.
+codes and reference numbers. A sentence a person would say is set in Public
+Sans.
 
 **The Tracking Rule.** Headings are negative (`-0.02em`; `-0.035em` at h1),
 body is neutral, and the mono eyebrow is wide (`+0.14em`) because uppercase
@@ -480,7 +503,10 @@ value between them.
 
 ## Layout
 
-The page is a centred column on a full-width sheet. Public pages cap at
+The page is a centred column on a full-width counter. The home page sets its
+hero full width, left-aligned, with the search card and the example result in
+a `max-w-3xl` column; every section below it is a package-insert row: a 13rem
+side heading, then the content, ruled off by `border-strong`. Public pages cap at
 `max-w-5xl` (64rem) or `max-w-6xl` (72rem) with 16px side padding and 32px
 from `md`; the search card and reading columns cap at `max-w-2xl` (42rem). The
 header is fixed at 56px (`h-14`) and every page begins with `pt-14` to clear it.
@@ -497,8 +523,8 @@ list for label/value pairs. Breakpoints are Tailwind's defaults.
 
 ## Elevation & Depth
 
-Depth is a hairline first. The base surface is the sheet with its dot grid;
-cards sit on it as white rectangles with a 10%-ink border and no shadow.
+Depth is a rule first. The base surface is the counter grey; cards sit on it
+as white label stock with a 14%-ink (or 32%-ink) rule and no shadow.
 
 ### Shadow Vocabulary
 
@@ -516,11 +542,10 @@ for level 2 only when something genuinely floats.
 
 ### The one flourish
 
-The hero carries a 44rem radial glow (`.hero-glow`) of `primary` at 12%
-alpha, fading to transparent at 70%. It sits behind the home hero and nowhere
-else. The `premium-gradient-band` and `premium-gradient-panel` are solid
-green-to-deeper-green bands reserved for plan highlights and trial notices;
-they are the only gradients in the system.
+The home page has none. `.hero-glow`, a 44rem radial glow, survives only on
+`/landing` until that page is redesigned. The `premium-gradient-band` and
+`premium-gradient-panel` are ink-to-black bands reserved for plan highlights
+and trial notices; they are the only gradients in the system.
 
 ### Named Rules
 
@@ -529,35 +554,38 @@ they are the only gradients in the system.
 
 ## Shapes
 
-Softly squared. The scale is Tailwind 4's, driven by `--radius: 0.5rem`.
+Die-cut, nearly square. The scale is Tailwind 4's, driven by
+`--radius: 0.25rem`.
 
-| Token  | Value         | Use                                         |
-| ------ | ------------- | ------------------------------------------- |
-| `sm`   | `4px`         | Badges, chips, the search clear button      |
-| `md`   | `6px`         | Buttons, inputs, alerts, the leaf-mark tile |
-| `lg`   | `8px`         | Cards, the search card                      |
-| `xl`   | `12px`        | Large panels, modals                        |
-| `2xl`+ | `16px`–`24px` | Rare; hero surfaces                         |
-| `full` | `9999px`      | Avatar, suggestion chips, skeleton pills    |
+| Token  | Value         | Use                                          |
+| ------ | ------------- | -------------------------------------------- |
+| `sm`   | `0px`         | Stickers, badges, suggestion chips, wordmark |
+| `md`   | `2px`         | Buttons, inputs, alerts                      |
+| `lg`   | `4px`         | Cards, the search card, the example result   |
+| `xl`   | `8px`         | Large panels, modals                         |
+| `2xl`+ | `12px`–`20px` | Rare                                         |
+| `full` | `9999px`      | Avatar                                       |
 
-Borders are always 1px. There are no 2px strokes and no accent borders on a
-card edge.
+Borders are 1px. The two exceptions are deliberate: the 2px ink box around the
+home page disclaimer (a package insert's boxed warning) and the 4px sticker
+band along the top edge of a result card. There are no accent borders on a
+card's left edge.
 
 ## Components
 
 Controls are quiet, hairlined and instant: every state change is a colour
-transition, nothing scales or glows. Focus is a 2px `primary` outline offset
-2px (global `*:focus-visible`), or a 2px `ring` at 45% green on buttons.
+transition, nothing scales or glows. Focus is a 2px ink outline offset 2px
+(global `*:focus-visible`), or a 2px `ring` at 50% ink on buttons.
 
 ### Buttons
 
-- **Shape:** 6px square, 36px tall, 16px horizontal padding, 14px weight 500;
+- **Shape:** 2px corners, 36px tall, 16px horizontal padding, 14px weight 500;
   `sm` 32px / 12px text; `lg` 44px / 24px padding; `icon` 36px square.
 - **Primary:** `primary` fill, white text; hover 90%. One per view.
 - **Outline:** `card` fill, `border` hairline; hover firms to `border-strong`
   and takes the `muted` wash.
 - **Secondary:** `muted` fill; hover to `accent`.
-- **Tonal:** 5% green fill, 25% green border, green text; hover 10% / 45%. The
+- **Tonal:** 5% ink fill, 25% ink border, ink text; hover 10% / 45%. The
   "soft primary" for secondary actions that still belong to the product.
 - **Ghost:** transparent, `muted-foreground` text; hover `muted` wash and
   `foreground` text.
@@ -567,28 +595,40 @@ transition, nothing scales or glows. Focus is a 2px `primary` outline offset
 
 ### Inputs / Fields
 
-- **Style:** 6px square, `input` hairline (14% ink), `card` fill, 40px tall,
+- **Style:** 2px corners, `input` rule (22% ink), `card` fill, 40px tall,
   16px text on mobile and 14px from `md`, 12px horizontal padding. Placeholder
   is `muted-foreground` at 70%.
 - **Hover / Focus:** hover firms the border to `border-strong`; focus sets the
   border to 60% `primary` and a 2px ring at 15% `primary`.
 - **Search field** (signature): 48px tall, 15px text, a 16px search icon at
-  left, the submit button inset 6px at right, and a row of suggestion chips
-  under an `eyebrow-muted` "Try" label.
+  left, the submit button inset 6px at right, and a row of square suggestion
+  chips after a plain "Try"; the active chip is solid ink.
 
 ### Cards / Containers
 
-- **Corner Style:** 8px (`rounded-lg`).
+- **Corner Style:** 4px (`rounded-lg`).
 - **Background:** `card`, 1px `border`, no shadow. Header, content and footer
   each pad 20px; the title is 16px weight 600, leading none, tight.
 - **Hover:** `.surface-hover` on cards that are links.
 - **Print:** the `.evidence-badge` and `.disclaimer` keep a `currentColor`
   border and lose their fill.
 
+### Replacement Type chip and result card (signature)
+
+- **Chip:** `ReplacementTypeBadge`, square, 1px `label-edge` rule, the label's
+  sticker fill, 12px weight 600 in `label-ink`. Its accessible name carries the
+  label's full caveat.
+- **Result card:** a `card` with a 4px band of the same fill along its top
+  edge (`bandClassName`), so the claim is visible before any word is read.
+- **Home example:** a static, clearly captioned `figure` under the search,
+  built from the same chip and band with values copied from the seed data
+  (`lib/home-example.ts`, checked by `__tests__/lib/home-example.test.ts`).
+  CSS hides it once live results render.
+
 ### Badges
 
-- **Style:** 4px corners, IBM Plex Mono 11px weight 500, 2px by 6px padding.
-  Default is 10% green with a 20% green border and green text; `secondary`
+- **Style:** square corners, IBM Plex Mono 11px weight 500, 2px by 6px padding.
+  Default is 10% ink with a 20% ink border and ink text; `secondary`
   is the `muted` well with grey text; `destructive` is a 10% red tint;
   `outline` is a hairline with `foreground` text. The premium chip uses
   `premium-surface` and `premium` text.
@@ -596,17 +636,32 @@ transition, nothing scales or glows. Focus is a 2px `primary` outline offset
 ### Alerts
 
 - **Style:** 6px corners, 12px by 16px padding, 14px text, a 16px icon at
-  top-left. Default is a `card` panel with a green icon; `warning` is a 5%
+  top-left. Default is a `card` panel with an ink icon; `warning` is a 5%
   ochre tint with a 30% ochre border; `destructive` is a 5% red tint with red
   text. Alerts are how the product says "we could not check", so they are
   never hidden behind a toast.
 
 ### Header
 
-- **Style:** fixed, 56px, `background` at 85% with `backdrop-blur-md`, a
-  bottom hairline. The wordmark is 15px weight 600 beside a 28px bordered tile
-  holding the green leaf. Nav links are ghost-style; the compare link carries a
+- **Style:** fixed, 56px, solid `background`, a `border-strong` bottom rule.
+  The wordmark (`components/ui/wordmark.tsx`) is a 28px two-cell label: an ink
+  cell holding a drawn prescription sign, then "Remedi" at 15px weight 700,
+  inside a 1.5px ink rule. Nav links are ghost-style; the compare link carries a
   count badge. Mobile collapses into a right-hand `Sheet`.
+
+### Footer
+
+- **Style:** `card` stock with a `border-strong` top rule; column heads are
+  14px weight 600 over a rule. The legal line, the data source and the "Report
+  a bug" button (the only trigger for Sentry's feedback form, shown where
+  Sentry reports) share the bottom row.
+
+### Overlays
+
+A first visit gets exactly one: the cookie consent, a compact bar flush with
+the bottom edge. The guided tour opens only from "Take the guided tour" under
+How it works. The install prompt waits for a second browser session and stays
+away for 30 days after "Not now" (`lib/pwa-install.ts`).
 
 ### Page header (signature)
 
@@ -615,12 +670,11 @@ and a one-line `muted-foreground` description, closed by a bottom hairline
 with 32px below. Every public page uses it, so the rhythm is identical across
 routes.
 
-### Eyebrow (signature)
+### Eyebrow
 
-The uppercase IBM Plex Mono stamp: 11px, weight 500, `+0.14em`, `primary`.
-Set with `.eyebrow` on a `<p>` or `<span>`. `.eyebrow-muted` is the same
-stamp in `muted-foreground` for footer column heads and the search field's
-"Try" label.
+The uppercase IBM Plex Mono stamp: 11px, weight 500, `+0.14em`, in ink. Still
+set with `.eyebrow` by `PageHeader` on the app's inner pages. The home page,
+header and footer no longer use it; a later pass should retire it there too.
 
 ### Motion
 
@@ -634,10 +688,11 @@ ease. `prefers-reduced-motion` collapses everything to 0.01ms.
 
 ### Do:
 
-- **Do** set every label, count, price and code in IBM Plex Mono, and every
-  sentence in Manrope.
+- **Do** set every sentence and heading in Public Sans, and figures that must
+  line up in IBM Plex Mono.
 - **Do** build a new surface as `card` with a 1px `border` and no shadow.
-- **Do** spend `primary` on the one action, the eyebrow and the focus ring.
+- **Do** spend the sticker fills only on Replacement Types, through
+  `lib/replacement-type.ts`.
 - **Do** keep light and dark on the same token names; never branch a component
   on theme.
 - **Do** make an empty state say why it is empty (an `Alert`, not silence).
@@ -645,10 +700,11 @@ ease. `prefers-reduced-motion` collapses everything to 0.01ms.
 
 ### Don't:
 
-- **Don't** introduce a second brand hue, or use `premium` ochre outside the paid tier.
+- **Don't** introduce a brand hue for actions, or use `premium` ochre outside the paid tier.
 - **Don't** add a resting shadow to a card; `.surface-hover` is the lift.
 - **Don't** use Tailwind's grey palette (`gray-*`, `slate-*`, `blue-*`) or a
   literal hex in UI; every colour is a token.
 - **Don't** set an accent border on a card's left edge.
 - **Don't** animate opacity on above-the-fold content.
-- **Don't** put a heading in the mono face or a label in Manrope.
+- **Don't** put a heading in the mono face.
+- **Don't** open an overlay on a first visit other than the cookie bar.

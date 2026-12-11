@@ -47,8 +47,8 @@ if (SENTRY_ENABLED) {
     // sessions the moment anyone adds the integration back. See the note at the
     // foot of this file.
 
-    // Integrations for browser monitoring. The feedback widget is deliberately
-    // not here: see loadFeedbackWidget below.
+    // Integrations for browser monitoring. The feedback form is deliberately
+    // not here: see openFeedbackForm below.
     integrations: [
       // Browser Tracing for performance monitoring
       browserTracingIntegration({
@@ -140,39 +140,25 @@ if (SENTRY_ENABLED) {
 }
 
 /**
- * The "Report an Issue" widget is attached at idle, from its own chunk.
+ * Open the "Report a bug" form. The footer's button is its only trigger.
  *
- * `Sentry.feedbackIntegration` is a Preact app (button, modal, screenshot
+ * `Sentry.feedbackIntegration` is a Preact app (form, modal, screenshot
  * editor) that ships in the same chunk as `Sentry.init` when listed in
- * `integrations`, making Sentry the largest script on the home route. Nobody
- * files feedback in the first seconds of a page load, so the widget is pulled
- * in via a dynamic import once the browser is idle. Error and performance
- * monitoring above are untouched by this: `init` runs as soon as this module
- * evaluates (lib/sentry-client.ts decides when), and only the widget's UI code
- * waits for a further idle period.
+ * `integrations`, making Sentry the largest script on the home route. It used
+ * to be attached at idle on every page so its floating button could show;
+ * that button is gone (it was one of four overlays on a first visit), so the
+ * form's code is fetched on the click that asks for it and not before. Error
+ * and performance monitoring above are untouched by this.
  *
  * Not `Sentry.lazyLoadIntegration`: that fetches the integration from Sentry's
  * CDN, which the CSP does not allow and which would add a third-party script
  * to a health product. The dynamic import stays a same-origin chunk.
  */
-function loadFeedbackWidget(): void {
-  import("./lib/sentry-feedback")
-    .then((m) => m.attachFeedbackWidget())
-    .catch(() => {
-      // The widget is a convenience; losing it must not break the page, and
-      // error reporting does not depend on it.
-    });
-}
-
-// Nothing to attach the widget to when the SDK was never initialised, and
-// fetching its chunk would be pure waste on a local build.
-if (SENTRY_ENABLED && typeof window !== "undefined") {
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(loadFeedbackWidget, { timeout: 5000 });
-  } else {
-    // Safari has no requestIdleCallback.
-    setTimeout(loadFeedbackWidget, 2000);
-  }
+export async function openFeedbackForm(): Promise<void> {
+  // Nothing to attach the form to when the SDK was never initialised.
+  if (!SENTRY_ENABLED) return;
+  const { openFeedbackForm: open } = await import("./lib/sentry-feedback");
+  await open();
 }
 
 /**

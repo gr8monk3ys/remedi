@@ -7,6 +7,7 @@ import { ArrowUpRight, Heart, GitCompare, Check, Leaf } from "lucide-react";
 import { useCompare } from "@/lib/context/CompareContext";
 import { Badge } from "@/components/ui/badge";
 import { ReplacementTypeBadge } from "@/components/remedy/ReplacementTypeBadge";
+import { replacementTypeMeta } from "@/lib/replacement-type";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SearchResult } from "./types";
@@ -34,6 +35,7 @@ export const SearchResultCard = memo(function SearchResultCard({
   const { isInComparison, addToCompare, removeFromCompare, isFull, maxItems } =
     useCompare();
   const isComparing = isInComparison(result.id);
+  const label = replacementTypeMeta(result.replacementType);
 
   const handleCompareToggle = (e: React.MouseEvent): void => {
     e.stopPropagation();
@@ -53,11 +55,20 @@ export const SearchResultCard = memo(function SearchResultCard({
     <article
       data-search-result-card
       className={cn(
-        "surface-hover cursor-pointer rounded-lg border border-border bg-card p-4",
+        "surface-hover relative cursor-pointer overflow-hidden rounded-lg border border-border bg-card p-4",
+        label && "pt-5",
         isComparing && "border-primary ring-1 ring-primary",
       )}
       onClick={() => onViewDetails(result.id)}
     >
+      {/* The label's sticker colour runs along the top edge, so the claim a
+          result is allowed to make is visible before any word is read. */}
+      {label && (
+        <span
+          aria-hidden="true"
+          className={cn("absolute inset-x-0 top-0 h-1", label.bandClassName)}
+        />
+      )}
       <div className="flex gap-4">
         {/* Image */}
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted">

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Leaf } from "lucide-react";
+import { ReportIssueButton } from "@/components/ReportIssueButton";
+import { Wordmark } from "@/components/ui/wordmark";
 
 const FOOTER_COLUMNS = [
   {
@@ -31,18 +32,12 @@ const FOOTER_COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="border-t border-border-strong bg-card">
       <div className="mx-auto max-w-6xl px-4 py-12 md:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-xs">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-semibold tracking-tight"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card">
-                <Leaf className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              </span>
-              Remedi
+            <Link href="/" className="inline-flex rounded-sm">
+              <Wordmark />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               Maps pharmaceuticals to natural remedies and shows how strong the
@@ -52,8 +47,10 @@ export function Footer() {
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.heading} aria-label={column.heading}>
-              <p className="eyebrow eyebrow-muted">{column.heading}</p>
-              <ul className="mt-4 space-y-2.5">
+              <p className="border-b border-border pb-2 text-sm font-semibold">
+                {column.heading}
+              </p>
+              <ul className="mt-3 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
@@ -81,9 +78,10 @@ export function Footer() {
             </a>
             .
           </p>
-          <p className="font-mono">
-            Data from OpenFDA and peer-reviewed research
-          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+            <p>Data from OpenFDA and peer-reviewed research</p>
+            <ReportIssueButton />
+          </div>
         </div>
       </div>
     </footer>

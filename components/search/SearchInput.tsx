@@ -142,7 +142,7 @@ export function SearchInput({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Suggestions */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="eyebrow eyebrow-muted mr-1">Try</span>
+          <span className="mr-1 text-xs text-muted-foreground">Try</span>
           {suggestions.map((suggestion) => {
             const isActive = query === suggestion;
             return (
@@ -150,9 +150,9 @@ export function SearchInput({
                 type="button"
                 key={suggestion}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors",
                   isActive
-                    ? "border-primary/40 bg-primary/10 text-primary"
+                    ? "border-foreground bg-foreground text-background"
                     : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
                 )}
                 aria-pressed={isActive}
