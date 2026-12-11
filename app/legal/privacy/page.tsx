@@ -186,12 +186,14 @@ export default function PrivacyPolicyPage() {
               be switched off.
             </p>
             <p className="mb-4 leading-relaxed text-muted-foreground">
-              For analytics we may use Plausible, which is cookieless and
-              collects no personal data, and Google Analytics, which does set
-              cookies. <strong>Google Analytics runs only if you accept</strong>{" "}
-              in the cookie banner; decline it and it is never loaded. You can
-              change your mind at any time by clearing this site&rsquo;s data in
-              your browser, and you can control cookies through your browser
+              To count page visits we use Vercel Web Analytics, which sets no
+              cookies and collects no personal data. For analytics we may also
+              use Plausible, which is cookieless and collects no personal data,
+              and Google Analytics, which does set cookies.{" "}
+              <strong>Google Analytics runs only if you accept</strong> in the
+              cookie banner; decline it and it is never loaded. You can change
+              your mind at any time by clearing this site&rsquo;s data in your
+              browser, and you can control cookies through your browser
               settings.
             </p>
             <p className="mb-4 leading-relaxed text-muted-foreground">

@@ -57,6 +57,13 @@ describe("privacy policy", () => {
     expect(t).not.toContain("do not require consent");
   });
 
+  it("discloses Vercel Web Analytics and that it sets no cookies", () => {
+    // It runs for every visitor, so the policy has to name it.
+    const t = text();
+    expect(t).toContain("Vercel Web Analytics");
+    expect(t).toContain("sets no cookies");
+  });
+
   it("says session replay is off rather than staying silent about it", () => {
     expect(text()).toContain("do not record your screen");
   });
