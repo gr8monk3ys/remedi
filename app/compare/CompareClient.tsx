@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, X, Share2, ArrowLeft, AlertCircle } from "lucide-react";
+import { Plus, X, Share2, ArrowLeft, AlertCircle, Leaf } from "lucide-react";
 import { useCompare } from "@/lib/context/CompareContext";
 import { ExportComparison } from "@/components/compare/ExportComparison";
 import { MobileComparisonSwiper } from "@/components/compare/MobileComparisonSwiper";
@@ -344,8 +344,8 @@ export function CompareClient({
                               className="object-cover group-hover:scale-105 transition-transform"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center font-mono text-xs text-muted-foreground">
-                              No Image
+                            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                              <Leaf className="h-8 w-8" aria-hidden="true" />
                             </div>
                           )}
                         </div>

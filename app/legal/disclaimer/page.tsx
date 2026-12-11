@@ -8,6 +8,7 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 /**
  * The date this document last changed, in ISO form.
  *
@@ -208,7 +209,7 @@ export default function DisclaimerPage() {
             <h2 className="mb-3 text-xl font-semibold">Questions?</h2>
             <p className="text-foreground">
               If you have questions about this disclaimer, please contact us at:
-              medical@remedi.app
+              {SUPPORT_EMAIL}
             </p>
           </section>
         </div>

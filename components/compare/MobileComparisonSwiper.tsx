@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Leaf, X } from "lucide-react";
 import type { DetailedRemedy } from "@/lib/types";
 import { EvidenceBadge } from "@/components/remedy/EvidenceBadge";
 
@@ -159,7 +159,7 @@ export function MobileComparisonSwiper({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                    No Image
+                    <Leaf className="h-8 w-8" aria-hidden="true" />
                   </div>
                 )}
               </div>

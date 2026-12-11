@@ -7,6 +7,7 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 /**
  * The date this document last changed, in ISO form.
  *
@@ -216,7 +217,7 @@ export default function TermsOfServicePage() {
             <h2 className="mb-3 text-xl font-semibold">13. Contact</h2>
             <p className="text-foreground">
               For questions about these terms, please contact us at:
-              legal@remedi.app
+              {SUPPORT_EMAIL}
             </p>
           </section>
         </div>

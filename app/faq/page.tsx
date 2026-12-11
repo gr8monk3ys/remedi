@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { FAQAccordion } from "./FAQAccordion";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = pageMetadata({
   path: "/faq",
@@ -151,7 +152,7 @@ export default function FAQPage() {
               </p>
             </div>
             <Button asChild>
-              <a href="mailto:support@remedi.app">
+              <a href={`mailto:${SUPPORT_EMAIL}`}>
                 <Mail className="h-4 w-4" />
                 Contact Support
               </a>

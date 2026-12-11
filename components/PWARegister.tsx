@@ -11,8 +11,21 @@
 
 import { useEffect, useState } from "react";
 import { createLogger } from "@/lib/logger";
+import { safeGetItem } from "@/lib/safe-storage";
 
 const logger = createLogger("pwa");
+
+const INSTALL_DISMISSED_KEY = "pwa-install-dismissed";
+const INSTALL_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
+
+// Offer the install only to someone who came back, and not again within 30
+// days of "Not Now": on a first visit it stacked on top of the cookie banner
+// and the welcome tour.
+function shouldOfferInstall(): boolean {
+  if (!safeGetItem("remedi_first_visit")) return false;
+  const dismissedAt = Number(safeGetItem(INSTALL_DISMISSED_KEY));
+  return !dismissedAt || Date.now() - dismissedAt > INSTALL_SNOOZE_MS;
+}
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -100,7 +113,7 @@ export function PWARegister() {
       // Save the event for later use
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       // Show install button
-      setShowInstallPrompt(true);
+      if (shouldOfferInstall()) setShowInstallPrompt(true);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
@@ -138,7 +151,7 @@ export function PWARegister() {
   const handleDismissInstall = () => {
     setShowInstallPrompt(false);
     // Store dismissal in localStorage to not show again for a while
-    localStorage.setItem("pwa-install-dismissed", Date.now().toString());
+    localStorage.setItem(INSTALL_DISMISSED_KEY, Date.now().toString());
   };
 
   const handleUpdate = () => {

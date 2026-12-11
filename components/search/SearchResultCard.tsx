@@ -3,7 +3,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Heart, GitCompare, Check } from "lucide-react";
+import { ArrowUpRight, Heart, GitCompare, Check, Leaf } from "lucide-react";
 import { useCompare } from "@/lib/context/CompareContext";
 import { Badge } from "@/components/ui/badge";
 import { ReplacementTypeBadge } from "@/components/remedy/ReplacementTypeBadge";
@@ -70,10 +70,14 @@ export const SearchResultCard = memo(function SearchResultCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <span className="font-mono text-[11px] text-muted-foreground">
-                No Image
-              </span>
+            <div
+              data-testid="remedy-image-placeholder"
+              className="flex h-full w-full items-center justify-center"
+            >
+              <Leaf
+                className="h-5 w-5 text-muted-foreground"
+                aria-hidden="true"
+              />
             </div>
           )}
           {isComparing && (

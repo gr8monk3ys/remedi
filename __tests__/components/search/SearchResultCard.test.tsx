@@ -90,13 +90,16 @@ describe("SearchResultCard", () => {
     expect(img).toHaveAttribute("src", "https://example.com/turmeric.jpg");
   });
 
-  it("renders No Image placeholder when imageUrl is not provided", () => {
+  // Almost no remedy has a photo yet, so "No Image" printed on every card
+  // read as broken. A quiet leaf stands in instead.
+  it("shows a leaf placeholder, not the words No Image, when imageUrl is missing", () => {
     const resultWithoutImage: SearchResult = {
       ...mockResult,
       imageUrl: undefined,
     };
     render(<SearchResultCard {...defaultProps} result={resultWithoutImage} />);
-    expect(screen.getByText("No Image")).toBeInTheDocument();
+    expect(screen.queryByText("No Image")).not.toBeInTheDocument();
+    expect(screen.getByTestId("remedy-image-placeholder")).toBeInTheDocument();
   });
 
   it("renders Add to favorites label when not favorited", () => {

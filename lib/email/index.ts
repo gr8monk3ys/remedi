@@ -36,6 +36,7 @@ import { WeeklyDigestEmail } from "./templates/weekly-digest";
 import { PasswordResetEmail } from "./templates/password-reset";
 import { ContributionApprovedEmail } from "./templates/contribution-approved";
 import { ContributionRejectedEmail } from "./templates/contribution-rejected";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 const log = createLogger("email-service");
 
@@ -194,6 +195,7 @@ async function sendEmail(
     const result = await client.emails.send({
       from: getFromEmail(),
       to,
+      replyTo: SUPPORT_EMAIL,
       subject,
       html,
     });
