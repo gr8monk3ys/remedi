@@ -223,7 +223,7 @@ export async function createCheckoutSession({
     cancelUrl,
     trialPeriodDays,
     metadata: { userId },
-    overrides: { payment_method_types: ["card"] },
+    overrides: { payment_method_types: ["card"], allow_promotion_codes: true },
   });
 }
 

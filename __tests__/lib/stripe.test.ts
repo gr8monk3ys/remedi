@@ -195,6 +195,27 @@ describe("Stripe Utilities", () => {
         }),
       );
     });
+
+    it("lets customers enter a promotion code such as FOUNDING50", async () => {
+      mockStripe.checkout.sessions.create.mockResolvedValue({
+        id: "cs_test_456",
+        url: "https://checkout.stripe.com/pay/cs_test_456",
+      });
+
+      const { createCheckoutSession } = await import("@/lib/stripe");
+
+      await createCheckoutSession({
+        customerId: "cus_123",
+        priceId: "price_basic_monthly",
+        userId: "user-123",
+        successUrl: "https://example.com/success",
+        cancelUrl: "https://example.com/cancel",
+      });
+
+      expect(mockStripe.checkout.sessions.create).toHaveBeenCalledWith(
+        expect.objectContaining({ allow_promotion_codes: true }),
+      );
+    });
   });
 
   describe("createBillingPortalSession", () => {
