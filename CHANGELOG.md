@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/gr8monk3ys/remedi/compare/v1.7.0...v1.8.0) (2026-12-13)
+
+
+### Features
+
+* **checkout:** let customers enter a promotion code ([#226](https://github.com/gr8monk3ys/remedi/issues/226)) ([6acf420](https://github.com/gr8monk3ys/remedi/commit/6acf42071f7a567cf87b7c903fe63a4e73333332))
+
 ## [1.7.0](https://github.com/gr8monk3ys/remedi/compare/v1.6.0...v1.7.0) (2026-12-11)
 
 
