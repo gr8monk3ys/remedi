@@ -45,7 +45,7 @@ const STEPS = [
  * heading sits in a left column beside its content, ruled off from the next.
  */
 const SECTION =
-  "grid gap-4 border-t border-border-strong py-10 md:grid-cols-[13rem_1fr] md:gap-12 md:py-14";
+  "reveal-on-scroll grid gap-4 border-t border-border-strong py-10 md:grid-cols-[13rem_1fr] md:gap-12 md:py-14";
 const SIDE_HEADING = "text-base font-bold leading-snug tracking-[-0.01em]";
 
 export default function Home() {
@@ -119,16 +119,25 @@ export default function Home() {
 
         <section aria-labelledby="demo-heading" className={SECTION}>
           <h2 id="demo-heading" className={SIDE_HEADING}>
-            See it in 40 seconds
+            Every feature, in under two minutes
           </h2>
           <video
-            src="/videos/remedi-demo.mp4"
             controls
             playsInline
-            preload="metadata"
+            preload="none"
+            poster="/videos/remedi-demo-poster.jpg"
             aria-label="Remedi demo, narrated with captions"
-            className="aspect-video w-full max-w-3xl rounded-lg border border-border-strong bg-card"
-          />
+            className="aspect-[16/10] w-full max-w-3xl rounded-lg border border-border-strong bg-card"
+          >
+            <source src="/videos/remedi-demo.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              src="/videos/remedi-demo.vtt"
+              srcLang="en"
+              label="English"
+              default
+            />
+          </video>
         </section>
 
         <section aria-labelledby="how-heading" className={SECTION}>

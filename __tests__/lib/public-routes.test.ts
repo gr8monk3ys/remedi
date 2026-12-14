@@ -84,6 +84,7 @@ const MUST_BE_PUBLIC = [
   // exclusions, so without an allowlist entry signed-out visitors (everyone
   // on the homepage) would get a sign-in redirect instead of the video.
   "/videos/remedi-demo.mp4",
+  "/videos/remedi-demo.vtt",
 ];
 
 describe("public route allowlist", () => {
