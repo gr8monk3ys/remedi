@@ -3,7 +3,7 @@
 import { Component, useState, type ReactNode } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme-provider";
-import { CompareProvider } from "@/lib/context/CompareContext";
+import { CompareProvider, useCompare } from "@/lib/context/CompareContext";
 import { OnboardingProvider } from "@/lib/context/OnboardingContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
@@ -97,9 +97,9 @@ function AppProviders({ children, nonce }: ProvidersProps): ReactNode {
           <CompareProvider>
             {children}
             <ComparisonBar />
+            <CompareAwareToaster />
           </CompareProvider>
         </OnboardingProvider>
-        <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
   );
@@ -122,4 +122,10 @@ export function Providers({ children, nonce }: ProvidersProps) {
       </ClerkProvider>
     </ClerkErrorBoundary>
   );
+}
+
+/** Toasts move up while the comparison bar is open, so they never cover it. */
+function CompareAwareToaster() {
+  const { items } = useCompare();
+  return <Toaster raised={items.length > 0} />;
 }
