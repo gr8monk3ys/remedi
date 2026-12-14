@@ -82,4 +82,14 @@ describe("InteractionResults", () => {
       screen.queryByRole("heading", { name: /No Known Interactions Found/i }),
     ).not.toBeInTheDocument();
   });
+
+  it("says one pair, not one pairs, when two substances were checked", () => {
+    render(<InteractionResults outcome={FOUND} />);
+
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === "SPAN" && el.textContent === "1 pair",
+      ),
+    ).toBeInTheDocument();
+  });
 });
