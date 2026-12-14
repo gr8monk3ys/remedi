@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/gr8monk3ys/remedi/compare/v1.8.0...v1.9.0) (2026-12-14)
+
+
+### Features
+
+* a narrated demo of every Remedi feature, and the fixes it needed ([#228](https://github.com/gr8monk3ys/remedi/issues/228)) ([f544a7b](https://github.com/gr8monk3ys/remedi/commit/f544a7bd182d809c170d851f658120b7e97b557f))
+
 ## [1.8.0](https://github.com/gr8monk3ys/remedi/compare/v1.7.0...v1.8.0) (2026-12-13)
 
 
