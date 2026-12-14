@@ -57,6 +57,18 @@ vi.mock("@/lib/analytics/user-events", () => ({
   trackUserEventSafe: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Next's own after() throws outside a request scope, so the tasks the route
+// schedules are collected here and run by the test.
+const { afterTasks } = vi.hoisted(() => ({
+  afterTasks: [] as Array<() => unknown>,
+}));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => unknown) => {
+    afterTasks.push(task);
+  },
+}));
+
 // Mock mock-data module
 vi.mock("@/lib/mock-data", () => ({
   MOCK_PHARMACEUTICALS: [],
@@ -75,7 +87,9 @@ import {
   getNaturalRemediesForPharmaceutical,
   generateRemedyMappingsForPharmaceutical,
   upsertPharmaceutical,
+  saveSearchHistory,
 } from "@/lib/db";
+import { trackUserEventSafe } from "@/lib/analytics/user-events";
 import { searchFdaDrugs } from "@/lib/openFDA";
 import { fuzzySearch } from "@/lib/fuzzy-search";
 import { known, unknown } from "@/lib/outcome";
@@ -94,6 +108,29 @@ type FuzzySearchResult = ReturnType<typeof fuzzySearch>;
 describe("GET /api/search", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    afterTasks.length = 0;
+  });
+
+  // A write left running after the response is frozen with the function on
+  // Vercel: its database connect then times out when the instance next wakes.
+  // after() is what keeps the function alive until the writes finish.
+  it("hands the search history and analytics writes to after()", async () => {
+    vi.mocked(searchPharmaceuticals).mockResolvedValue([]);
+    vi.mocked(searchFdaDrugs).mockResolvedValue(known([]));
+    vi.mocked(fuzzySearch).mockReturnValue([]);
+
+    await GET(
+      new NextRequest("http://localhost:3000/api/search?query=aspirin"),
+    );
+
+    expect(afterTasks).toHaveLength(1);
+    expect(saveSearchHistory).not.toHaveBeenCalled();
+    expect(trackUserEventSafe).not.toHaveBeenCalled();
+
+    await afterTasks[0]!();
+
+    expect(saveSearchHistory).toHaveBeenCalledTimes(1);
+    expect(trackUserEventSafe).toHaveBeenCalledTimes(1);
   });
 
   describe("Query Parameter Validation", () => {

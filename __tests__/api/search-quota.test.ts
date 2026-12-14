@@ -58,6 +58,12 @@ vi.mock("@/lib/logger", () => ({
   }),
 }));
 
+// Next's own after() throws outside a request scope.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: vi.fn(),
+}));
+
 vi.mock("@/lib/analytics/user-events", () => ({
   trackUserEventSafe: vi.fn().mockResolvedValue(undefined),
 }));
