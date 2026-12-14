@@ -34,7 +34,8 @@ export function UsageProgress({
   }[size];
 
   const getBarColor = (): string => {
-    if (isUnlimited) return "bg-primary";
+    // A full ink bar reads as "used up"; unlimited is a quiet tint instead.
+    if (isUnlimited) return "bg-success/30";
     if (isAtLimit) return "bg-destructive";
     if (isNearLimit) return "bg-warning";
     return "bg-primary";

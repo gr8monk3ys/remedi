@@ -61,7 +61,7 @@ export function QuickActions({
     >
       <h3 className="eyebrow eyebrow-muted mb-4">Quick Actions</h3>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {actions.map((action) => {
           const Icon = action.icon;
 

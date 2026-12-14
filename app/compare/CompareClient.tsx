@@ -335,7 +335,14 @@ export function CompareClient({
                         href={`/remedy/${remedy.id}`}
                         className="block group"
                       >
-                        <div className="relative mb-3 aspect-square overflow-hidden rounded-md border border-border bg-muted">
+                        <div
+                          className={cn(
+                            "relative mb-3 overflow-hidden rounded-md border border-border bg-muted",
+                            // A square placeholder with nothing in it pushes the
+                            // comparison below the fold; keep it a slim band.
+                            remedy.imageUrl ? "aspect-square" : "h-16",
+                          )}
+                        >
                           {remedy.imageUrl ? (
                             <Image
                               src={remedy.imageUrl}
@@ -345,7 +352,7 @@ export function CompareClient({
                             />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                              <Leaf className="h-8 w-8" aria-hidden="true" />
+                              <Leaf className="h-6 w-6" aria-hidden="true" />
                             </div>
                           )}
                         </div>
