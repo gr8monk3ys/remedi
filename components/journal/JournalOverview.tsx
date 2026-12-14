@@ -39,13 +39,20 @@ export function JournalOverview({
 }: JournalOverviewProps): React.JSX.Element {
   const [showForm, setShowForm] = useState(false);
   const [entries, setEntries] = useState(recentEntries);
+  const [entryCount, setEntryCount] = useState(totalEntries);
+  const [tracked, setTracked] = useState(trackedRemedies);
 
   function handleNewEntry(entry: Record<string, unknown>): void {
     const parsed: JournalEntry = {
       id: String(entry.id ?? ""),
       remedyId: String(entry.remedyId ?? ""),
       remedyName: String(entry.remedyName ?? ""),
-      date: entry.date instanceof Date ? entry.date : new Date(),
+      date:
+        entry.date instanceof Date
+          ? entry.date
+          : typeof entry.date === "string"
+            ? new Date(entry.date)
+            : new Date(),
       rating: Number(entry.rating ?? 0),
       symptoms: Array.isArray(entry.symptoms)
         ? entry.symptoms.filter((s) => typeof s === "string")
@@ -63,6 +70,13 @@ export function JournalOverview({
         typeof entry.sleepQuality === "number" ? entry.sleepQuality : null,
     };
     setEntries([parsed, ...entries]);
+    setEntryCount((count) => count + 1);
+    if (!tracked.some((remedy) => remedy.remedyId === parsed.remedyId)) {
+      setTracked([
+        { remedyId: parsed.remedyId, remedyName: parsed.remedyName },
+        ...tracked,
+      ]);
+    }
     setShowForm(false);
   }
 
@@ -75,14 +89,14 @@ export function JournalOverview({
             <BookOpen className="w-4 h-4" />
             <span className="text-sm">Total Entries</span>
           </div>
-          <p className="text-2xl font-semibold">{totalEntries}</p>
+          <p className="text-2xl font-semibold">{entryCount}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
             <TrendingUp className="w-4 h-4" />
             <span className="text-sm">Remedies Tracked</span>
           </div>
-          <p className="text-2xl font-semibold">{trackedRemedies.length}</p>
+          <p className="text-2xl font-semibold">{tracked.length}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4">
           <button
@@ -97,11 +111,11 @@ export function JournalOverview({
       </div>
 
       {/* Tracked Remedies */}
-      {trackedRemedies.length > 0 && (
+      {tracked.length > 0 && (
         <div className="rounded-lg border border-border bg-card p-6">
           <h2 className="text-lg font-semibold mb-4">Tracked Remedies</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {trackedRemedies.map((remedy) => (
+            {tracked.map((remedy) => (
               <Link
                 key={remedy.remedyId}
                 href={`/dashboard/journal/${remedy.remedyId}`}
