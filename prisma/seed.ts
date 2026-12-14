@@ -1,4 +1,9 @@
-import { PrismaClient, SubscriptionPlan, UserRole } from "@prisma/client";
+import {
+  Prisma,
+  PrismaClient,
+  SubscriptionPlan,
+  UserRole,
+} from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import {
@@ -59,7 +64,22 @@ type DemoUserSeed = {
   allergies: string[];
   conditions: string[];
   dietaryPrefs: string[];
+  /** Remedies to put first, so the demo account shows familiar names. */
+  featuredRemedies?: string[];
 };
+
+/** Plain-language notes, so journal entries read like a real person's. */
+const JOURNAL_NOTES = [
+  // Pairs, one per featured remedy, in featuredRemedies order.
+  "Fell asleep faster and woke up once instead of three times.",
+  "Slept well, but a little groggy until about 9.",
+  "Less stiffness after my morning walk.",
+  "Knees felt better on the stairs today.",
+  "Felt calmer through the afternoon meetings.",
+  "No change yet. Giving it another week before I judge it.",
+  "Settled my stomach after a late dinner.",
+  "Fell asleep before 11 for the first time this week.",
+];
 
 function daysAgo(days: number): Date {
   const date = new Date();
@@ -574,7 +594,7 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
   const demoUsers: DemoUserSeed[] = [
     {
       email: demoEmail,
-      name: "Remedi Demo User",
+      name: "Alex Rivera",
       role: UserRole.user,
       plan: SubscriptionPlan.premium,
       status: "active",
@@ -584,6 +604,14 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
       allergies: ["Penicillin"],
       conditions: ["Mild insomnia", "Joint discomfort"],
       dietaryPrefs: ["Mediterranean", "Low sugar"],
+      featuredRemedies: [
+        "Magnesium Glycinate",
+        "Turmeric (Curcumin)",
+        "Ashwagandha (Withania somnifera)",
+        "Chamomile",
+        "Melatonin",
+        "Valerian Root",
+      ],
     },
     {
       email: "starter@remedi.local",
@@ -740,10 +768,25 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
     });
 
     const startIndex = userIndex * 12;
-    const userRemedies =
+    const catalogSlice =
       remedyCatalog.slice(startIndex, startIndex + 12).length === 12
         ? remedyCatalog.slice(startIndex, startIndex + 12)
         : remedyCatalog.slice(0, 12);
+    const featured = seedUser.featuredRemedies?.length
+      ? await prisma.naturalRemedy.findMany({
+          where: { name: { in: seedUser.featuredRemedies } },
+          select: { id: true, name: true, category: true },
+        })
+      : [];
+    featured.sort(
+      (a, b) =>
+        (seedUser.featuredRemedies ?? []).indexOf(a.name) -
+        (seedUser.featuredRemedies ?? []).indexOf(b.name),
+    );
+    const userRemedies = [
+      ...featured,
+      ...catalogSlice.filter((r) => !featured.some((f) => f.id === r.id)),
+    ].slice(0, 12);
 
     await Promise.all([
       prisma.medicationCabinet.deleteMany({ where: { userId: user.id } }),
@@ -872,26 +915,51 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
 
     const journalRows = userRemedies
       .slice(0, 4)
-      .flatMap((remedy, remedyOffset) => {
-        return [0, 7].map((weekOffset) => ({
-          userId: user.id,
-          remedyId: remedy.id,
-          remedyName: remedy.name,
-          date: daysAgo(weekOffset + remedyOffset * 3),
-          rating: 3 + ((userIndex + remedyOffset) % 3),
-          symptoms: ["Inflammation", "Sleep disruption"],
-          sideEffects: remedyOffset % 2 === 0 ? [] : ["Mild digestive upset"],
-          dosageTaken: "1 serving",
-          notes: "Seeded journal trend entry.",
-          mood: 3 + ((userIndex + remedyOffset) % 3),
-          energyLevel: 3 + ((userIndex + remedyOffset + 1) % 3),
-          sleepQuality: 3 + ((userIndex + remedyOffset + 2) % 3),
-        }));
-      });
+      .flatMap(
+        (remedy, remedyOffset): Prisma.RemedyJournalCreateManyInput[] => {
+          // The first featured remedy gets six weeks of history that improves
+          // over time, so its trend chart has something to show. It skips
+          // today, which leaves room to log today's entry in a demo.
+          if (remedyOffset === 0 && seedUser.featuredRemedies?.length) {
+            return [1, 8, 15, 22, 29, 36].map((daysBack, i) => ({
+              userId: user.id,
+              remedyId: remedy.id,
+              remedyName: remedy.name,
+              date: daysAgo(daysBack),
+              rating: [5, 4, 4, 3, 3, 2][i] ?? 3,
+              symptoms: ["Sleep disruption"],
+              sideEffects: [],
+              dosageTaken: "200 mg before bed",
+              notes: JOURNAL_NOTES[i % 2],
+              mood: [4, 4, 4, 3, 3, 3][i] ?? 3,
+              energyLevel: [4, 4, 3, 3, 3, 2][i] ?? 3,
+              sleepQuality: [5, 4, 4, 3, 2, 2][i] ?? 3,
+            }));
+          }
+          return [0, 7].map((weekOffset) => ({
+            userId: user.id,
+            remedyId: remedy.id,
+            remedyName: remedy.name,
+            date: daysAgo(weekOffset + remedyOffset * 3),
+            rating: 3 + ((userIndex + remedyOffset) % 3),
+            symptoms: ["Inflammation", "Sleep disruption"],
+            sideEffects: remedyOffset % 2 === 0 ? [] : ["Mild digestive upset"],
+            dosageTaken: "1 serving",
+            notes:
+              JOURNAL_NOTES[
+                (remedyOffset * 2 + weekOffset / 7) % JOURNAL_NOTES.length
+              ],
+            mood: 3 + ((userIndex + remedyOffset) % 3),
+            energyLevel: 3 + ((userIndex + remedyOffset + 1) % 3),
+            sleepQuality: 3 + ((userIndex + remedyOffset + 2) % 3),
+          }));
+        },
+      );
 
     await prisma.remedyJournal.createMany({ data: journalRows });
     seededJournalEntries += journalRows.length;
 
+    // Same shape as lib/ai/report-generator.ts writes and ReportViewer reads.
     const reportRows = [
       {
         userId: user.id,
@@ -900,12 +968,23 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
         queryInput: "Summarize regimen effectiveness and symptom changes",
         status: "complete",
         content: {
-          summary:
-            "Sleep quality and baseline pain metrics improved over the last 30 days.",
-          recommendations: [
-            "Continue current supplement cadence for another month.",
-            "Review NSAID usage trend with clinician if frequency rises.",
-          ],
+          summary: `Over the last 30 days you logged ${journalRows.length} journal entries across ${new Set(journalRows.map((row) => row.remedyName)).size} remedies. Your sleep notes were the most consistent, and entries mention less stiffness on walking days.`,
+          recommendations: userRemedies.slice(0, 2).map((remedy, index) => ({
+            name: remedy.name,
+            category: remedy.category,
+            evidenceLevel: index === 0 ? "Moderate" : "Strong",
+            reasoning:
+              index === 0
+                ? "Your highest-rated remedy for sleep, logged alongside fewer night wakings."
+                : "Your entries mention less joint stiffness after walks.",
+            dosage:
+              index === 0
+                ? "As labelled, in the evening"
+                : "As labelled, with food",
+            warnings: [
+              "Talk to your doctor or pharmacist before combining it with a prescribed medication.",
+            ],
+          })),
           interactionWarnings: [],
           sources: ["Journal entries", "Medication cabinet", "Usage records"],
         },
@@ -918,14 +997,10 @@ async function ensureSubscriptionFeatureData(): Promise<void> {
         status: "complete",
         content: {
           summary:
-            "No severe interactions detected; monitor mild overlap on blood-thinning pathways.",
-          recommendations: [
-            "Space omega-3 and NSAID use when possible.",
-            "Re-check interactions after any regimen change.",
-          ],
-          interactionWarnings: [
-            "Potential additive bleeding risk with fish oil + ibuprofen.",
-          ],
+            "Checked every pair in your medication cabinet. No known interactions were found in Remedi's database. That does not guarantee there are none, so re-check after any change.",
+          interactionCheck: "checked",
+          recommendations: [],
+          interactionWarnings: [],
           sources: ["Interaction checker", "Medication cabinet"],
         },
       },
