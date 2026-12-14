@@ -5,7 +5,7 @@
  * prompt waits for a return visit (a second browser session).
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeAll, describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PWARegister } from "@/components/PWARegister";
@@ -66,6 +66,10 @@ describe("install prompt", () => {
 });
 
 describe("welcome tour", () => {
+  // OnboardingWrapper loads the tour lazily. Loading it here first keeps the
+  // tests from depending on how long that first import takes.
+  beforeAll(() => import("@/components/onboarding/WelcomeModal"), 60_000);
+
   it("does not open by itself, even after the cookie choice", async () => {
     render(
       <OnboardingProvider>
