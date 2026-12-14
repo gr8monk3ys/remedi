@@ -38,11 +38,15 @@ export function InteractionResults({
           <p className="text-muted-foreground">
             Checked{" "}
             <span className="font-medium text-foreground">
-              {results.pairsChecked} pairs
+              {results.pairsChecked}{" "}
+              {results.pairsChecked === 1 ? "pair" : "pairs"}
             </span>{" "}
             across{" "}
             <span className="font-medium text-foreground">
-              {results.substancesChecked.length} substances
+              {results.substancesChecked.length}{" "}
+              {results.substancesChecked.length === 1
+                ? "substance"
+                : "substances"}
             </span>
             .
             {results.interactionsFound > 0 ? (

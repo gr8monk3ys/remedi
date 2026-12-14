@@ -22,17 +22,46 @@ export interface JournalEntryInput {
 }
 
 /**
+ * The form sends a fresh id when someone types a remedy name rather than
+ * picking one, so the name decides which remedy an entry belongs to: one this
+ * user already tracks under that name first, then the catalogue's. Without
+ * this, every typed entry became its own "remedy" with its own trend chart.
+ */
+async function resolveRemedy(
+  userId: string,
+  remedyId: string,
+  remedyName: string,
+): Promise<{ remedyId: string; remedyName: string }> {
+  const name = remedyName.trim();
+  const tracked = await prisma.remedyJournal.findFirst({
+    where: { userId, remedyName: { equals: name, mode: "insensitive" } },
+    select: { remedyId: true, remedyName: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (tracked) return tracked;
+
+  const catalogue = await prisma.naturalRemedy.findFirst({
+    where: { name: { equals: name, mode: "insensitive" } },
+    select: { id: true, name: true },
+  });
+  if (catalogue) return { remedyId: catalogue.id, remedyName: catalogue.name };
+
+  return { remedyId, remedyName: name };
+}
+
+/**
  * Create a journal entry
  */
 export async function createJournalEntry(
   userId: string,
   data: JournalEntryInput,
 ) {
+  const remedy = await resolveRemedy(userId, data.remedyId, data.remedyName);
   return prisma.remedyJournal.create({
     data: {
       userId,
-      remedyId: data.remedyId,
-      remedyName: data.remedyName,
+      remedyId: remedy.remedyId,
+      remedyName: remedy.remedyName,
       date: new Date(data.date),
       rating: data.rating,
       symptoms: data.symptoms ?? [],
