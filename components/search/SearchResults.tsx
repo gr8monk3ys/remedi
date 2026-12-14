@@ -196,15 +196,20 @@ export function SearchResults({
 
       {/* Results List */}
       <div className="grid grid-cols-1 gap-3 mt-2">
-        {currentItems.map((result) => (
-          <SearchResultCard
+        {currentItems.map((result, index) => (
+          <div
             key={result.id}
-            result={result}
-            isFavorite={isFavorite(result.id)}
-            isLoading={favoritesLoading}
-            onFavoriteToggle={onFavoriteToggle}
-            onViewDetails={onViewDetails}
-          />
+            className="reveal-up"
+            style={{ animationDelay: `${index * 60}ms` }}
+          >
+            <SearchResultCard
+              result={result}
+              isFavorite={isFavorite(result.id)}
+              isLoading={favoritesLoading}
+              onFavoriteToggle={onFavoriteToggle}
+              onViewDetails={onViewDetails}
+            />
+          </div>
         ))}
       </div>
 

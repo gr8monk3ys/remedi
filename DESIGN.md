@@ -684,6 +684,12 @@ One authored moment: above-the-fold content slides up 12px over 600ms on
 hero stays a Largest Contentful Paint candidate. Hover transitions are 200ms
 ease. `prefers-reduced-motion` collapses everything to 0.01ms.
 
+Two quieter follow-ons, neither above the fold: search results rise in with
+`.reveal-up` staggered 60ms per card, and the home page's ruled sections use
+`.reveal-on-scroll` (a CSS scroll-driven rise, 24px, with opacity, since they
+are never LCP candidates). Browsers without `animation-timeline` show them
+still, and reduced motion switches the scroll reveal off.
+
 ## Do's and Don'ts
 
 ### Do:
