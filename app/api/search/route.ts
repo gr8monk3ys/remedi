@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { fuzzySearch } from "@/lib/fuzzy-search";
 import { searchFdaDrugs } from "@/lib/openFDA";
 import {
@@ -177,28 +177,29 @@ export async function GET(req: NextRequest) {
       };
     }
 
+    // after(), not a floating promise: once the response is sent the platform
+    // may freeze the function, and a write caught mid-connect then fails with
+    // a connection timeout when the instance next wakes.
     const record = (resultsCount: number, source: string) => {
-      void Promise.allSettled([
-        (async () => {
-          try {
-            await saveSearchHistory(query, resultsCount, sessionId, userId);
-          } catch (error) {
-            log.error("Failed to save search history", error);
-          }
-        })(),
-        trackUserEventSafe({
-          request: req,
-          userId,
-          sessionId,
-          eventType: "search",
-          eventData: {
-            query,
-            resultsCount,
-            source,
-            processingTimeMs: Date.now() - startTime,
-          },
-        }),
-      ]);
+      const processingTimeMs = Date.now() - startTime;
+      after(() =>
+        Promise.allSettled([
+          (async () => {
+            try {
+              await saveSearchHistory(query, resultsCount, sessionId, userId);
+            } catch (error) {
+              log.error("Failed to save search history", error);
+            }
+          })(),
+          trackUserEventSafe({
+            request: req,
+            userId,
+            sessionId,
+            eventType: "search",
+            eventData: { query, resultsCount, source, processingTimeMs },
+          }),
+        ]),
+      );
     };
 
     const outcome = await resolveSearch(processedQuery, productionPorts);
