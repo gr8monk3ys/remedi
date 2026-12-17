@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.1](https://github.com/gr8monk3ys/remedi/compare/v1.9.0...v1.9.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **search:** finish history and analytics writes before the function freezes ([#229](https://github.com/gr8monk3ys/remedi/issues/229)) ([57c5e66](https://github.com/gr8monk3ys/remedi/commit/57c5e660f99692e3234bfee8b0ef28bf6a2f65e6))
+
 ## [1.9.0](https://github.com/gr8monk3ys/remedi/compare/v1.8.0...v1.9.0) (2026-12-14)
 
 
