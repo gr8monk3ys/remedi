@@ -94,8 +94,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate request body
-    const body = await request.json();
+    // Validate request body. A body that is not JSON is the caller's mistake
+    // (400), not a checkout failure (500).
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Request body must be valid JSON",
+          },
+        },
+        { status: 400 },
+      );
+    }
     const parsed = checkoutSchema.safeParse(body);
 
     if (!parsed.success) {
