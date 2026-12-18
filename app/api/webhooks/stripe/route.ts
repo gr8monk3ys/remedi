@@ -94,9 +94,14 @@ async function handleCheckoutSessionCompleted(
     return;
   }
 
-  // Idempotency check: skip if already processed
+  // Idempotency check: skip if already processed. Only this handler sets
+  // stripeSubscriptionId, so a row carrying it means this checkout has been
+  // handled, whatever its status now. Checking for "active" alone let a
+  // redelivered event for a trialing or incomplete subscription run again:
+  // a second confirmation email, and a cancellation the customer had since
+  // scheduled (cancelAtPeriodEnd) wiped by the upsert.
   const existing = await findSubscriptionByStripeId(subscriptionId);
-  if (existing && existing.status === "active") {
+  if (existing) {
     log.info("Subscription already processed, skipping", { subscriptionId });
     return;
   }
@@ -220,8 +225,13 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
   // Find subscription by Stripe subscription ID if no userId in metadata
   let dbSubscription = await findSubscriptionByStripeId(subscriptionId);
 
+  // Fall back to the user's row only when it is not already linked to a
+  // Stripe subscription. If it is, it belongs to that other subscription: a
+  // late event for an older, since-deleted one would otherwise overwrite the
+  // status of the plan the customer is paying for now.
   if (!dbSubscription && userId) {
-    dbSubscription = await findSubscriptionByUserId(userId);
+    const userRow = await findSubscriptionByUserId(userId);
+    if (userRow && !userRow.stripeSubscriptionId) dbSubscription = userRow;
   }
 
   if (!dbSubscription) {
