@@ -706,7 +706,12 @@ describe("/api/webhooks/stripe", () => {
         mockConstructEvent.mockReturnValue({
           type: "customer.subscription.updated",
           data: {
-            object: { id: "sub_test", metadata: {}, items: { data: [] } },
+            object: {
+              id: "sub_test",
+              status: "active",
+              metadata: {},
+              items: { data: [] },
+            },
           },
         });
         // Force handler to throw

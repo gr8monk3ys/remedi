@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
+import type { z } from "zod";
 import { stripe, getPlanByPriceId, PLANS } from "@/lib/stripe";
 import {
   findSubscriptionByStripeId,
@@ -26,6 +27,10 @@ import {
   recordWebhookReceived,
 } from "@/lib/db";
 import { subscriptionStatusFor } from "@/lib/subscription-status";
+import {
+  stripeCheckoutSessionSchema,
+  stripeSubscriptionSchema,
+} from "@/lib/validations/stripe-webhook";
 import { createLogger } from "@/lib/logger";
 import {
   sendSubscriptionConfirmation,
@@ -51,6 +56,24 @@ async function verifyWebhookSignature(
   }
 
   return stripe.webhooks.constructEvent(body, signature, webhookSecret);
+}
+
+/**
+ * Refuse an event object that lacks the fields its handler reads.
+ *
+ * Throwing here lands the event in the DLQ as "failed" with the reason, and
+ * no handler write has happened yet. Without it a malformed object failed
+ * wherever it first touched a missing field, which could be after a write.
+ */
+function assertShape<T>(schema: z.ZodType, object: unknown, kind: string): T {
+  const result = schema.safeParse(object);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    throw new Error(
+      `Malformed ${kind} payload: ${issue?.path.map(String).join(".") || "(root)"} ${issue?.message ?? ""}`.trim(),
+    );
+  }
+  return object as T;
 }
 
 /**
@@ -445,20 +468,32 @@ export async function POST(request: NextRequest) {
       switch (event.type) {
         case "checkout.session.completed":
           await handleCheckoutSessionCompleted(
-            event.data.object as Stripe.Checkout.Session,
+            assertShape<Stripe.Checkout.Session>(
+              stripeCheckoutSessionSchema,
+              event.data.object,
+              "checkout session",
+            ),
           );
           break;
 
         case "customer.subscription.created":
         case "customer.subscription.updated":
           await handleSubscriptionUpdated(
-            event.data.object as Stripe.Subscription,
+            assertShape<Stripe.Subscription>(
+              stripeSubscriptionSchema,
+              event.data.object,
+              "subscription",
+            ),
           );
           break;
 
         case "customer.subscription.deleted":
           await handleSubscriptionDeleted(
-            event.data.object as Stripe.Subscription,
+            assertShape<Stripe.Subscription>(
+              stripeSubscriptionSchema,
+              event.data.object,
+              "subscription",
+            ),
           );
           break;
 
