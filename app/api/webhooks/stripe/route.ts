@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
+import type { z } from "zod";
 import { stripe, getPlanByPriceId, PLANS } from "@/lib/stripe";
 import {
   findSubscriptionByStripeId,
@@ -26,6 +27,10 @@ import {
   recordWebhookReceived,
 } from "@/lib/db";
 import { subscriptionStatusFor } from "@/lib/subscription-status";
+import {
+  stripeCheckoutSessionSchema,
+  stripeSubscriptionSchema,
+} from "@/lib/validations/stripe-webhook";
 import { createLogger } from "@/lib/logger";
 import {
   sendSubscriptionConfirmation,
@@ -54,6 +59,24 @@ async function verifyWebhookSignature(
 }
 
 /**
+ * Refuse an event object that lacks the fields its handler reads.
+ *
+ * Throwing here lands the event in the DLQ as "failed" with the reason, and
+ * no handler write has happened yet. Without it a malformed object failed
+ * wherever it first touched a missing field, which could be after a write.
+ */
+function assertShape<T>(schema: z.ZodType, object: unknown, kind: string): T {
+  const result = schema.safeParse(object);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    throw new Error(
+      `Malformed ${kind} payload: ${issue?.path.map(String).join(".") || "(root)"} ${issue?.message ?? ""}`.trim(),
+    );
+  }
+  return object as T;
+}
+
+/**
  * Handle checkout.session.completed event
  * Idempotent: checks if subscription already exists before creating
  */
@@ -71,9 +94,14 @@ async function handleCheckoutSessionCompleted(
     return;
   }
 
-  // Idempotency check: skip if already processed
+  // Idempotency check: skip if already processed. Only this handler sets
+  // stripeSubscriptionId, so a row carrying it means this checkout has been
+  // handled, whatever its status now. Checking for "active" alone let a
+  // redelivered event for a trialing or incomplete subscription run again:
+  // a second confirmation email, and a cancellation the customer had since
+  // scheduled (cancelAtPeriodEnd) wiped by the upsert.
   const existing = await findSubscriptionByStripeId(subscriptionId);
-  if (existing && existing.status === "active") {
+  if (existing) {
     log.info("Subscription already processed, skipping", { subscriptionId });
     return;
   }
@@ -197,8 +225,13 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
   // Find subscription by Stripe subscription ID if no userId in metadata
   let dbSubscription = await findSubscriptionByStripeId(subscriptionId);
 
+  // Fall back to the user's row only when it is not already linked to a
+  // Stripe subscription. If it is, it belongs to that other subscription: a
+  // late event for an older, since-deleted one would otherwise overwrite the
+  // status of the plan the customer is paying for now.
   if (!dbSubscription && userId) {
-    dbSubscription = await findSubscriptionByUserId(userId);
+    const userRow = await findSubscriptionByUserId(userId);
+    if (userRow && !userRow.stripeSubscriptionId) dbSubscription = userRow;
   }
 
   if (!dbSubscription) {
@@ -445,20 +478,32 @@ export async function POST(request: NextRequest) {
       switch (event.type) {
         case "checkout.session.completed":
           await handleCheckoutSessionCompleted(
-            event.data.object as Stripe.Checkout.Session,
+            assertShape<Stripe.Checkout.Session>(
+              stripeCheckoutSessionSchema,
+              event.data.object,
+              "checkout session",
+            ),
           );
           break;
 
         case "customer.subscription.created":
         case "customer.subscription.updated":
           await handleSubscriptionUpdated(
-            event.data.object as Stripe.Subscription,
+            assertShape<Stripe.Subscription>(
+              stripeSubscriptionSchema,
+              event.data.object,
+              "subscription",
+            ),
           );
           break;
 
         case "customer.subscription.deleted":
           await handleSubscriptionDeleted(
-            event.data.object as Stripe.Subscription,
+            assertShape<Stripe.Subscription>(
+              stripeSubscriptionSchema,
+              event.data.object,
+              "subscription",
+            ),
           );
           break;
 

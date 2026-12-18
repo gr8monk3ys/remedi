@@ -101,9 +101,16 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       }
 
       const trueStatus = subscriptionStatusFor(live.status);
-      const periodEndUnix = (
-        live as unknown as { current_period_end?: number | null }
-      ).current_period_end;
+      // Since API version 2025-03-31 (this app pins 2026-05-27) the billing
+      // period lives on the subscription item, not the subscription. Reading
+      // only the subscription-level field found no period end on any current
+      // subscription, so a healthy renewed row never had its date moved, kept
+      // matching the query above, and was re-fetched every run. Enough of
+      // them fill MAX_PER_RUN and starve the rows that need fixing.
+      // The webhook handler reads both places; so does this.
+      const periodEndUnix =
+        (live as unknown as { current_period_end?: number | null })
+          .current_period_end ?? live.items?.data?.[0]?.current_period_end;
       const truePeriodEnd = periodEndUnix
         ? new Date(periodEndUnix * 1000)
         : null;
