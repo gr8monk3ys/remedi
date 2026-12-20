@@ -11,6 +11,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import fc from "fast-check";
+import { EVENT_SOURCES } from "@/lib/analytics/conversion-event-types";
 
 const mockWithRateLimit = vi.fn();
 const mockIsStripeConfigured = vi.fn();
@@ -238,6 +239,33 @@ describe("POST /api/checkout (property)", () => {
             expect(json.error.code).toMatch(/INVALID_PRICE|VALIDATION_ERROR/);
             expectStripeUntouched();
           }
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("records a known source as sent; anything else falls back to pricing_page without refusing", async () => {
+    const known: unknown[] = Object.values(EVENT_SOURCES);
+    await fc.assert(
+      fc.asyncProperty(
+        validPlanBody,
+        fc.option(
+          fc.oneof(fc.constantFrom(...known), fc.string(), fc.jsonValue()),
+          { nil: undefined },
+        ),
+        async (body, source) => {
+          vi.clearAllMocks();
+          const { status } = await callCheckout(
+            JSON.stringify(source === undefined ? body : { ...body, source }),
+          );
+
+          expect(status).toBe(200);
+          expect(mockCreateCheckoutSession).toHaveBeenCalledTimes(1);
+          const [event] = mockTrackConversionEvent.mock.calls[0]!;
+          expect(event.eventSource).toBe(
+            known.includes(source) ? source : "pricing_page",
+          );
         },
       ),
       { numRuns: 100 },

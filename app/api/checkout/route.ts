@@ -23,9 +23,8 @@ import { isTrialEligible } from "@/lib/trial";
 import {
   trackConversionEvent,
   CONVERSION_EVENT_TYPES,
-  EVENT_SOURCES,
-  type ConversionEventSource,
 } from "@/lib/analytics/conversion-events";
+import { EVENT_SOURCES } from "@/lib/analytics/conversion-event-types";
 import { z } from "zod";
 import { createLogger } from "@/lib/logger";
 import { getBaseUrl } from "@/lib/url";
@@ -47,7 +46,9 @@ const checkoutSchema = z
     plan: z.enum(["basic", "premium"]).optional(),
     interval: z.enum(["month", "year"]).optional(),
     withTrial: z.boolean().optional().default(false),
-    source: z.string().optional(),
+    // Analytics attribution only. A source we don't know is dropped (and the
+    // default used) rather than refusing the checkout or storing junk.
+    source: z.enum(EVENT_SOURCES).optional().catch(undefined),
   })
   .refine(
     (data) => data.priceId || (data.plan && data.interval),
@@ -228,8 +229,7 @@ export async function POST(request: NextRequest) {
     await trackConversionEvent({
       userId: user.id,
       eventType: CONVERSION_EVENT_TYPES.CHECKOUT_STARTED,
-      eventSource:
-        (source as ConversionEventSource) || EVENT_SOURCES.PRICING_PAGE,
+      eventSource: source ?? EVENT_SOURCES.PRICING_PAGE,
       planTarget: targetPlan,
       metadata: {
         priceId,

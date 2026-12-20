@@ -65,6 +65,7 @@ export const EVENT_SOURCES = {
   LIMIT_BANNER: "limit_banner",
   PRICING_PAGE: "pricing_page",
   BILLING_PAGE: "billing_page",
+  DASHBOARD_SUBSCRIPTION: "dashboard_subscription",
   HEADER_CTA: "header_cta",
   TRIAL_BANNER: "trial_banner",
   EMAIL: "email",

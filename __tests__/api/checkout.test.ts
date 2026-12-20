@@ -258,5 +258,26 @@ describe("POST /api/checkout", () => {
         }),
       );
     });
+
+    it.each([
+      ["upgrade_modal", "upgrade_modal"],
+      ["dashboard_subscription", "dashboard_subscription"],
+      [undefined, "pricing_page"],
+      ["made_up_source", "pricing_page"],
+      [42, "pricing_page"],
+    ])(
+      "records source %j as %s and still starts the checkout",
+      async (source, recorded) => {
+        const { POST } = await import("@/app/api/checkout/route");
+        const response = await POST(
+          makeRequest({ plan: "basic", interval: "month", source }),
+        );
+
+        expect(response.status).toBe(200);
+        expect(mockTrackConversionEvent).toHaveBeenCalledWith(
+          expect.objectContaining({ eventSource: recorded }),
+        );
+      },
+    );
   });
 });
