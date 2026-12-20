@@ -909,6 +909,43 @@ describe("/api/webhooks/stripe", () => {
         ).toHaveBeenCalledTimes(1);
       });
 
+      it("a plan switched in the portal lands on the live price, whatever the payload says", async () => {
+        // An older updated event (still on Basic) arrives after the upgrade.
+        mockConstructEvent.mockReturnValue({
+          id: "evt_stale_price",
+          type: "customer.subscription.updated",
+          data: { object: mockStripeSubscription },
+        });
+        mockFindUnique.mockResolvedValue(mockSubscription);
+        const upgraded = {
+          ...mockStripeSubscription,
+          items: {
+            data: [
+              {
+                ...mockStripeSubscription.items.data[0]!,
+                price: {
+                  id: "price_premium_yearly",
+                  recurring: { interval: "year" },
+                },
+              },
+            ],
+          },
+        };
+        mockRetrieve.mockResolvedValue(upgraded);
+
+        await post();
+
+        expect(mockUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({
+              plan: "premium",
+              priceId: "price_premium_yearly",
+              interval: "year",
+            }),
+          }),
+        );
+      });
+
       it("a paid invoice for a canceled subscription does not set it active", async () => {
         mockConstructEvent.mockReturnValue({
           id: "evt_inv",
