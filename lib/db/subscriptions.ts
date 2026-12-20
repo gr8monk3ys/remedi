@@ -64,6 +64,8 @@ export async function upsertSubscriptionForCheckout(
       // scheduled by the time a delayed checkout event is handled.
       cancelledAt: data.cancelledAt ?? null,
       cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? false,
+      // A new subscription: a revocation belonged to the one it replaces.
+      accessRevokedForPeriodEnd: null,
     },
   });
 }
@@ -107,7 +109,20 @@ export async function downgradeSubscriptionToFree(id: string) {
       currentPeriodEnd: null,
       expiresAt: new Date(),
       cancelledAt: new Date(),
+      accessRevokedForPeriodEnd: null,
     },
+  });
+}
+
+/**
+ * End paid access for the billing period ending at `periodEnd`, after the
+ * charge that paid for it was fully refunded or lost a dispute. The row stays
+ * linked to its Stripe subscription, so a later paid period restores access.
+ */
+export async function revokeSubscriptionAccess(id: string, periodEnd: Date) {
+  return prisma.subscription.update({
+    where: { id },
+    data: { status: "expired", accessRevokedForPeriodEnd: periodEnd },
   });
 }
 

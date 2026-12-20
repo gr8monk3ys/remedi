@@ -20,7 +20,11 @@
  * - a subscription event grants entitlement exactly when Stripe says the
  *   subscription is active or trialing;
  * - a malformed object is refused before any write, lands in the DLQ as
- *   failed, and the route still answers 200 so Stripe stops retrying.
+ *   failed, and the route still answers 200 so Stripe stops retrying;
+ * - a partial refund never changes access; a full refund or lost dispute of
+ *   the current period's charge ends it; for any interleaving of payment,
+ *   refund and dispute events, access ends up granted exactly when the
+ *   current period is paid and its charge was not reversed.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -28,7 +32,9 @@ import { NextRequest } from "next/server";
 import fc from "fast-check";
 import { subscriptionStatusFor } from "@/lib/subscription-status";
 import {
+  stripeChargeSchema,
   stripeCheckoutSessionSchema,
+  stripeDisputeSchema,
   stripeSubscriptionSchema,
 } from "@/lib/validations/stripe-webhook";
 
@@ -51,6 +57,7 @@ type SubscriptionRow = {
   expiresAt: Date | null;
   cancelledAt: Date | null;
   cancelAtPeriodEnd: boolean;
+  accessRevokedForPeriodEnd: Date | null;
 };
 
 type UserRow = {
@@ -75,6 +82,10 @@ const db = {
 let stripeDown = false;
 // What stripe.subscriptions.retrieve answers: Stripe's own current state.
 const liveStripe = new Map<string, StripeSub>();
+// Stripe's charges and invoices, and which invoice each payment intent paid.
+const liveCharges = new Map<string, Record<string, unknown>>();
+const liveInvoices = new Map<string, Record<string, unknown>>();
+const invoicePaidBy = new Map<string, string>();
 let currentEvent: unknown = null;
 
 const emails = { confirmation: 0, cancelled: 0 };
@@ -88,6 +99,9 @@ function resetModel() {
   db.writes = 0;
   db.nextId = 0;
   liveStripe.clear();
+  liveCharges.clear();
+  liveInvoices.clear();
+  invoicePaidBy.clear();
   stripeDown = false;
   emails.confirmation = 0;
   emails.cancelled = 0;
@@ -135,6 +149,7 @@ vi.mock("@/lib/db", () => ({
         currentPeriodEnd: data.currentPeriodEnd,
         cancelledAt: data.cancelledAt ?? null,
         cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? false,
+        accessRevokedForPeriodEnd: null,
       });
       return copy(existing);
     }
@@ -153,6 +168,7 @@ vi.mock("@/lib/db", () => ({
       expiresAt: null,
       cancelledAt: null,
       cancelAtPeriodEnd: false,
+      accessRevokedForPeriodEnd: null,
       ...data,
     };
     db.subscriptions.set(row.id, row);
@@ -194,6 +210,17 @@ vi.mock("@/lib/db", () => ({
       currentPeriodEnd: null,
       expiresAt: new Date(),
       cancelledAt: new Date(),
+      accessRevokedForPeriodEnd: null,
+    });
+    return copy(row);
+  },
+  revokeSubscriptionAccess: async (id: string, periodEnd: Date) => {
+    db.writes++;
+    const row = db.subscriptions.get(id);
+    if (!row) throw new Error("Record to update not found");
+    Object.assign(row, {
+      status: "expired",
+      accessRevokedForPeriodEnd: periodEnd,
     });
     return copy(row);
   },
@@ -238,6 +265,29 @@ vi.mock("@/lib/stripe", () => ({
         const live = liveStripe.get(id);
         if (!live) throw new Error(`No such subscription: ${id}`);
         return live;
+      },
+    },
+    charges: {
+      retrieve: async (id: string) => {
+        if (stripeDown) throw new Error("Stripe API unavailable");
+        const charge = liveCharges.get(id);
+        if (!charge) throw new Error(`No such charge: ${id}`);
+        return charge;
+      },
+    },
+    invoicePayments: {
+      list: async (params: { payment: { payment_intent: string } }) => {
+        if (stripeDown) throw new Error("Stripe API unavailable");
+        const invoice = invoicePaidBy.get(params.payment.payment_intent);
+        return { data: invoice ? [{ invoice }] : [] };
+      },
+    },
+    invoices: {
+      retrieve: async (id: string) => {
+        if (stripeDown) throw new Error("Stripe API unavailable");
+        const invoice = liveInvoices.get(id);
+        if (!invoice) throw new Error(`No such invoice: ${id}`);
+        return invoice;
       },
     },
   },
@@ -715,6 +765,8 @@ describe("POST /api/webhooks/stripe (property)", () => {
       "customer.subscription.created": stripeSubscriptionSchema,
       "customer.subscription.updated": stripeSubscriptionSchema,
       "customer.subscription.deleted": stripeSubscriptionSchema,
+      "charge.refunded": stripeChargeSchema,
+      "charge.dispute.closed": stripeDisputeSchema,
     };
 
     await fc.assert(
@@ -774,6 +826,8 @@ describe("POST /api/webhooks/stripe (property)", () => {
           "customer.subscription.deleted",
           "invoice.payment_succeeded",
           "invoice.payment_failed",
+          "charge.refunded",
+          "charge.dispute.closed",
         ),
         fc.anything(),
         async (type, object) => {
@@ -993,6 +1047,321 @@ describe("POST /api/webhooks/stripe (property)", () => {
         }
       }),
       { numRuns: 100 },
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Refunds and disputes
+// ---------------------------------------------------------------------------
+
+const DAY = 86_400;
+const AMOUNT = 999;
+
+/** What happened to the charge that paid for one billing period. */
+type Reversal = "none" | "partial" | "full" | "won" | "lost";
+const REVERSALS: Reversal[] = ["none", "partial", "full", "won", "lost"];
+const ends = (r: Reversal) => r === "full" || r === "lost";
+
+/**
+ * user_1's billing history in Stripe: one paid invoice per period, the last
+ * period being the current one, and what became of each period's charge.
+ */
+const billingHistory = fc.record({
+  start: fc.integer({ min: 1_600_000_000, max: 1_900_000_000 }),
+  reversals: fc.array(fc.constantFrom(...REVERSALS), {
+    minLength: 1,
+    maxLength: 4,
+  }),
+  status: fc.constantFrom("active", "active", "past_due", "unpaid", "canceled"),
+  priceId: fc.constantFrom("price_basic_monthly", "price_premium_monthly"),
+  partialRefund: fc.integer({ min: 1, max: AMOUNT - 1 }),
+});
+type BillingHistory = {
+  start: number;
+  reversals: Reversal[];
+  status: string;
+  priceId: string;
+  partialRefund: number;
+};
+
+const periodEnd = (h: { start: number }, i: number) =>
+  h.start + (i + 1) * 30 * DAY;
+
+function liveSubscriptionFor(h: BillingHistory, period: number): StripeSub {
+  return {
+    id: "sub_1",
+    object: "subscription",
+    customer: "cus_user_1",
+    status: h.status,
+    metadata: { userId: "user_1" },
+    start_date: h.start,
+    trial_start: null,
+    trial_end: null,
+    cancel_at_period_end: false,
+    cancel_at: null,
+    canceled_at: null,
+    items: {
+      data: [
+        {
+          price: { id: h.priceId, recurring: { interval: "month" } },
+          current_period_start: periodEnd(h, period) - 30 * DAY,
+          current_period_end: periodEnd(h, period),
+        },
+      ],
+    },
+  };
+}
+
+/** Period `i`'s charge, after what happened to it. */
+function chargeObject(i: number, reversal: Reversal, partialRefund: number) {
+  const refunded =
+    reversal === "full" ? AMOUNT : reversal === "partial" ? partialRefund : 0;
+  return {
+    id: `ch_${i}`,
+    object: "charge",
+    amount: AMOUNT,
+    amount_refunded: refunded,
+    refunded: refunded === AMOUNT,
+    disputed: reversal === "won" || reversal === "lost",
+    payment_intent: `pi_${i}`,
+  };
+}
+
+/** Stripe's record of period `i`: its invoice, and the charge that paid it. */
+function installPeriod(
+  i: number,
+  h: { start: number },
+  reversal: Reversal,
+  partialRefund = 1,
+) {
+  liveInvoices.set(`in_${i}`, {
+    id: `in_${i}`,
+    object: "invoice",
+    parent: { subscription_details: { subscription: "sub_1" } },
+    lines: {
+      data: [
+        {
+          period: { start: periodEnd(h, i) - 30 * DAY, end: periodEnd(h, i) },
+        },
+      ],
+    },
+  });
+  invoicePaidBy.set(`pi_${i}`, `in_${i}`);
+  liveCharges.set(`ch_${i}`, chargeObject(i, reversal, partialRefund));
+}
+
+const checkoutEvent = (): GeneratedEvent => ({
+  id: nextEventId(),
+  type: "checkout.session.completed",
+  user: "user_1",
+  data: {
+    object: {
+      id: "cs_user_1",
+      customer: "cus_user_1",
+      subscription: "sub_1",
+      metadata: { userId: "user_1" },
+    },
+  },
+});
+
+const paymentEvent = (i: number): GeneratedEvent => ({
+  id: nextEventId(),
+  type: "invoice.payment_succeeded",
+  data: {
+    object: {
+      id: `in_${i}`,
+      object: "invoice",
+      parent: { subscription_details: { subscription: "sub_1" } },
+    },
+  },
+});
+
+/** The event Stripe sends for what happened to period `i`'s charge. */
+function reversalEvent(
+  i: number,
+  reversal: Reversal,
+  partialRefund = 1,
+): GeneratedEvent | null {
+  if (reversal === "partial" || reversal === "full") {
+    return {
+      id: nextEventId(),
+      type: "charge.refunded",
+      data: { object: chargeObject(i, reversal, partialRefund) },
+    };
+  }
+  if (reversal === "won" || reversal === "lost") {
+    return {
+      id: nextEventId(),
+      type: "charge.dispute.closed",
+      data: {
+        object: {
+          id: `dp_${i}`,
+          object: "dispute",
+          charge: `ch_${i}`,
+          status: reversal,
+        },
+      },
+    };
+  }
+  return null;
+}
+
+/** Install the history as Stripe's current state. */
+function installBilling(h: BillingHistory) {
+  h.reversals.forEach((reversal, i) =>
+    installPeriod(i, h, reversal, h.partialRefund),
+  );
+  liveStripe.set("sub_1", liveSubscriptionFor(h, h.reversals.length - 1));
+}
+
+/** The events the history produced, each once. */
+function eventsOf(h: BillingHistory): GeneratedEvent[] {
+  const current = h.reversals.length - 1;
+  return [
+    ...h.reversals.map((_, i) => paymentEvent(i)),
+    ...h.reversals.flatMap(
+      (reversal, i) => reversalEvent(i, reversal, h.partialRefund) ?? [],
+    ),
+    {
+      id: nextEventId(),
+      type: "customer.subscription.updated",
+      data: { object: liveSubscriptionFor(h, current) },
+    },
+  ];
+}
+
+const entitled = (row: SubscriptionRow | null) =>
+  row !== null && ENTITLING.includes(row.status);
+
+describe("POST /api/webhooks/stripe refunds and disputes (property)", () => {
+  it("a partial refund never changes access", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        billingHistory,
+        fc.nat(),
+        fc.integer({ min: 1, max: AMOUNT - 1 }),
+        async (h, pick, refund) => {
+          const i = pick % h.reversals.length;
+          fc.pre(h.reversals[i] === "none" || h.reversals[i] === "partial");
+          resetModel();
+          installBilling(h);
+          const events = eventsOf(h);
+          await deliver(checkoutEvent(), { late: true });
+          for (const e of events) await deliver(e, { late: true });
+          const before = snapshot();
+          const writes = db.writes;
+
+          liveCharges.set(`ch_${i}`, chargeObject(i, "partial", refund));
+          const response = await deliver(reversalEvent(i, "partial", refund)!, {
+            late: true,
+          });
+
+          expect(response.status).toBe(200);
+          expect(snapshot()).toBe(before);
+          expect(db.writes).toBe(writes);
+        },
+      ),
+      { numRuns: 150 },
+    );
+  });
+
+  it("a full refund or lost dispute of the current period's charge ends access until a later period is paid", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        billingHistory,
+        fc.constantFrom<Reversal>("full", "lost"),
+        async (history, reversal) => {
+          const h = {
+            ...history,
+            status: "active",
+            reversals: history.reversals.map(() => "none" as Reversal),
+          };
+          const current = h.reversals.length - 1;
+          resetModel();
+          installBilling(h);
+          const events = eventsOf(h);
+          await deliver(checkoutEvent(), { late: true });
+          for (const e of events) await deliver(e, { late: true });
+          expect(entitled(rowOf("user_1"))).toBe(true);
+
+          liveCharges.set(`ch_${current}`, chargeObject(current, reversal, 1));
+          const reversed = reversalEvent(current, reversal)!;
+          expect((await deliver(reversed, { late: true })).status).toBe(200);
+
+          const row = rowOf("user_1");
+          expect(entitled(row)).toBe(false);
+          expect(row?.stripeSubscriptionId).toBe("sub_1");
+          expect(row?.accessRevokedForPeriodEnd?.getTime()).toBe(
+            periodEnd(h, current) * 1000,
+          );
+
+          // Redelivery changes nothing further.
+          const after = snapshot();
+          const writes = db.writes;
+          await deliver(reversed, { late: true });
+          expect(snapshot()).toBe(after);
+          expect(db.writes).toBe(writes);
+
+          // Nor does Stripe saying the same period is still active.
+          await deliver(
+            {
+              id: nextEventId(),
+              type: "customer.subscription.updated",
+              data: { object: liveSubscriptionFor(h, current) },
+            },
+            { late: true },
+          );
+          await deliver(paymentEvent(current), { late: true });
+          expect(entitled(rowOf("user_1"))).toBe(false);
+
+          // A later paid period restores access.
+          const next = current + 1;
+          installPeriod(next, h, "none");
+          liveStripe.set("sub_1", liveSubscriptionFor(h, next));
+          await deliver(paymentEvent(next), { late: true });
+          expect(entitled(rowOf("user_1"))).toBe(true);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("any interleaving of payment, refund and dispute events grants access exactly when the current period is paid and not reversed", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        billingHistory.chain((h) => {
+          const events = eventsOf(h);
+          return fc.tuple(
+            fc.constant(h),
+            // Every event at least once, some twice, in any order.
+            fc
+              .subarray(events)
+              .chain((again) => permutationOf([...events, ...again])),
+          );
+        }),
+        async ([h, order]) => {
+          resetModel();
+          installBilling(h);
+          await deliver(checkoutEvent(), { late: true });
+          for (const e of order) {
+            const response = await deliver(e, { late: true });
+            expect(response.status).toBe(200);
+          }
+
+          const row = rowOf("user_1");
+          if (hasEnded(h.status)) {
+            expect(row).toBeNull();
+            return;
+          }
+          const paid = ENTITLING.includes(subscriptionStatusFor(h.status));
+          const reversed = ends(h.reversals[h.reversals.length - 1]!);
+          expect(row?.stripeSubscriptionId).toBe("sub_1");
+          expect(entitled(row)).toBe(paid && !reversed);
+          expectRowsWellFormed();
+        },
+      ),
+      { numRuns: 200 },
     );
   });
 });

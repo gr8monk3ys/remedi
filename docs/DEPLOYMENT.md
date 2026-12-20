@@ -332,10 +332,21 @@ npx prisma migrate resolve --rolled-back MIGRATION_NAME
 2. Check webhook endpoint is `/api/webhooks/stripe`
 3. Ensure webhook is configured for correct events:
    - `checkout.session.completed`
+   - `customer.subscription.created`
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
    - `invoice.payment_succeeded`
    - `invoice.payment_failed`
+   - `charge.refunded`
+   - `charge.dispute.closed`
+
+   Without the last two, a refund or a lost dispute leaves the customer on
+   their paid plan. The policy: a full refund or a lost dispute of the charge
+   that paid for the current billing period ends paid access for that period
+   (the row records the period, `accessRevokedForPeriodEnd`); a partial
+   refund, an open dispute or a won one changes nothing; a later paid period
+   restores access. The Stripe subscription itself is never cancelled by the
+   webhook; cancel it in the dashboard if the customer should not renew.
 
 ### Logs
 

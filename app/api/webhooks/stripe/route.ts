@@ -2,7 +2,8 @@
  * Stripe Webhook Handler
  *
  * Processes Stripe webhook events for subscription management.
- * Handles subscription creation, updates, cancellation, and payment events.
+ * Handles subscription creation, updates, cancellation, payment events, and
+ * refunds and lost disputes of the charges that paid for a period.
  *
  * Each event id is handled once (the WebhookEvent ledger), and every handler
  * applies Stripe's live subscription rather than the event payload, so late
@@ -23,6 +24,7 @@ import {
   markUserTrialUsed,
   updateSubscriptionFromStripe,
   downgradeSubscriptionToFree,
+  revokeSubscriptionAccess,
   getUserContactInfo,
   claimWebhookEvent,
   markWebhookEventProcessed,
@@ -31,10 +33,14 @@ import {
 } from "@/lib/db";
 import {
   subscriptionStatusFor,
+  statusAfterRevocation,
   ENTITLING_STATUSES,
 } from "@/lib/subscription-status";
 import {
+  stripeChargeSchema,
   stripeCheckoutSessionSchema,
+  stripeDisputeSchema,
+  stripeInvoiceSchema,
   stripeSubscriptionSchema,
 } from "@/lib/validations/stripe-webhook";
 import { createLogger } from "@/lib/logger";
@@ -89,6 +95,20 @@ function assertShape<T>(schema: z.ZodType, object: unknown, kind: string): T {
 class RetryableWebhookError extends Error {}
 
 /**
+ * Read from Stripe. A failure is retryable: nothing has been written yet, so
+ * the route answers 500 and Stripe redelivers the event.
+ */
+async function readStripe<T>(what: string, read: () => Promise<T>) {
+  try {
+    return await read();
+  } catch (err) {
+    throw new RetryableWebhookError(
+      `Could not read ${what} from Stripe: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
+
+/**
  * Stripe's current state of a subscription.
  *
  * Handlers apply this rather than the event payload. Stripe delivers events
@@ -99,14 +119,9 @@ class RetryableWebhookError extends Error {}
 async function retrieveLiveSubscription(
   subscriptionId: string,
 ): Promise<Stripe.Subscription> {
-  let live: unknown;
-  try {
-    live = await stripe.subscriptions.retrieve(subscriptionId);
-  } catch (err) {
-    throw new RetryableWebhookError(
-      `Could not read subscription ${subscriptionId} from Stripe: ${err instanceof Error ? err.message : String(err)}`,
-    );
-  }
+  const live = await readStripe(`subscription ${subscriptionId}`, () =>
+    stripe.subscriptions.retrieve(subscriptionId),
+  );
   return assertShape<Stripe.Subscription>(
     stripeSubscriptionSchema,
     live,
@@ -358,7 +373,14 @@ async function applyLiveSubscription(
   // "incomplete_expired", seeded with `let status = dbSubscription.status` —
   // so an unmapped Stripe status silently kept whatever we already had, which
   // was "active". One mapper now serves every handler.
-  const status = subscriptionStatusFor(live.status);
+  const currentPeriodEnd = period.end ?? dbSubscription.currentPeriodEnd;
+  // A period whose charge was refunded or lost a dispute stays without
+  // access until Stripe moves to a new period (handleChargeReversed).
+  const status = statusAfterRevocation(
+    subscriptionStatusFor(live.status),
+    currentPeriodEnd,
+    dbSubscription.accessRevokedForPeriodEnd,
+  );
 
   await updateSubscriptionFromStripe(dbSubscription.id, {
     plan,
@@ -367,7 +389,7 @@ async function applyLiveSubscription(
     interval:
       subscriptionItem?.price.recurring?.interval || dbSubscription.interval,
     currentPeriodStart: period.start ?? dbSubscription.currentPeriodStart,
-    currentPeriodEnd: period.end ?? dbSubscription.currentPeriodEnd,
+    currentPeriodEnd,
     ...cancellationOf(live),
   });
 
@@ -495,6 +517,116 @@ async function handleInvoicePayment(invoice: Stripe.Invoice) {
   await applyLiveSubscription({ row: dbSubscription, linked: true }, live);
 }
 
+const idOf = (ref: string | { id: string } | null | undefined) =>
+  typeof ref === "string" ? ref : (ref?.id ?? null);
+
+/**
+ * Handle charge.refunded and charge.dispute.closed (lost).
+ *
+ * The owner's policy: a full refund or a lost dispute ends paid access; a
+ * partial refund keeps it; an open or won dispute changes nothing.
+ *
+ * Which access: the billing period the charge paid for, and only while it is
+ * the subscription's current period. Reversing an older period's charge
+ * changes nothing now. The row records the revoked period's end, and every
+ * writer of Stripe's live status keeps that period without access
+ * (statusAfterRevocation). When a later invoice is paid, Stripe's period end
+ * moves past the mark and the live status applies again, so a refund and a
+ * renewal cannot fight: whatever order their events arrive in, access ends up
+ * granted exactly when the current period is paid and not reversed.
+ *
+ * Everything is read live from Stripe (charge, the invoice it paid, that
+ * invoice's subscription), so a stale payload decides nothing. The Stripe
+ * subscription itself is left alone: cancelling it is the owner's call.
+ */
+async function handleChargeReversed(
+  chargeId: string,
+  reason: "full refund" | "lost dispute",
+) {
+  const charge = assertShape<Stripe.Charge>(
+    stripeChargeSchema,
+    await readStripe(`charge ${chargeId}`, () =>
+      stripe.charges.retrieve(chargeId),
+    ),
+    "live charge",
+  );
+
+  if (
+    reason === "full refund" &&
+    !charge.refunded &&
+    charge.amount_refunded < charge.amount
+  ) {
+    log.info("Partial refund; paid access unchanged", {
+      chargeId,
+      amount: charge.amount,
+      amountRefunded: charge.amount_refunded,
+    });
+    return;
+  }
+
+  const notLinked = (why: string) =>
+    log.warn("Reversed charge not linked to a subscription; nothing changed", {
+      chargeId,
+      reason,
+      why,
+    });
+
+  // Since API version 2025-03-31 a charge no longer names its invoice; the
+  // invoice's payments name the payment intent that paid it.
+  const paymentIntentId = idOf(charge.payment_intent);
+  if (!paymentIntentId) return notLinked("charge has no payment intent");
+
+  const payments = await readStripe(`payments of ${paymentIntentId}`, () =>
+    stripe.invoicePayments.list({
+      payment: { type: "payment_intent", payment_intent: paymentIntentId },
+      limit: 1,
+    }),
+  );
+  const invoiceId = idOf(payments.data[0]?.invoice);
+  if (!invoiceId) return notLinked("no invoice was paid by this charge");
+
+  const invoice = assertShape<Stripe.Invoice>(
+    stripeInvoiceSchema,
+    await readStripe(`invoice ${invoiceId}`, () =>
+      stripe.invoices.retrieve(invoiceId),
+    ),
+    "live invoice",
+  );
+  const subscriptionId = getSubscriptionIdFromInvoice(invoice);
+  if (!subscriptionId) return notLinked("invoice has no subscription");
+
+  const dbSubscription = await findSubscriptionByStripeId(subscriptionId);
+  if (!dbSubscription) return notLinked("no row linked to the subscription");
+
+  const live = await retrieveLiveSubscription(subscriptionId);
+  const periodEnd = billingPeriodOf(live).end;
+  const paidForCurrentPeriod =
+    periodEnd !== null &&
+    invoice.lines.data.some(
+      (line) => line.period?.end === periodEnd.getTime() / 1000,
+    );
+  if (!paidForCurrentPeriod) {
+    log.info("Reversed charge paid for an earlier period; access unchanged", {
+      chargeId,
+      reason,
+      subscriptionId,
+    });
+    return;
+  }
+
+  await revokeSubscriptionAccess(dbSubscription.id, periodEnd);
+  log.warn(
+    "Paid access ended for the current period; the Stripe subscription was not cancelled",
+    {
+      chargeId,
+      reason,
+      subscriptionId,
+      userId: dbSubscription.userId,
+      periodEnd: periodEnd.toISOString(),
+    },
+  );
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.text();
@@ -599,6 +731,33 @@ export async function POST(request: NextRequest) {
         case "invoice.payment_failed":
           await handleInvoicePayment(event.data.object as Stripe.Invoice);
           break;
+
+        case "charge.refunded": {
+          const charge = assertShape<Stripe.Charge>(
+            stripeChargeSchema,
+            event.data.object,
+            "charge",
+          );
+          await handleChargeReversed(charge.id, "full refund");
+          break;
+        }
+
+        case "charge.dispute.closed": {
+          const dispute = assertShape<Stripe.Dispute>(
+            stripeDisputeSchema,
+            event.data.object,
+            "dispute",
+          );
+          if (dispute.status !== "lost") {
+            log.info("Dispute closed without a loss; access unchanged", {
+              disputeId: dispute.id,
+              status: dispute.status,
+            });
+            break;
+          }
+          await handleChargeReversed(idOf(dispute.charge)!, "lost dispute");
+          break;
+        }
 
         default:
           log.debug("Unhandled event type", { eventType: event.type });

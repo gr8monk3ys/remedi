@@ -26,6 +26,9 @@ vi.mock("next/headers", () => ({
 // Mock Stripe
 const mockConstructEvent = vi.fn();
 const mockRetrieve = vi.fn();
+const mockChargeRetrieve = vi.fn();
+const mockInvoicePaymentsList = vi.fn();
+const mockInvoiceRetrieve = vi.fn();
 
 vi.mock("@/lib/stripe", () => ({
   stripe: {
@@ -35,6 +38,9 @@ vi.mock("@/lib/stripe", () => ({
     subscriptions: {
       retrieve: mockRetrieve,
     },
+    charges: { retrieve: mockChargeRetrieve },
+    invoicePayments: { list: mockInvoicePaymentsList },
+    invoices: { retrieve: mockInvoiceRetrieve },
   },
   getPlanByPriceId: vi.fn((priceId: string) => {
     if (priceId.includes("basic")) return "basic";
@@ -62,6 +68,7 @@ const mockWebhookStatusUpsert = vi.fn().mockResolvedValue({});
 const mockUserFindUnique = vi.fn().mockResolvedValue(null);
 const mockUserUpdate = vi.fn().mockResolvedValue({});
 const mockClaimWebhookEvent = vi.fn();
+const mockRevokeAccess = vi.fn().mockResolvedValue({});
 const mockWebhookEventUpdate = vi.fn().mockResolvedValue({});
 
 vi.mock("@/lib/db", () => ({
@@ -88,6 +95,7 @@ vi.mock("@/lib/db", () => ({
       where: { id },
       data: { plan: "free", status: "cancelled" },
     }),
+  revokeSubscriptionAccess: (...args: unknown[]) => mockRevokeAccess(...args),
   getUserContactInfo: (...args: unknown[]) => mockUserFindUnique(...args),
   claimWebhookEvent: (event: { id: string; type: string; payload: unknown }) =>
     mockClaimWebhookEvent(event),
@@ -1066,6 +1074,144 @@ describe("/api/webhooks/stripe", () => {
         expect(mockUpsert).toHaveBeenCalledWith(
           expect.objectContaining({
             create: expect.objectContaining({ cancelAtPeriodEnd: true }),
+          }),
+        );
+      });
+    });
+
+    describe("refunds and disputes", () => {
+      // One paid month: invoice in_1 (period ending PERIOD_END) paid by
+      // charge ch_1 through payment intent pi_1, for subscription sub_1.
+      const PERIOD_END = 1_767_225_600;
+      const charge = (overrides: Record<string, unknown> = {}) => ({
+        id: "ch_1",
+        object: "charge",
+        amount: 999,
+        amount_refunded: 999,
+        refunded: true,
+        payment_intent: "pi_1",
+        ...overrides,
+      });
+
+      const post = async (type: string, object: unknown) => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_reversal",
+          type,
+          data: { object },
+        });
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+        return POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: "{}",
+          }),
+        );
+      };
+
+      beforeEach(() => {
+        mockChargeRetrieve.mockResolvedValue(charge());
+        mockInvoicePaymentsList.mockResolvedValue({
+          data: [{ invoice: "in_1" }],
+        });
+        mockInvoiceRetrieve.mockResolvedValue({
+          id: "in_1",
+          parent: { subscription_details: { subscription: "sub_1" } },
+          lines: { data: [{ period: { end: PERIOD_END } }] },
+        });
+        mockFindUnique.mockResolvedValue({
+          ...mockSubscription,
+          id: "row_1",
+          stripeSubscriptionId: "sub_1",
+        });
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          id: "sub_1",
+          status: "active",
+          current_period_end: PERIOD_END,
+        });
+      });
+
+      it("ends access for the current period on a full refund, without touching Stripe", async () => {
+        const response = await post("charge.refunded", charge());
+
+        expect(response.status).toBe(200);
+        expect(mockInvoicePaymentsList).toHaveBeenCalledWith({
+          payment: { type: "payment_intent", payment_intent: "pi_1" },
+          limit: 1,
+        });
+        expect(mockRevokeAccess).toHaveBeenCalledWith(
+          "row_1",
+          new Date(PERIOD_END * 1000),
+        );
+      });
+
+      it("keeps access on a partial refund", async () => {
+        mockChargeRetrieve.mockResolvedValue(
+          charge({ amount_refunded: 500, refunded: false }),
+        );
+
+        const response = await post("charge.refunded", charge());
+
+        expect(response.status).toBe(200);
+        expect(mockInvoicePaymentsList).not.toHaveBeenCalled();
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+      });
+
+      it("ends access on a lost dispute, and does nothing for one won", async () => {
+        const dispute = { id: "dp_1", charge: "ch_1", status: "won" };
+        await post("charge.dispute.closed", dispute);
+        expect(mockChargeRetrieve).not.toHaveBeenCalled();
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+
+        mockChargeRetrieve.mockResolvedValue(
+          charge({ amount_refunded: 0, refunded: false, disputed: true }),
+        );
+        await post("charge.dispute.closed", { ...dispute, status: "lost" });
+        expect(mockRevokeAccess).toHaveBeenCalledWith(
+          "row_1",
+          new Date(PERIOD_END * 1000),
+        );
+      });
+
+      it("leaves access alone when the refunded invoice paid an earlier period", async () => {
+        mockInvoiceRetrieve.mockResolvedValue({
+          id: "in_0",
+          parent: { subscription_details: { subscription: "sub_1" } },
+          lines: { data: [{ period: { end: PERIOD_END - 30 * 86_400 } }] },
+        });
+
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+      });
+
+      it("answers 200 and changes nothing when the charge cannot be linked", async () => {
+        mockChargeRetrieve.mockResolvedValue(charge({ payment_intent: null }));
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        mockChargeRetrieve.mockResolvedValue(charge());
+        mockInvoicePaymentsList.mockResolvedValue({ data: [] });
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        mockInvoicePaymentsList.mockResolvedValue({
+          data: [{ invoice: "in_1" }],
+        });
+        mockFindUnique.mockResolvedValue(null);
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+        expect(mockUpdate).not.toHaveBeenCalled();
+      });
+
+      it("answers 500 with no writes when Stripe cannot be read, so Stripe redelivers", async () => {
+        mockChargeRetrieve.mockRejectedValue(new Error("Stripe API down"));
+
+        const response = await post("charge.refunded", charge());
+
+        expect(response.status).toBe(500);
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+        expect(mockWebhookEventUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ status: "failed" }),
           }),
         );
       });

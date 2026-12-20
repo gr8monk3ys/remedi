@@ -44,3 +44,33 @@ export const stripeSubscriptionSchema = z.looseObject({
   cancel_at: unixTime,
   canceled_at: unixTime,
 });
+
+const idOrObject = z.union([z.string(), z.looseObject({ id: z.string() })]);
+
+/** The fields of a charge (`charge.refunded`, or read live) the handler uses. */
+export const stripeChargeSchema = z.looseObject({
+  id: z.string(),
+  amount: z.number().int(),
+  amount_refunded: z.number().int(),
+  refunded: z.boolean(),
+  payment_intent: idOrObject.nullish(),
+});
+
+/** The fields of a `charge.dispute.closed` object the handler uses. */
+export const stripeDisputeSchema = z.looseObject({
+  id: z.string(),
+  charge: idOrObject,
+  status: z.string(),
+});
+
+/** The fields of an invoice, read live, that link a charge to a period. */
+export const stripeInvoiceSchema = z.looseObject({
+  id: z.string(),
+  lines: z.looseObject({
+    data: z.array(
+      z.looseObject({
+        period: z.looseObject({ end: z.number().int() }).nullish(),
+      }),
+    ),
+  }),
+});

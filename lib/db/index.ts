@@ -115,6 +115,7 @@ export {
   markUserTrialUsed,
   updateSubscriptionFromStripe,
   downgradeSubscriptionToFree,
+  revokeSubscriptionAccess,
   getUserContactInfo,
 } from "./subscriptions";
 export type {
