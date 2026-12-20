@@ -408,7 +408,7 @@ describe("/api/webhooks/stripe", () => {
 
         expect(response.status).toBe(200);
         expect(mockSend).toHaveBeenCalledTimes(1);
-        expect(mockSend.mock.calls[0][1]).not.toHaveProperty("founderNote");
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
         expect(mockFetch).not.toHaveBeenCalled();
       });
 
@@ -418,8 +418,8 @@ describe("/api/webhooks/stripe", () => {
         await post();
 
         expect(mockSend).toHaveBeenCalledTimes(1);
-        expect(mockSend.mock.calls[0][0]).toBe("alice@example.com");
-        expect(mockSend.mock.calls[0][1]).toMatchObject({
+        expect(mockSend.mock.calls[0]?.[0]).toBe("alice@example.com");
+        expect(mockSend.mock.calls[0]?.[1]).toMatchObject({
           founderNote: { firstName: "Alice" },
         });
       });
@@ -433,7 +433,7 @@ describe("/api/webhooks/stripe", () => {
 
         await post();
 
-        expect(mockSend.mock.calls[0][1]).toMatchObject({
+        expect(mockSend.mock.calls[0]?.[1]).toMatchObject({
           founderNote: { firstName: "there" },
         });
       });
@@ -452,7 +452,7 @@ describe("/api/webhooks/stripe", () => {
         await post();
 
         expect(mockSend).toHaveBeenCalledTimes(1);
-        expect(mockSend.mock.calls[0][1]).not.toHaveProperty("founderNote");
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
         expect(mockFetch).not.toHaveBeenCalled();
       });
 
@@ -465,7 +465,7 @@ describe("/api/webhooks/stripe", () => {
 
         await post();
 
-        expect(mockSend.mock.calls[0][1]).not.toHaveProperty("founderNote");
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
       });
 
       it("sends nothing on a replay of the same event", async () => {
@@ -490,7 +490,7 @@ describe("/api/webhooks/stripe", () => {
         await post();
 
         expect(mockFetch).toHaveBeenCalledTimes(1);
-        const [url, init] = mockFetch.mock.calls[0];
+        const [url, init] = mockFetch.mock.calls[0] ?? [];
         expect(url).toBe("https://sheet.example/hook");
         expect(init.method).toBe("POST");
         const row = JSON.parse(init.body);
