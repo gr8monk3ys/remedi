@@ -40,6 +40,8 @@ export interface SubscriptionConfirmedData {
   price: string;
   nextBillingDate: string;
   manageUrl: string;
+  /** Personal note from the founder, sent only on a first paid subscription. */
+  founderNote?: { firstName: string };
 }
 
 /**

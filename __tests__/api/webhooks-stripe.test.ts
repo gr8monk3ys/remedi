@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
+import { sendSubscriptionConfirmation } from "@/lib/email";
 import {
   mockStripeSession,
   mockStripeSubscription,
@@ -348,6 +349,172 @@ describe("/api/webhooks/stripe", () => {
 
         expect(response.status).toBe(200);
         expect(mockUpsert).not.toHaveBeenCalled();
+      });
+    });
+
+    // The first paid subscription gets two courtesy side effects: a personal
+    // note on the confirmation email (behind CUSTOMER_WELCOME_ENABLED) and a
+    // row on the Customers sheet. Neither may change the webhook's response.
+    describe("first paid subscription", () => {
+      const mockSend = vi.mocked(sendSubscriptionConfirmation);
+      const mockFetch = vi.fn();
+      const paidSession = {
+        ...mockStripeSession,
+        amount_total: 1900,
+        currency: "usd",
+      };
+
+      beforeEach(() => {
+        mockFetch.mockResolvedValue({ ok: true, status: 200 });
+        vi.stubGlobal("fetch", mockFetch);
+        mockConstructEvent.mockReturnValue({
+          id: "evt_first_paid",
+          type: "checkout.session.completed",
+          data: { object: paidSession },
+        });
+        mockFindUnique.mockResolvedValue(null);
+        mockRetrieve.mockResolvedValue(mockStripeSubscription);
+        mockUpsert.mockResolvedValue(mockSubscription);
+        mockUserFindUnique.mockResolvedValue({
+          email: "alice@example.com",
+          name: "Alice Smith",
+        });
+      });
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+      });
+
+      async function post() {
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+        return POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
+        );
+      }
+
+      it("sends today's confirmation, with no note, while the flag is off", async () => {
+        const response = await post();
+
+        expect(response.status).toBe(200);
+        expect(mockSend).toHaveBeenCalledTimes(1);
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
+        expect(mockFetch).not.toHaveBeenCalled();
+      });
+
+      it("adds the founder note, by first name, when the flag is on", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+
+        await post();
+
+        expect(mockSend).toHaveBeenCalledTimes(1);
+        expect(mockSend.mock.calls[0]?.[0]).toBe("alice@example.com");
+        expect(mockSend.mock.calls[0]?.[1]).toMatchObject({
+          founderNote: { firstName: "Alice" },
+        });
+      });
+
+      it("greets the customer as 'there' when no name is on file", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+        mockUserFindUnique.mockResolvedValue({
+          email: "anon@example.com",
+          name: null,
+        });
+
+        await post();
+
+        expect(mockSend.mock.calls[0]?.[1]).toMatchObject({
+          founderNote: { firstName: "there" },
+        });
+      });
+
+      it("leaves the note off for a customer who has paid before", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+        vi.stubEnv("CUSTOMERS_SHEET_WEBHOOK_URL", "https://sheet.example/hook");
+        // Lookup by Stripe id: none. Lookup by user: a cancelled paid plan.
+        mockFindUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({
+          ...mockSubscription,
+          plan: "free",
+          stripeSubscriptionId: null,
+          cancelledAt: new Date("2025-01-01"),
+        });
+
+        await post();
+
+        expect(mockSend).toHaveBeenCalledTimes(1);
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
+        expect(mockFetch).not.toHaveBeenCalled();
+      });
+
+      it("leaves the note off for a trial, which has not paid yet", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "trialing",
+        });
+
+        await post();
+
+        expect(mockSend.mock.calls[0]?.[1]).not.toHaveProperty("founderNote");
+      });
+
+      it("sends nothing on a replay of the same event", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+        vi.stubEnv("CUSTOMERS_SHEET_WEBHOOK_URL", "https://sheet.example/hook");
+        mockClaimWebhookEvent.mockResolvedValueOnce({
+          claimed: true,
+          id: "dlq_123",
+          attempts: 2,
+        });
+
+        const response = await post();
+
+        expect(response.status).toBe(200);
+        expect(mockSend).not.toHaveBeenCalled();
+        expect(mockFetch).not.toHaveBeenCalled();
+      });
+
+      it("posts one row, with the token, to the Customers sheet", async () => {
+        vi.stubEnv("CUSTOMERS_SHEET_WEBHOOK_URL", "https://sheet.example/hook");
+        vi.stubEnv("CUSTOMERS_SHEET_TOKEN", "sheet-token");
+
+        await post();
+
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+        const [url, init] = mockFetch.mock.calls[0] ?? [];
+        expect(url).toBe("https://sheet.example/hook");
+        expect(init.method).toBe("POST");
+        const row = JSON.parse(init.body);
+        expect(row).toMatchObject({
+          token: "sheet-token",
+          app: "Remedi",
+          name: "Alice Smith",
+          email: "alice@example.com",
+          plan: "Basic",
+          amount: "19.00",
+          currency: "USD",
+          stripeCustomerId: "cus_stripe_123",
+        });
+        expect(new Date(row.date).toISOString()).toBe(row.date);
+      });
+
+      it("still returns 200 and marks the event processed when Resend and the sheet both throw", async () => {
+        vi.stubEnv("CUSTOMER_WELCOME_ENABLED", "true");
+        vi.stubEnv("CUSTOMERS_SHEET_WEBHOOK_URL", "https://sheet.example/hook");
+        mockSend.mockRejectedValueOnce(new Error("Resend down"));
+        mockFetch.mockRejectedValueOnce(new Error("sheet down"));
+
+        const response = await post();
+
+        expect(response.status).toBe(200);
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+        expect(mockWebhookEventUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ status: "processed" }),
+          }),
+        );
       });
     });
 
