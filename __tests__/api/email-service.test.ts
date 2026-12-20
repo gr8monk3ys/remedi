@@ -543,3 +543,46 @@ describe("lib/email/index", () => {
     });
   });
 });
+
+describe("sendSubscriptionConfirmation reply-to", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockIsEmailConfigured.mockReturnValue(true);
+    mockGetFromEmail.mockReturnValue("noreply@remedi.com");
+    mockGetResendClient.mockReturnValue({ emails: { send: mockSendEmail } });
+    mockSendEmail.mockResolvedValue({ data: { id: "msg-1" }, error: null });
+    mockPrismaFindUnique.mockResolvedValue(null);
+    mockPrismaCreate.mockResolvedValue({});
+  });
+
+  const details = {
+    name: "Alice",
+    plan: "Basic",
+    interval: "monthly" as const,
+    price: "$9.99",
+    nextBillingDate: "2024-02-01",
+  };
+
+  it("routes replies to the founder when the note is on", async () => {
+    await sendSubscriptionConfirmation(
+      "alice@example.com",
+      { ...details, founderNote: { firstName: "Alice" } },
+      "user-1",
+    );
+
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "alice@example.com",
+        replyTo: "lorenzosca7@gmail.com",
+      }),
+    );
+  });
+
+  it("keeps the support reply-to without the note", async () => {
+    await sendSubscriptionConfirmation("alice@example.com", details, "user-1");
+
+    expect(mockSendEmail).toHaveBeenCalledWith(
+      expect.not.objectContaining({ replyTo: "lorenzosca7@gmail.com" }),
+    );
+  });
+});
