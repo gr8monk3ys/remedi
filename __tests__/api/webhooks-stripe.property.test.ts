@@ -8,17 +8,19 @@
  * can be generated and the resulting state checked:
  *
  * - a second delivery of any event changes nothing and sends no email;
+ * - handlers apply Stripe's live subscription, not the payload, so for any
+ *   delivery order of the same events the final rows are the same, and match
+ *   what Stripe says now; a dead subscription never re-links or re-grants;
+ * - when Stripe cannot be read the route answers 500 with no writes, and the
+ *   redelivery is handled normally;
+ * - a confirmation email goes out only for a subscription that is active or
+ *   trialing;
  * - whatever happens, a subscription row only ever holds a status and plan
  *   the app understands, and a used trial is never handed back;
  * - a subscription event grants entitlement exactly when Stripe says the
  *   subscription is active or trialing;
  * - a malformed object is refused before any write, lands in the DLQ as
  *   failed, and the route still answers 200 so Stripe stops retrying.
- *
- * Not covered, because the handler does not claim it: ordering. Events carry
- * no ordering check (`event.created` is not compared), so an older
- * `customer.subscription.updated` delivered after a newer one overwrites it.
- * The reconciliation cron is what repairs that.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -64,13 +66,20 @@ const db = {
   users: new Map<string, UserRow>(),
   writes: 0,
   nextId: 0,
-  dlq: new Map<string, { status: string; lastError?: string }>(),
+  dlq: new Map<
+    string,
+    { status: string; attempts: number; lastError?: string }
+  >(),
 };
+// When true, every stripe.subscriptions.retrieve call fails.
+let stripeDown = false;
 // What stripe.subscriptions.retrieve answers: Stripe's own current state.
 const liveStripe = new Map<string, StripeSub>();
 let currentEvent: unknown = null;
 
 const emails = { confirmation: 0, cancelled: 0 };
+// Who each email went to, in order.
+const sent: Array<{ kind: "confirmation" | "cancelled"; userId: string }> = [];
 
 function resetModel() {
   db.subscriptions.clear();
@@ -79,8 +88,10 @@ function resetModel() {
   db.writes = 0;
   db.nextId = 0;
   liveStripe.clear();
+  stripeDown = false;
   emails.confirmation = 0;
   emails.cancelled = 0;
+  sent.length = 0;
   for (const userId of USERS) db.users.set(userId, { hasUsedTrial: false });
 }
 
@@ -122,8 +133,8 @@ vi.mock("@/lib/db", () => ({
         interval: data.interval,
         currentPeriodStart: data.currentPeriodStart,
         currentPeriodEnd: data.currentPeriodEnd,
-        cancelledAt: null,
-        cancelAtPeriodEnd: false,
+        cancelledAt: data.cancelledAt ?? null,
+        cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? false,
       });
       return copy(existing);
     }
@@ -186,26 +197,28 @@ vi.mock("@/lib/db", () => ({
     });
     return copy(row);
   },
-  setSubscriptionStatus: async (id: string, status: string) => {
-    db.writes++;
-    const row = db.subscriptions.get(id);
-    if (!row) throw new Error("Record to update not found");
-    row.status = status;
-    return copy(row);
-  },
   getUserContactInfo: async (userId: string) => ({
     email: `${userId}@example.com`,
     name: userId,
   }),
-  recordWebhookEventAttempt: async (event: { id: string }) => {
-    db.dlq.set(event.id, { status: "pending" });
-    return { id: event.id, attempts: 1 };
+  // Same contract as lib/db/webhook-events.ts: a first delivery, or one after
+  // a failed attempt, is claimed; anything else is refused with the status.
+  claimWebhookEvent: async (event: { id: string }) => {
+    const prev = db.dlq.get(event.id);
+    if (prev && prev.status !== "failed") {
+      return { claimed: false, status: prev.status };
+    }
+    const attempts = (prev?.attempts ?? 0) + 1;
+    db.dlq.set(event.id, { status: "pending", attempts });
+    return { claimed: true, id: event.id, attempts };
   },
   markWebhookEventProcessed: async (id: string) => {
-    db.dlq.set(id, { status: "processed" });
+    const prev = db.dlq.get(id)!;
+    db.dlq.set(id, { status: "processed", attempts: prev.attempts });
   },
   markWebhookEventFailed: async (id: string, lastError: string) => {
-    db.dlq.set(id, { status: "failed", lastError });
+    const prev = db.dlq.get(id)!;
+    db.dlq.set(id, { status: "failed", attempts: prev.attempts, lastError });
   },
   recordWebhookReceived: async () => ({}),
 }));
@@ -221,6 +234,7 @@ vi.mock("@/lib/stripe", () => ({
     webhooks: { constructEvent: () => currentEvent },
     subscriptions: {
       retrieve: async (id: string) => {
+        if (stripeDown) throw new Error("Stripe API unavailable");
         const live = liveStripe.get(id);
         if (!live) throw new Error(`No such subscription: ${id}`);
         return live;
@@ -241,12 +255,22 @@ vi.mock("@/lib/stripe", () => ({
 }));
 
 vi.mock("@/lib/email", () => ({
-  sendSubscriptionConfirmation: async () => {
+  sendSubscriptionConfirmation: async (
+    _to: string,
+    _data: unknown,
+    userId: string,
+  ) => {
     emails.confirmation++;
+    sent.push({ kind: "confirmation", userId });
     return { success: true };
   },
-  sendSubscriptionCancelled: async () => {
+  sendSubscriptionCancelled: async (
+    _to: string,
+    _data: unknown,
+    userId: string,
+  ) => {
     emails.cancelled++;
+    sent.push({ kind: "cancelled", userId });
     return { success: true };
   },
 }));
@@ -338,9 +362,13 @@ const stripeSubscription = (user: (typeof USERS)[number]) =>
       }),
     );
 
+type User = (typeof USERS)[number];
+
 type GeneratedEvent = {
   id: string;
   type: string;
+  /** Whose subscription the event is about (not part of what is delivered). */
+  user?: User;
   data: { object: unknown };
   /** Stripe's state at the time of the event, installed before delivery. */
   live?: StripeSub;
@@ -349,10 +377,9 @@ type GeneratedEvent = {
 let eventCounter = 0;
 const nextEventId = () => `evt_${eventCounter++}`;
 
-const anEvent: fc.Arbitrary<GeneratedEvent> = fc
-  .constantFrom(...USERS)
-  .chain((user) =>
-    fc.oneof(
+const eventFor = (user: User): fc.Arbitrary<GeneratedEvent> =>
+  fc
+    .oneof(
       stripeSubscription(user).map((live) => ({
         id: "",
         type: "checkout.session.completed",
@@ -403,13 +430,22 @@ const anEvent: fc.Arbitrary<GeneratedEvent> = fc
             },
           },
         })),
-    ),
-  )
-  // Ids are assigned at generation so a replayed event keeps its own.
-  .map((e) => ({ ...e, id: nextEventId() }));
+    )
+    // Ids are assigned at generation so a replayed event keeps its own.
+    .map((e) => ({ ...e, user, id: nextEventId() }));
 
-async function deliver(event: GeneratedEvent) {
-  if (event.live) liveStripe.set(event.live.id, event.live);
+const anEvent: fc.Arbitrary<GeneratedEvent> = fc
+  .constantFrom(...USERS)
+  .chain(eventFor);
+
+/**
+ * Deliver an event. By default Stripe's state becomes the state the event was
+ * generated with (events arriving in the order they happened); with
+ * `{ late: true }` Stripe's state is left as it is, so the payload can be
+ * older than what Stripe says now.
+ */
+async function deliver(event: GeneratedEvent, { late = false } = {}) {
+  if (event.live && !late) liveStripe.set(event.live.id, event.live);
   currentEvent = { id: event.id, type: event.type, data: event.data };
   const { POST } = await import("@/app/api/webhooks/stripe/route");
   return POST(
@@ -426,6 +462,84 @@ function expectRowsWellFormed() {
     expect(OUR_PLANS).toContain(row.plan);
   }
 }
+
+const ENTITLING = ["active", "trialing"];
+const hasEnded = (status: string) =>
+  status === "canceled" || status === "incomplete_expired";
+const planFor = (priceId: string) =>
+  priceId.startsWith("price_basic")
+    ? "basic"
+    : priceId.startsWith("price_premium")
+      ? "premium"
+      : null;
+
+type LiveItem = {
+  price: { id: string; recurring: { interval: string } };
+  current_period_start: number;
+  current_period_end: number;
+};
+const itemOf = (live: StripeSub) =>
+  (live.items as { data: LiveItem[] }).data[0]!;
+
+const rowOf = (user: User) =>
+  [...db.subscriptions.values()].find((r) => r.userId === user) ?? null;
+
+const sentTo = (user: User, kind: "confirmation" | "cancelled") =>
+  sent.filter((e) => e.userId === user && e.kind === kind).length;
+
+/** The row says what Stripe's live subscription says. */
+function expectRowMatchesLive(
+  row: SubscriptionRow | null,
+  live: StripeSub,
+  planIfUnknownPrice: string,
+) {
+  const item = itemOf(live);
+  expect(row).not.toBeNull();
+  expect(row!.stripeSubscriptionId).toBe(live.id);
+  expect(row!.status).toBe(subscriptionStatusFor(live.status));
+  expect(row!.plan).toBe(planFor(item.price.id) ?? planIfUnknownPrice);
+  expect(row!.priceId).toBe(item.price.id);
+  expect(row!.currentPeriodEnd?.getTime()).toBe(item.current_period_end * 1000);
+  expect(row!.cancelAtPeriodEnd).toBe(
+    Boolean(live.cancel_at_period_end || live.cancel_at),
+  );
+}
+
+/**
+ * Each user's row (without the generated row id, which depends on creation
+ * order), trial and emails. A downgrade stamps expiresAt and cancelledAt with
+ * the clock, so those are left out of an unlinked row.
+ */
+function stateByUser() {
+  return JSON.stringify(
+    USERS.map((user) => {
+      const row = rowOf(user);
+      const fields = row
+        ? Object.fromEntries(
+            Object.entries(row).filter(
+              ([key]) =>
+                key !== "id" &&
+                !(
+                  row.stripeSubscriptionId === null &&
+                  (key === "expiresAt" || key === "cancelledAt")
+                ),
+            ),
+          )
+        : null;
+      return {
+        row: fields,
+        trial: db.users.get(user),
+        sent: sent.filter((e) => e.userId === user).map((e) => e.kind),
+      };
+    }),
+  );
+}
+
+const permutationOf = <T>(items: T[]) =>
+  fc.shuffledSubarray(items, {
+    minLength: items.length,
+    maxLength: items.length,
+  });
 
 beforeEach(() => {
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_test_secret");
@@ -467,19 +581,13 @@ describe("POST /api/webhooks/stripe (property)", () => {
 
   it("a redelivered checkout does not undo what happened since", async () => {
     // Stripe can redeliver an event long after the first delivery, by which
-    // time the customer may have scheduled a cancellation in the portal.
-    //
-    // Deletion is left out of what happens in between: it unlinks the row, so
-    // a checkout redelivered after it is processed again. It re-links the row
-    // with Stripe's live status, which is then "canceled" and grants nothing,
-    // but it does send a second confirmation email.
+    // time the customer may have scheduled a cancellation in the portal, or
+    // the subscription may have been deleted. The event id is already in the
+    // ledger as processed, so nothing runs: no re-link, no second email.
     await fc.assert(
       fc.asyncProperty(
         anEvent.filter((e) => e.type === "checkout.session.completed"),
-        fc.array(
-          anEvent.filter((e) => e.type !== "customer.subscription.deleted"),
-          { maxLength: 6 },
-        ),
+        fc.array(anEvent, { maxLength: 6 }),
         async (checkout, later) => {
           resetModel();
           await deliver(checkout);
@@ -487,7 +595,7 @@ describe("POST /api/webhooks/stripe (property)", () => {
           const before = snapshot();
           const confirmations = emails.confirmation;
 
-          await deliver(checkout);
+          await deliver(checkout, { late: true });
 
           expect(snapshot()).toBe(before);
           expect(emails.confirmation).toBe(confirmations);
@@ -679,6 +787,211 @@ describe("POST /api/webhooks/stripe (property)", () => {
           expectRowsWellFormed();
         },
       ),
+      { numRuns: 100 },
+    );
+  });
+  it("for any delivery order, the final rows match Stripe's live subscriptions", async () => {
+    // Every handler reads Stripe at handling time, so stale payloads (each
+    // event below carries its own, older snapshot) cannot decide the result.
+    await fc.assert(
+      fc.asyncProperty(
+        fc.record({
+          user_1: stripeSubscription("user_1"),
+          user_2: stripeSubscription("user_2"),
+        }),
+        fc
+          .array(anEvent, { maxLength: 10 })
+          .chain((events) =>
+            fc.tuple(fc.constant(events), permutationOf(events)),
+          ),
+        async (live, [events, reordered]) => {
+          const run = async (order: GeneratedEvent[]) => {
+            resetModel();
+            for (const user of USERS) liveStripe.set(SUB_FOR[user], live[user]);
+            for (const e of order) {
+              const response = await deliver(e, { late: true });
+              expect(response.status).toBe(200);
+            }
+            return stateByUser();
+          };
+
+          const first = await run(events);
+
+          for (const user of USERS) {
+            const now = live[user];
+            const checkedOut = events.some(
+              (e) => e.type === "checkout.session.completed" && e.user === user,
+            );
+            if (checkedOut && !hasEnded(now.status)) {
+              expectRowMatchesLive(rowOf(user), now, "basic");
+            } else {
+              // Nothing links a row to a subscription that has ended.
+              expect(rowOf(user)).toBeNull();
+            }
+            const entitled = ENTITLING.includes(
+              subscriptionStatusFor(now.status),
+            );
+            expect(sentTo(user, "confirmation")).toBe(
+              checkedOut && entitled ? 1 : 0,
+            );
+            expect(sentTo(user, "cancelled")).toBe(0);
+          }
+
+          expect(await run(reordered)).toBe(first);
+        },
+      ),
+      { numRuns: 150 },
+    );
+  });
+
+  it("late events after a subscription changed leave its row matching Stripe, in any order", async () => {
+    // The customer checked out under `before`; Stripe now says `now`. Events
+    // from any point in between (or before) arrive late, in any order.
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom(...USERS).chain((user) =>
+          fc.tuple(
+            fc.constant(user),
+            stripeSubscription(user),
+            stripeSubscription(user),
+            fc
+              .array(eventFor(user), { maxLength: 8 })
+              .chain((events) =>
+                fc.tuple(fc.constant(events), permutationOf(events)),
+              ),
+          ),
+        ),
+        async ([user, before, changed, [events, reordered]]) => {
+          fc.pre(!hasEnded(before.status));
+          // A subscription's trial dates never change once it exists.
+          const now = {
+            ...changed,
+            trial_start: before.trial_start,
+            trial_end: before.trial_end,
+          };
+
+          const run = async (order: GeneratedEvent[]) => {
+            resetModel();
+            await deliver({
+              id: nextEventId(),
+              type: "checkout.session.completed",
+              user,
+              data: {
+                object: {
+                  id: `cs_${user}`,
+                  customer: `cus_${user}`,
+                  subscription: SUB_FOR[user],
+                  metadata: { userId: user },
+                },
+              },
+              live: before,
+            });
+            liveStripe.set(SUB_FOR[user], now);
+            for (const e of order) {
+              const response = await deliver(e, { late: true });
+              expect(response.status).toBe(200);
+            }
+            return stateByUser();
+          };
+
+          const first = await run(events);
+          const row = rowOf(user);
+          const touched = events.some(
+            (e) => e.type !== "checkout.session.completed",
+          );
+
+          if (!touched) {
+            // Only replayed checkouts: the linked row is left as it was.
+            expect(row?.stripeSubscriptionId).toBe(SUB_FOR[user]);
+            expect(row?.status).toBe(subscriptionStatusFor(before.status));
+          } else if (hasEnded(now.status)) {
+            // Downgraded once, never re-linked or re-granted.
+            expect(row?.stripeSubscriptionId).toBeNull();
+            expect(row?.plan).toBe("free");
+            expect(ENTITLING).not.toContain(row?.status);
+            expect(sentTo(user, "cancelled")).toBe(1);
+          } else {
+            expectRowMatchesLive(
+              row,
+              now,
+              planFor(itemOf(before).price.id) ?? "basic",
+            );
+            expect(sentTo(user, "cancelled")).toBe(0);
+          }
+          // Only the original checkout can confirm, and only a paid one.
+          expect(sentTo(user, "confirmation")).toBe(
+            ENTITLING.includes(subscriptionStatusFor(before.status)) ? 1 : 0,
+          );
+
+          expect(await run(reordered)).toBe(first);
+        },
+      ),
+      { numRuns: 150 },
+    );
+  });
+
+  it("when Stripe cannot be read: 500, no writes, and the redelivery is handled", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(anEvent, { maxLength: 6 }),
+        anEvent,
+        async (history, event) => {
+          resetModel();
+          for (const e of history) await deliver(e);
+
+          const sub = SUB_FOR[event.user!];
+          const rows = [...db.subscriptions.values()];
+          const linked = rows.some((r) => r.stripeSubscriptionId === sub);
+          const unlinkedUserRow = rows.some(
+            (r) => r.userId === event.user && !r.stripeSubscriptionId,
+          );
+          const needsStripe = event.type.startsWith("customer.subscription.")
+            ? linked || unlinkedUserRow
+            : event.type === "checkout.session.completed"
+              ? !linked
+              : linked;
+
+          const before = snapshot();
+          const writes = db.writes;
+          const emailsSent = sent.length;
+
+          stripeDown = true;
+          const response = await deliver(event);
+
+          if (!needsStripe) {
+            expect(response.status).toBe(200);
+            return;
+          }
+          expect(response.status).toBe(500);
+          expect(db.writes).toBe(writes);
+          expect(snapshot()).toBe(before);
+          expect(sent.length).toBe(emailsSent);
+          expect(db.dlq.get(event.id)?.status).toBe("failed");
+
+          stripeDown = false;
+          const retry = await deliver(event);
+          expect(retry.status).toBe(200);
+          expect(db.dlq.get(event.id)?.status).toBe("processed");
+          expect(db.dlq.get(event.id)?.attempts).toBe(2);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("sends a confirmation only for a checkout whose subscription is active or trialing", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(anEvent, { maxLength: 15 }), async (events) => {
+        resetModel();
+        for (const event of events) {
+          const confirmations = emails.confirmation;
+          await deliver(event);
+          if (emails.confirmation > confirmations) {
+            expect(event.type).toBe("checkout.session.completed");
+            expect(ENTITLING).toContain(event.live!.status);
+          }
+        }
+      }),
       { numRuns: 100 },
     );
   });

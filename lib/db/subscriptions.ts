@@ -60,8 +60,10 @@ export async function upsertSubscriptionForCheckout(
       interval: data.interval,
       currentPeriodStart: data.currentPeriodStart,
       currentPeriodEnd: data.currentPeriodEnd,
-      cancelledAt: null,
-      cancelAtPeriodEnd: false,
+      // From Stripe's live subscription: a cancellation can already be
+      // scheduled by the time a delayed checkout event is handled.
+      cancelledAt: data.cancelledAt ?? null,
+      cancelAtPeriodEnd: data.cancelAtPeriodEnd ?? false,
     },
   });
 }
@@ -107,11 +109,6 @@ export async function downgradeSubscriptionToFree(id: string) {
       cancelledAt: new Date(),
     },
   });
-}
-
-/** Set a subscription's status directly, e.g. from an invoice payment event. */
-export async function setSubscriptionStatus(id: string, status: string) {
-  return prisma.subscription.update({ where: { id }, data: { status } });
 }
 
 /** Minimal contact info needed to send subscription lifecycle emails. */
