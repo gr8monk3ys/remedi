@@ -20,6 +20,8 @@ import {
 } from "@/lib/stripe";
 import { withRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { isTrialEligible } from "@/lib/trial";
+import { findSubscriptionByUserId } from "@/lib/db";
+import { ENTITLING_STATUSES } from "@/lib/subscription-status";
 import {
   trackConversionEvent,
   CONVERSION_EVENT_TYPES,
@@ -193,6 +195,28 @@ export async function POST(request: NextRequest) {
           },
         },
         { status: 400 },
+      );
+    }
+
+    // A paying customer changes plan in the billing portal, which swaps the
+    // price on their one subscription. A second checkout would start a second
+    // subscription, bill both, and re-link our row to the new one, leaving the
+    // old one charging with nothing in the app pointing at it.
+    const current = await findSubscriptionByUserId(user.id);
+    if (
+      current?.stripeSubscriptionId &&
+      (ENTITLING_STATUSES as readonly string[]).includes(current.status)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "ALREADY_SUBSCRIBED",
+            message:
+              "You already have a subscription. Change plans from Manage billing.",
+          },
+        },
+        { status: 409 },
       );
     }
 

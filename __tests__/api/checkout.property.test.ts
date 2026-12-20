@@ -21,6 +21,7 @@ const mockGetOrCreateStripeCustomer = vi.fn();
 const mockGetPlanByPriceId = vi.fn();
 const mockIsTrialEligible = vi.fn();
 const mockTrackConversionEvent = vi.fn();
+const mockFindSubscriptionByUserId = vi.fn();
 
 const PRICES = {
   basic_month: "price_basic_monthly",
@@ -52,6 +53,11 @@ vi.mock("@/lib/stripe", () => ({
       yearly: "price_premium_yearly",
     },
   },
+}));
+
+vi.mock("@/lib/db", () => ({
+  findSubscriptionByUserId: (...args: unknown[]) =>
+    mockFindSubscriptionByUserId(...args),
 }));
 
 vi.mock("@/lib/trial", () => ({
@@ -131,6 +137,7 @@ beforeEach(() => {
   );
   mockIsTrialEligible.mockResolvedValue(false);
   mockTrackConversionEvent.mockResolvedValue(undefined);
+  mockFindSubscriptionByUserId.mockResolvedValue(null);
 });
 
 describe("POST /api/checkout (property)", () => {
@@ -266,6 +273,50 @@ describe("POST /api/checkout (property)", () => {
           expect(event.eventSource).toBe(
             known.includes(source) ? source : "pricing_page",
           );
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("never starts a second subscription for someone already paying or trialing", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        validPlanBody,
+        fc.option(
+          fc.record({
+            stripeSubscriptionId: fc.option(fc.constant("sub_existing"), {
+              nil: null,
+            }),
+            status: fc.constantFrom(
+              "active",
+              "trialing",
+              "cancelled",
+              "suspended",
+              "expired",
+            ),
+            plan: fc.constantFrom("free", "basic", "premium"),
+          }),
+          { nil: null },
+        ),
+        async (body, row) => {
+          vi.clearAllMocks();
+          mockFindSubscriptionByUserId.mockResolvedValue(row);
+
+          const { status, json } = await callCheckout(JSON.stringify(body));
+
+          const paying =
+            row !== null &&
+            row.stripeSubscriptionId !== null &&
+            (row.status === "active" || row.status === "trialing");
+          if (paying) {
+            expect(status).toBe(409);
+            expect(json.error.code).toBe("ALREADY_SUBSCRIBED");
+            expectStripeUntouched();
+          } else {
+            expect(status).toBe(200);
+            expect(mockCreateCheckoutSession).toHaveBeenCalledTimes(1);
+          }
         },
       ),
       { numRuns: 100 },

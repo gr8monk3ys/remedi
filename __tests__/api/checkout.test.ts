@@ -9,6 +9,7 @@ const mockGetOrCreateStripeCustomer = vi.fn();
 const mockGetPlanByPriceId = vi.fn();
 const mockIsTrialEligible = vi.fn();
 const mockTrackConversionEvent = vi.fn();
+const mockFindSubscriptionByUserId = vi.fn();
 
 vi.mock("@/lib/rate-limit", () => ({
   withRateLimit: (...args: unknown[]) => mockWithRateLimit(...args),
@@ -33,6 +34,11 @@ vi.mock("@/lib/stripe", () => ({
       yearly: "price_premium_yearly",
     },
   },
+}));
+
+vi.mock("@/lib/db", () => ({
+  findSubscriptionByUserId: (...args: unknown[]) =>
+    mockFindSubscriptionByUserId(...args),
 }));
 
 vi.mock("@/lib/trial", () => ({
@@ -73,6 +79,7 @@ describe("POST /api/checkout", () => {
     mockGetPlanByPriceId.mockReturnValue("basic");
     mockIsTrialEligible.mockResolvedValue(false);
     mockTrackConversionEvent.mockResolvedValue(undefined);
+    mockFindSubscriptionByUserId.mockResolvedValue(null);
   });
 
   describe("authentication", () => {
@@ -243,6 +250,42 @@ describe("POST /api/checkout", () => {
       const data = await response.json();
       expect(response.status).toBe(500);
       expect(data.error.code).toBe("CHECKOUT_ERROR");
+    });
+  });
+
+  describe("plan changes", () => {
+    it("sends a paying subscriber to the billing portal instead of a second subscription", async () => {
+      mockFindSubscriptionByUserId.mockResolvedValue({
+        stripeSubscriptionId: "sub_123",
+        status: "active",
+        plan: "basic",
+      });
+
+      const { POST } = await import("@/app/api/checkout/route");
+      const response = await POST(
+        makeRequest({ plan: "premium", interval: "month" }),
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(409);
+      expect(data.error.code).toBe("ALREADY_SUBSCRIBED");
+      expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
+    });
+
+    it("lets a customer whose subscription ended check out again", async () => {
+      mockFindSubscriptionByUserId.mockResolvedValue({
+        stripeSubscriptionId: null,
+        status: "cancelled",
+        plan: "free",
+      });
+
+      const { POST } = await import("@/app/api/checkout/route");
+      const response = await POST(
+        makeRequest({ plan: "premium", interval: "month" }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(mockCreateCheckoutSession).toHaveBeenCalledTimes(1);
     });
   });
 
