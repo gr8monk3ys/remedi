@@ -80,3 +80,6 @@ export const EMAIL_SUBJECTS = {
   contribution_approved: "Your Remedy Contribution Has Been Approved!",
   contribution_rejected: "Update on Your Remedy Contribution",
 } as const;
+
+/** Replies to the founder's note on a first paid subscription go here. */
+export const FOUNDER_REPLY_TO = "lorenzosca7@gmail.com";

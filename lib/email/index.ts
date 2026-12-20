@@ -13,7 +13,12 @@
 import { render } from "@react-email/components";
 import { getResendClient, getFromEmail, isEmailConfigured } from "./client";
 import { createLogger } from "@/lib/logger";
-import { EMAIL_SUBJECTS, getEmailUrl, EMAIL_URLS } from "./config";
+import {
+  EMAIL_SUBJECTS,
+  getEmailUrl,
+  EMAIL_URLS,
+  FOUNDER_REPLY_TO,
+} from "./config";
 import type {
   EmailSendResult,
   EmailType,
@@ -153,6 +158,7 @@ async function sendEmail(
   html: string,
   emailType: EmailType,
   userId?: string | null,
+  replyTo: string = SUPPORT_EMAIL,
 ): Promise<EmailSendResult> {
   // Check if email is configured
   if (!isEmailConfigured()) {
@@ -195,7 +201,7 @@ async function sendEmail(
     const result = await client.emails.send({
       from: getFromEmail(),
       to,
-      replyTo: SUPPORT_EMAIL,
+      replyTo,
       subject,
       html,
     });
@@ -299,6 +305,7 @@ export async function sendSubscriptionConfirmation(
     html,
     "subscription_confirmed",
     userId,
+    data.founderNote ? FOUNDER_REPLY_TO : undefined,
   );
 }
 

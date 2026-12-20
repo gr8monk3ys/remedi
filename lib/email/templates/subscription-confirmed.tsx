@@ -21,6 +21,7 @@ export function SubscriptionConfirmedEmail({
   price,
   nextBillingDate,
   manageUrl,
+  founderNote,
   userId,
 }: SubscriptionConfirmedEmailProps): React.ReactElement {
   return (
@@ -32,12 +33,30 @@ export function SubscriptionConfirmedEmail({
     >
       <Heading style={styles.heading}>Subscription Confirmed!</Heading>
 
-      <Text style={styles.greeting}>Hi {name},</Text>
+      {founderNote ? (
+        <>
+          <Text style={styles.greeting}>Hi {founderNote.firstName},</Text>
 
-      <Text style={styles.paragraph}>
-        Thank you for subscribing to {EMAIL_BRAND.name}! Your{" "}
-        <strong>{plan}</strong> plan is now active.
-      </Text>
+          <Text style={styles.paragraph}>
+            Thanks for subscribing to Remedi. You&apos;re one of our first
+            paying customers, and that means a lot to me.
+          </Text>
+
+          <Text style={styles.paragraph}>
+            If anything is confusing or broken, just reply to this email. It
+            comes straight to me, and I read every one.
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text style={styles.greeting}>Hi {name},</Text>
+
+          <Text style={styles.paragraph}>
+            Thank you for subscribing to {EMAIL_BRAND.name}! Your{" "}
+            <strong>{plan}</strong> plan is now active.
+          </Text>
+        </>
+      )}
 
       <Section style={styles.detailsSection}>
         <Text style={styles.detailsTitle}>Subscription Details</Text>
@@ -78,18 +97,28 @@ export function SubscriptionConfirmedEmail({
         </Button>
       </Section>
 
-      <Section style={styles.helpSection}>
-        <Text style={styles.helpText}>
-          <strong>Need help?</strong> Our support team is here to assist you.
-          Simply reply to this email or visit our help center.
+      {founderNote ? (
+        <Text style={styles.signature}>
+          Lorenzo
+          <br />
+          Founder, Remedi
         </Text>
-      </Section>
+      ) : (
+        <>
+          <Section style={styles.helpSection}>
+            <Text style={styles.helpText}>
+              <strong>Need help?</strong> Our support team is here to assist
+              you. Simply reply to this email or visit our help center.
+            </Text>
+          </Section>
 
-      <Text style={styles.signature}>
-        Thank you for your support!
-        <br />
-        The {EMAIL_BRAND.name} Team
-      </Text>
+          <Text style={styles.signature}>
+            Thank you for your support!
+            <br />
+            The {EMAIL_BRAND.name} Team
+          </Text>
+        </>
+      )}
     </BaseLayout>
   );
 }

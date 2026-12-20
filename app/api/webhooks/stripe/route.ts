@@ -27,6 +27,7 @@ import {
 } from "@/lib/db";
 import { subscriptionStatusFor } from "@/lib/subscription-status";
 import { createLogger } from "@/lib/logger";
+import { postCustomerRow } from "@/lib/customers-sheet";
 import {
   sendSubscriptionConfirmation,
   sendSubscriptionCancelled,
@@ -54,11 +55,29 @@ async function verifyWebhookSignature(
 }
 
 /**
+ * True when nothing on the user's existing row shows a paid subscription:
+ * checkout itself leaves a free row holding only the Stripe customer ID.
+ */
+function hasNeverPaid(
+  previous: Awaited<ReturnType<typeof findSubscriptionByUserId>>,
+): boolean {
+  return (
+    !previous ||
+    (previous.plan === "free" &&
+      !previous.stripeSubscriptionId &&
+      !previous.cancelledAt)
+  );
+}
+
+/**
  * Handle checkout.session.completed event
- * Idempotent: checks if subscription already exists before creating
+ * Idempotent: checks if subscription already exists before creating.
+ * `isReplay` comes from the WebhookEvent log: a second delivery of the same
+ * Stripe event must not repeat the first-customer side effects.
  */
 async function handleCheckoutSessionCompleted(
   session: Stripe.Checkout.Session,
+  isReplay: boolean,
 ) {
   const userId = session.metadata?.userId;
   const subscriptionId = session.subscription as string;
@@ -132,6 +151,14 @@ async function handleCheckoutSessionCompleted(
     });
   }
 
+  // A customer's first paid subscription: active (not a trial or an
+  // unfinished payment) and nothing before it. Renewals and plan changes
+  // never come through checkout.
+  const previous = await findSubscriptionByUserId(userId);
+  const isFirstPaidSubscription =
+    !isReplay && status === "active" && hasNeverPaid(previous);
+  const welcomeEnabled = process.env.CUSTOMER_WELCOME_ENABLED === "true";
+
   // Update subscription in database
   await upsertSubscriptionForCheckout(userId, {
     stripeSubscriptionId: subscriptionId,
@@ -153,13 +180,16 @@ async function handleCheckoutSessionCompleted(
     plan: plan || "basic",
   });
 
-  // Send confirmation email (fire and forget - don't fail webhook if email fails)
-  try {
-    const user = await getUserContactInfo(userId);
+  const planKey = (plan || "basic") as keyof typeof PLANS;
+  const planConfig = PLANS[planKey];
 
-    if (user?.email) {
-      const planKey = (plan || "basic") as keyof typeof PLANS;
-      const planConfig = PLANS[planKey];
+  // Send confirmation email (awaited, but don't fail webhook if email fails)
+  let user: Awaited<ReturnType<typeof getUserContactInfo>> = null;
+  try {
+    user = await getUserContactInfo(userId);
+
+    // With the founder note on, a replayed event sends nothing a second time.
+    if (user?.email && !(welcomeEnabled && isReplay)) {
       const interval = subscriptionItem?.price.recurring?.interval || "month";
 
       await sendSubscriptionConfirmation(
@@ -174,6 +204,12 @@ async function handleCheckoutSessionCompleted(
             month: "long",
             day: "numeric",
           }),
+          ...(welcomeEnabled &&
+            isFirstPaidSubscription && {
+              founderNote: {
+                firstName: user.name?.trim().split(/\s+/)[0] || "there",
+              },
+            }),
         },
         userId,
       );
@@ -183,6 +219,25 @@ async function handleCheckoutSessionCompleted(
     // Log but don't fail the webhook
     log.error("Failed to send subscription confirmation email", emailError, {
       userId,
+    });
+  }
+
+  // One row on the Customers sheet. postCustomerRow never throws.
+  if (isFirstPaidSubscription) {
+    await postCustomerRow({
+      date: new Date().toISOString(),
+      name: user?.name ?? "",
+      email: user?.email ?? session.customer_details?.email ?? "",
+      plan: planConfig.name,
+      amount: (
+        (session.amount_total ?? subscriptionItem?.price.unit_amount ?? 0) / 100
+      ).toFixed(2),
+      currency: (
+        session.currency ??
+        subscriptionItem?.price.currency ??
+        "usd"
+      ).toUpperCase(),
+      stripeCustomerId: customerId,
     });
   }
 }
@@ -446,6 +501,7 @@ export async function POST(request: NextRequest) {
         case "checkout.session.completed":
           await handleCheckoutSessionCompleted(
             event.data.object as Stripe.Checkout.Session,
+            (webhookEventRecord?.attempts ?? 1) > 1,
           );
           break;
 

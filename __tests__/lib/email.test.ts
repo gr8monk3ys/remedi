@@ -430,6 +430,42 @@ describe("Email Templates", () => {
       expect(html).toContain("Manage Subscription");
       expect(html).toContain("https://remedi.app/settings/subscription");
     });
+
+    it("leaves out the founder note by default", async () => {
+      const { SubscriptionConfirmedEmail } =
+        await import("@/lib/email/templates/subscription-confirmed");
+
+      const text = await render(SubscriptionConfirmedEmail(defaultProps), {
+        plainText: true,
+      });
+
+      expect(text).not.toContain("Founder, Remedi");
+      expect(text).toContain("The Remedi Team");
+    });
+
+    it("carries the founder note word for word when given one", async () => {
+      const { SubscriptionConfirmedEmail } =
+        await import("@/lib/email/templates/subscription-confirmed");
+
+      const text = await render(
+        SubscriptionConfirmedEmail({
+          ...defaultProps,
+          founderNote: { firstName: "there" },
+        }),
+        { plainText: true },
+      );
+      const flat = text.replace(/\s+/g, " ");
+
+      expect(flat).toContain(
+        "Hi there, Thanks for subscribing to Remedi. You're one of our first paying customers, and that means a lot to me.",
+      );
+      expect(flat).toContain(
+        "If anything is confusing or broken, just reply to this email. It comes straight to me, and I read every one.",
+      );
+      expect(flat).toContain("Lorenzo Founder, Remedi");
+      expect(flat).not.toContain("The Remedi Team");
+      expect(flat).not.toContain("Our support team");
+    });
   });
 
   describe("SubscriptionCancelledEmail", () => {
