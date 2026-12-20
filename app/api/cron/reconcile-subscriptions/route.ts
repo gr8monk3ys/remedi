@@ -25,6 +25,7 @@ import { getStripe } from "@/lib/stripe";
 import { authorizeCron } from "@/lib/cron-auth";
 import {
   subscriptionStatusFor,
+  statusAfterRevocation,
   ENTITLING_STATUSES,
 } from "@/lib/subscription-status";
 import { createLogger } from "@/lib/logger";
@@ -74,6 +75,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         status: true,
         stripeSubscriptionId: true,
         currentPeriodEnd: true,
+        accessRevokedForPeriodEnd: true,
       },
       take: MAX_PER_RUN,
       orderBy: { currentPeriodEnd: "asc" },
@@ -100,13 +102,26 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         continue;
       }
 
-      const trueStatus = subscriptionStatusFor(live.status);
-      const periodEndUnix = (
-        live as unknown as { current_period_end?: number | null }
-      ).current_period_end;
+      // Since API version 2025-03-31 (this app pins 2026-05-27) the billing
+      // period lives on the subscription item, not the subscription. Reading
+      // only the subscription-level field found no period end on any current
+      // subscription, so a healthy renewed row never had its date moved, kept
+      // matching the query above, and was re-fetched every run. Enough of
+      // them fill MAX_PER_RUN and starve the rows that need fixing.
+      // The webhook handler reads both places; so does this.
+      const periodEndUnix =
+        (live as unknown as { current_period_end?: number | null })
+          .current_period_end ?? live.items?.data?.[0]?.current_period_end;
       const truePeriodEnd = periodEndUnix
         ? new Date(periodEndUnix * 1000)
         : null;
+      // A period whose charge was refunded or lost a dispute is not handed
+      // back by reconciliation either.
+      const trueStatus = statusAfterRevocation(
+        subscriptionStatusFor(live.status),
+        truePeriodEnd ?? row.currentPeriodEnd,
+        row.accessRevokedForPeriodEnd,
+      );
 
       const statusDiffers = trueStatus !== row.status;
       const periodMoved =

@@ -104,6 +104,28 @@ describe("reconciliation", () => {
     expect(json.data.corrected).toBe(1);
   });
 
+  it("does not hand back a period whose charge was refunded or lost a dispute", async () => {
+    // Revoked rows are "expired" and so never selected, but one read as
+    // active just before the webhook revoked it must not be re-granted.
+    mockFindMany.mockResolvedValue([
+      { ...STALE, accessRevokedForPeriodEnd: new Date("2020-02-01") },
+    ]);
+    mockRetrieve.mockResolvedValue({
+      status: "active",
+      current_period_end: Math.floor(Date.parse("2020-02-01") / 1000),
+    });
+
+    const { GET } =
+      await import("@/app/api/cron/reconcile-subscriptions/route");
+    await GET(req());
+
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "expired" }),
+      }),
+    );
+  });
+
   it("leaves a row alone when Stripe agrees", async () => {
     mockFindMany.mockResolvedValue([STALE]);
     mockRetrieve.mockResolvedValue({

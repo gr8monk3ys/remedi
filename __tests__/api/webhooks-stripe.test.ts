@@ -26,6 +26,9 @@ vi.mock("next/headers", () => ({
 // Mock Stripe
 const mockConstructEvent = vi.fn();
 const mockRetrieve = vi.fn();
+const mockChargeRetrieve = vi.fn();
+const mockInvoicePaymentsList = vi.fn();
+const mockInvoiceRetrieve = vi.fn();
 
 vi.mock("@/lib/stripe", () => ({
   stripe: {
@@ -35,6 +38,9 @@ vi.mock("@/lib/stripe", () => ({
     subscriptions: {
       retrieve: mockRetrieve,
     },
+    charges: { retrieve: mockChargeRetrieve },
+    invoicePayments: { list: mockInvoicePaymentsList },
+    invoices: { retrieve: mockInvoiceRetrieve },
   },
   getPlanByPriceId: vi.fn((priceId: string) => {
     if (priceId.includes("basic")) return "basic";
@@ -61,9 +67,8 @@ const mockUpdate = vi.fn();
 const mockWebhookStatusUpsert = vi.fn().mockResolvedValue({});
 const mockUserFindUnique = vi.fn().mockResolvedValue(null);
 const mockUserUpdate = vi.fn().mockResolvedValue({});
-const mockWebhookEventUpsert = vi
-  .fn()
-  .mockResolvedValue({ id: "dlq_123", attempts: 1 });
+const mockClaimWebhookEvent = vi.fn();
+const mockRevokeAccess = vi.fn().mockResolvedValue({});
 const mockWebhookEventUpdate = vi.fn().mockResolvedValue({});
 
 vi.mock("@/lib/db", () => ({
@@ -90,30 +95,10 @@ vi.mock("@/lib/db", () => ({
       where: { id },
       data: { plan: "free", status: "cancelled" },
     }),
-  setSubscriptionStatus: (id: string, status: string) =>
-    mockUpdate({ where: { id }, data: { status } }),
+  revokeSubscriptionAccess: (...args: unknown[]) => mockRevokeAccess(...args),
   getUserContactInfo: (...args: unknown[]) => mockUserFindUnique(...args),
-  recordWebhookEventAttempt: (event: {
-    id: string;
-    type: string;
-    payload: unknown;
-  }) =>
-    mockWebhookEventUpsert({
-      where: { stripeEventId: event.id },
-      create: {
-        stripeEventId: event.id,
-        type: event.type,
-        payload: event.payload,
-        status: "pending",
-        attempts: 1,
-      },
-      update: {
-        status: "pending",
-        attempts: { increment: 1 },
-        lastError: null,
-      },
-      select: { id: true, attempts: true },
-    }),
+  claimWebhookEvent: (event: { id: string; type: string; payload: unknown }) =>
+    mockClaimWebhookEvent(event),
   markWebhookEventProcessed: (id: string) =>
     mockWebhookEventUpdate({
       where: { id },
@@ -148,6 +133,13 @@ vi.mock("@/lib/email", () => ({
 beforeEach(() => {
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_test_secret");
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_key");
+
+  // Default: every event is a first delivery.
+  mockClaimWebhookEvent.mockResolvedValue({
+    claimed: true,
+    id: "dlq_123",
+    attempts: 1,
+  });
 
   // Default: return valid signature header
   mockHeaders.mockResolvedValue({
@@ -372,6 +364,10 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "active",
+        });
         mockUpdate.mockResolvedValue(mockSubscription);
 
         const { POST } = await import("@/app/api/webhooks/stripe/route");
@@ -403,6 +399,11 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "canceled",
+          canceled_at: Math.floor(Date.now() / 1000),
+        });
         mockUpdate.mockResolvedValue({
           ...mockSubscription,
           status: "cancelled",
@@ -441,6 +442,13 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "active",
+          cancel_at_period_end: false,
+          cancel_at: periodEnd,
+          canceled_at: Math.floor(Date.now() / 1000),
+        });
         mockUpdate.mockResolvedValue(mockSubscription);
 
         const { POST } = await import("@/app/api/webhooks/stripe/route");
@@ -472,6 +480,10 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "past_due",
+        });
         mockUpdate.mockResolvedValue({
           ...mockSubscription,
           status: "expired",
@@ -525,6 +537,11 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        // What Stripe answers for a deleted subscription.
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "canceled",
+        });
         mockUpdate.mockResolvedValue({
           ...mockSubscription,
           plan: "free",
@@ -587,6 +604,10 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "active",
+        });
         mockUpdate.mockResolvedValue({ ...mockSubscription, status: "active" });
 
         const { POST } = await import("@/app/api/webhooks/stripe/route");
@@ -602,9 +623,11 @@ describe("/api/webhooks/stripe", () => {
         const response = await POST(request);
 
         expect(response.status).toBe(200);
+        // The status comes from Stripe's live subscription, not the invoice.
+        expect(mockRetrieve).toHaveBeenCalledWith("sub_stripe_123");
         expect(mockUpdate).toHaveBeenCalledWith(
           expect.objectContaining({
-            data: { status: "active" },
+            data: expect.objectContaining({ status: "active" }),
           }),
         );
       });
@@ -645,6 +668,11 @@ describe("/api/webhooks/stripe", () => {
         });
 
         mockFindUnique.mockResolvedValue(mockSubscription);
+        // A failed renewal leaves the subscription past_due in Stripe.
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "past_due",
+        });
         mockUpdate.mockResolvedValue({
           ...mockSubscription,
           status: "expired",
@@ -665,7 +693,7 @@ describe("/api/webhooks/stripe", () => {
         expect(response.status).toBe(200);
         expect(mockUpdate).toHaveBeenCalledWith(
           expect.objectContaining({
-            data: { status: "expired" },
+            data: expect.objectContaining({ status: "expired" }),
           }),
         );
       });
@@ -687,10 +715,8 @@ describe("/api/webhooks/stripe", () => {
 
         await POST(request);
 
-        expect(mockWebhookEventUpsert).toHaveBeenCalledWith(
-          expect.objectContaining({
-            create: expect.objectContaining({ status: "pending", attempts: 1 }),
-          }),
+        expect(mockClaimWebhookEvent).toHaveBeenCalledWith(
+          expect.objectContaining({ type: "customer.created" }),
         );
         expect(mockWebhookEventUpdate).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -706,7 +732,12 @@ describe("/api/webhooks/stripe", () => {
         mockConstructEvent.mockReturnValue({
           type: "customer.subscription.updated",
           data: {
-            object: { id: "sub_test", metadata: {}, items: { data: [] } },
+            object: {
+              id: "sub_test",
+              status: "active",
+              metadata: {},
+              items: { data: [] },
+            },
           },
         });
         // Force handler to throw
@@ -734,56 +765,455 @@ describe("/api/webhooks/stripe", () => {
         );
       });
 
-      it("should increment attempts on duplicate event replay", async () => {
+      it("skips an event id that was already processed", async () => {
         mockConstructEvent.mockReturnValue({
-          type: "customer.created",
-          data: { object: {} },
+          id: "evt_done",
+          type: "checkout.session.completed",
+          data: { object: mockStripeSession },
         });
-        // Simulate Stripe replaying the same event — upsert's update path runs
-        mockWebhookEventUpsert.mockResolvedValueOnce({
-          id: "dlq_123",
-          attempts: 2,
+        mockClaimWebhookEvent.mockResolvedValueOnce({
+          claimed: false,
+          status: "processed",
         });
 
         const { POST } = await import("@/app/api/webhooks/stripe/route");
+        const response = await POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
+        );
+        const json = await response.json();
 
-        const request = new NextRequest(
-          "http://localhost:3000/api/webhooks/stripe",
-          { method: "POST", body: JSON.stringify({}) },
+        expect(response.status).toBe(200);
+        expect(json).toEqual({ received: true, duplicate: true });
+        expect(mockFindUnique).not.toHaveBeenCalled();
+        expect(mockRetrieve).not.toHaveBeenCalled();
+        expect(mockUpsert).not.toHaveBeenCalled();
+        expect(mockWebhookEventUpdate).not.toHaveBeenCalled();
+      });
+
+      it("answers 409 while another delivery of the event is in flight", async () => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_busy",
+          type: "checkout.session.completed",
+          data: { object: mockStripeSession },
+        });
+        mockClaimWebhookEvent.mockResolvedValueOnce({
+          claimed: false,
+          status: "pending",
+        });
+
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+        const response = await POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
         );
 
-        await POST(request);
+        // Non-2xx: Stripe redelivers later, by when the first has finished.
+        expect(response.status).toBe(409);
+        expect(mockFindUnique).not.toHaveBeenCalled();
+        expect(mockUpsert).not.toHaveBeenCalled();
+      });
 
-        expect(mockWebhookEventUpsert).toHaveBeenCalledWith(
+      it("answers 500 without running the handler when the ledger is unavailable", async () => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_x",
+          type: "checkout.session.completed",
+          data: { object: mockStripeSession },
+        });
+        mockClaimWebhookEvent.mockRejectedValueOnce(
+          new Error("DLQ unavailable"),
+        );
+
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+        const response = await POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
+        );
+
+        // Without a ledger row a repeat cannot be told from a first
+        // delivery, so nothing runs and Stripe retries.
+        expect(response.status).toBe(500);
+        expect(mockFindUnique).not.toHaveBeenCalled();
+        expect(mockUpsert).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("live state, not the payload", () => {
+      const post = async () => {
+        const { POST } = await import("@/app/api/webhooks/stripe/route");
+        return POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: JSON.stringify({}),
+          }),
+        );
+      };
+      const emails = async () => import("@/lib/email");
+
+      it("a late update never re-grants an unlinked row once Stripe says canceled", async () => {
+        // The row was unlinked by the deletion; the payload is from before it.
+        mockConstructEvent.mockReturnValue({
+          id: "evt_late",
+          type: "customer.subscription.updated",
+          data: { object: { ...mockStripeSubscription, status: "active" } },
+        });
+        mockFindUnique.mockImplementation(async (key: string) =>
+          key === "sub_stripe_123"
+            ? null
+            : {
+                ...mockSubscription,
+                stripeSubscriptionId: null,
+                plan: "free",
+                status: "cancelled",
+              },
+        );
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "canceled",
+        });
+
+        const response = await post();
+
+        expect(response.status).toBe(200);
+        expect(mockUpdate).not.toHaveBeenCalled();
+        expect(mockUpsert).not.toHaveBeenCalled();
+      });
+
+      it("an update whose subscription has since been canceled downgrades the linked row", async () => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_old",
+          type: "customer.subscription.updated",
+          data: { object: { ...mockStripeSubscription, status: "active" } },
+        });
+        mockFindUnique.mockResolvedValue(mockSubscription);
+        mockUserFindUnique.mockResolvedValue({
+          email: "a@example.com",
+          name: "A",
+        });
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "canceled",
+        });
+
+        const response = await post();
+
+        expect(response.status).toBe(200);
+        expect(mockUpdate).toHaveBeenCalledWith(
           expect.objectContaining({
-            update: expect.objectContaining({
-              attempts: { increment: 1 },
+            data: expect.objectContaining({
+              plan: "free",
+              status: "cancelled",
+            }),
+          }),
+        );
+        expect(
+          vi.mocked((await emails()).sendSubscriptionCancelled),
+        ).toHaveBeenCalledTimes(1);
+      });
+
+      it("a plan switched in the portal lands on the live price, whatever the payload says", async () => {
+        // An older updated event (still on Basic) arrives after the upgrade.
+        mockConstructEvent.mockReturnValue({
+          id: "evt_stale_price",
+          type: "customer.subscription.updated",
+          data: { object: mockStripeSubscription },
+        });
+        mockFindUnique.mockResolvedValue(mockSubscription);
+        const upgraded = {
+          ...mockStripeSubscription,
+          items: {
+            data: [
+              {
+                ...mockStripeSubscription.items.data[0]!,
+                price: {
+                  id: "price_premium_yearly",
+                  recurring: { interval: "year" },
+                },
+              },
+            ],
+          },
+        };
+        mockRetrieve.mockResolvedValue(upgraded);
+
+        await post();
+
+        expect(mockUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({
+              plan: "premium",
+              priceId: "price_premium_yearly",
+              interval: "year",
             }),
           }),
         );
       });
 
-      it("should proceed with handler even if DLQ write fails", async () => {
+      it("a paid invoice for a canceled subscription does not set it active", async () => {
         mockConstructEvent.mockReturnValue({
-          type: "customer.created",
-          data: { object: {} },
+          id: "evt_inv",
+          type: "invoice.payment_succeeded",
+          data: { object: mockStripeInvoice },
         });
-        // DLQ table unavailable
-        mockWebhookEventUpsert.mockRejectedValueOnce(
-          new Error("DLQ unavailable"),
-        );
+        mockFindUnique.mockResolvedValue(mockSubscription);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          status: "canceled",
+        });
 
+        await post();
+
+        for (const [call] of mockUpdate.mock.calls) {
+          expect((call as { data: { status?: string } }).data.status).not.toBe(
+            "active",
+          );
+        }
+      });
+
+      it.each([
+        ["customer.subscription.updated", mockStripeSubscription],
+        ["customer.subscription.deleted", mockStripeSubscription],
+        ["invoice.payment_succeeded", mockStripeInvoice],
+        ["invoice.payment_failed", mockStripeInvoice],
+        ["checkout.session.completed", mockStripeSession],
+      ])(
+        "%s: Stripe unreachable → 500, no writes, ledger marked failed",
+        async (type, object) => {
+          mockConstructEvent.mockReturnValue({
+            id: "evt_down",
+            type,
+            data: { object },
+          });
+          mockFindUnique.mockImplementation(async () =>
+            type === "checkout.session.completed" ? null : mockSubscription,
+          );
+          mockRetrieve.mockRejectedValue(new Error("Stripe API down"));
+
+          const response = await post();
+
+          expect(response.status).toBe(500);
+          expect(mockUpdate).not.toHaveBeenCalled();
+          expect(mockUpsert).not.toHaveBeenCalled();
+          expect(mockUserUpdate).not.toHaveBeenCalled();
+          expect(mockWebhookEventUpdate).toHaveBeenCalledWith(
+            expect.objectContaining({
+              data: expect.objectContaining({ status: "failed" }),
+            }),
+          );
+        },
+      );
+
+      it.each(["incomplete", "past_due", "unpaid", "paused"])(
+        "a checkout whose subscription is %s is linked but not confirmed",
+        async (status) => {
+          mockConstructEvent.mockReturnValue({
+            id: "evt_co",
+            type: "checkout.session.completed",
+            data: { object: mockStripeSession },
+          });
+          mockFindUnique.mockResolvedValue(null);
+          mockUserFindUnique.mockResolvedValue({
+            email: "a@example.com",
+            name: "A",
+          });
+          mockRetrieve.mockResolvedValue({ ...mockStripeSubscription, status });
+
+          await post();
+
+          expect(mockUpsert).toHaveBeenCalled();
+          expect(
+            vi.mocked((await emails()).sendSubscriptionConfirmation),
+          ).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each(["canceled", "incomplete_expired"])(
+        "a checkout handled after its subscription is %s links nothing and confirms nothing",
+        async (status) => {
+          mockConstructEvent.mockReturnValue({
+            id: "evt_co_late",
+            type: "checkout.session.completed",
+            data: { object: mockStripeSession },
+          });
+          mockFindUnique.mockResolvedValue(null);
+          mockUserFindUnique.mockResolvedValue({
+            email: "a@example.com",
+            name: "A",
+          });
+          mockRetrieve.mockResolvedValue({ ...mockStripeSubscription, status });
+
+          const response = await post();
+
+          expect(response.status).toBe(200);
+          expect(mockUpsert).not.toHaveBeenCalled();
+          expect(
+            vi.mocked((await emails()).sendSubscriptionConfirmation),
+          ).not.toHaveBeenCalled();
+        },
+      );
+
+      it("a checkout keeps a cancellation already scheduled in Stripe", async () => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_co_cancel",
+          type: "checkout.session.completed",
+          data: { object: mockStripeSession },
+        });
+        mockFindUnique.mockResolvedValue(null);
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          cancel_at: Math.floor(Date.now() / 1000) + 86_400,
+        });
+
+        await post();
+
+        expect(mockUpsert).toHaveBeenCalledWith(
+          expect.objectContaining({
+            create: expect.objectContaining({ cancelAtPeriodEnd: true }),
+          }),
+        );
+      });
+    });
+
+    describe("refunds and disputes", () => {
+      // One paid month: invoice in_1 (period ending PERIOD_END) paid by
+      // charge ch_1 through payment intent pi_1, for subscription sub_1.
+      const PERIOD_END = 1_767_225_600;
+      const charge = (overrides: Record<string, unknown> = {}) => ({
+        id: "ch_1",
+        object: "charge",
+        amount: 999,
+        amount_refunded: 999,
+        refunded: true,
+        payment_intent: "pi_1",
+        ...overrides,
+      });
+
+      const post = async (type: string, object: unknown) => {
+        mockConstructEvent.mockReturnValue({
+          id: "evt_reversal",
+          type,
+          data: { object },
+        });
         const { POST } = await import("@/app/api/webhooks/stripe/route");
+        return POST(
+          new NextRequest("http://localhost:3000/api/webhooks/stripe", {
+            method: "POST",
+            body: "{}",
+          }),
+        );
+      };
 
-        const request = new NextRequest(
-          "http://localhost:3000/api/webhooks/stripe",
-          { method: "POST", body: JSON.stringify({}) },
+      beforeEach(() => {
+        mockChargeRetrieve.mockResolvedValue(charge());
+        mockInvoicePaymentsList.mockResolvedValue({
+          data: [{ invoice: "in_1" }],
+        });
+        mockInvoiceRetrieve.mockResolvedValue({
+          id: "in_1",
+          parent: { subscription_details: { subscription: "sub_1" } },
+          lines: { data: [{ period: { end: PERIOD_END } }] },
+        });
+        mockFindUnique.mockResolvedValue({
+          ...mockSubscription,
+          id: "row_1",
+          stripeSubscriptionId: "sub_1",
+        });
+        mockRetrieve.mockResolvedValue({
+          ...mockStripeSubscription,
+          id: "sub_1",
+          status: "active",
+          current_period_end: PERIOD_END,
+        });
+      });
+
+      it("ends access for the current period on a full refund, without touching Stripe", async () => {
+        const response = await post("charge.refunded", charge());
+
+        expect(response.status).toBe(200);
+        expect(mockInvoicePaymentsList).toHaveBeenCalledWith({
+          payment: { type: "payment_intent", payment_intent: "pi_1" },
+          limit: 1,
+        });
+        expect(mockRevokeAccess).toHaveBeenCalledWith(
+          "row_1",
+          new Date(PERIOD_END * 1000),
+        );
+      });
+
+      it("keeps access on a partial refund", async () => {
+        mockChargeRetrieve.mockResolvedValue(
+          charge({ amount_refunded: 500, refunded: false }),
         );
 
-        const response = await POST(request);
+        const response = await post("charge.refunded", charge());
 
-        // Fail-open: handler still runs and returns 200
         expect(response.status).toBe(200);
+        expect(mockInvoicePaymentsList).not.toHaveBeenCalled();
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+      });
+
+      it("ends access on a lost dispute, and does nothing for one won", async () => {
+        const dispute = { id: "dp_1", charge: "ch_1", status: "won" };
+        await post("charge.dispute.closed", dispute);
+        expect(mockChargeRetrieve).not.toHaveBeenCalled();
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+
+        mockChargeRetrieve.mockResolvedValue(
+          charge({ amount_refunded: 0, refunded: false, disputed: true }),
+        );
+        await post("charge.dispute.closed", { ...dispute, status: "lost" });
+        expect(mockRevokeAccess).toHaveBeenCalledWith(
+          "row_1",
+          new Date(PERIOD_END * 1000),
+        );
+      });
+
+      it("leaves access alone when the refunded invoice paid an earlier period", async () => {
+        mockInvoiceRetrieve.mockResolvedValue({
+          id: "in_0",
+          parent: { subscription_details: { subscription: "sub_1" } },
+          lines: { data: [{ period: { end: PERIOD_END - 30 * 86_400 } }] },
+        });
+
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+      });
+
+      it("answers 200 and changes nothing when the charge cannot be linked", async () => {
+        mockChargeRetrieve.mockResolvedValue(charge({ payment_intent: null }));
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        mockChargeRetrieve.mockResolvedValue(charge());
+        mockInvoicePaymentsList.mockResolvedValue({ data: [] });
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        mockInvoicePaymentsList.mockResolvedValue({
+          data: [{ invoice: "in_1" }],
+        });
+        mockFindUnique.mockResolvedValue(null);
+        expect((await post("charge.refunded", charge())).status).toBe(200);
+
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+        expect(mockUpdate).not.toHaveBeenCalled();
+      });
+
+      it("answers 500 with no writes when Stripe cannot be read, so Stripe redelivers", async () => {
+        mockChargeRetrieve.mockRejectedValue(new Error("Stripe API down"));
+
+        const response = await post("charge.refunded", charge());
+
+        expect(response.status).toBe(500);
+        expect(mockRevokeAccess).not.toHaveBeenCalled();
+        expect(mockWebhookEventUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            data: expect.objectContaining({ status: "failed" }),
+          }),
+        );
       });
     });
 

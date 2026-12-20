@@ -20,12 +20,13 @@ import {
 } from "@/lib/stripe";
 import { withRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { isTrialEligible } from "@/lib/trial";
+import { findSubscriptionByUserId } from "@/lib/db";
+import { ENTITLING_STATUSES } from "@/lib/subscription-status";
 import {
   trackConversionEvent,
   CONVERSION_EVENT_TYPES,
-  EVENT_SOURCES,
-  type ConversionEventSource,
 } from "@/lib/analytics/conversion-events";
+import { EVENT_SOURCES } from "@/lib/analytics/conversion-event-types";
 import { z } from "zod";
 import { createLogger } from "@/lib/logger";
 import { getBaseUrl } from "@/lib/url";
@@ -47,7 +48,9 @@ const checkoutSchema = z
     plan: z.enum(["basic", "premium"]).optional(),
     interval: z.enum(["month", "year"]).optional(),
     withTrial: z.boolean().optional().default(false),
-    source: z.string().optional(),
+    // Analytics attribution only. A source we don't know is dropped (and the
+    // default used) rather than refusing the checkout or storing junk.
+    source: z.enum(EVENT_SOURCES).optional().catch(undefined),
   })
   .refine(
     (data) => data.priceId || (data.plan && data.interval),
@@ -94,8 +97,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate request body
-    const body = await request.json();
+    // Validate request body. A body that is not JSON is the caller's mistake
+    // (400), not a checkout failure (500).
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Request body must be valid JSON",
+          },
+        },
+        { status: 400 },
+      );
+    }
     const parsed = checkoutSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -180,6 +198,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // A paying customer changes plan in the billing portal, which swaps the
+    // price on their one subscription. A second checkout would start a second
+    // subscription, bill both, and re-link our row to the new one, leaving the
+    // old one charging with nothing in the app pointing at it.
+    const current = await findSubscriptionByUserId(user.id);
+    if (
+      current?.stripeSubscriptionId &&
+      (ENTITLING_STATUSES as readonly string[]).includes(current.status)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "ALREADY_SUBSCRIBED",
+            message:
+              "You already have a subscription. Change plans from Manage billing.",
+          },
+        },
+        { status: 409 },
+      );
+    }
+
     // Get or create Stripe customer
     const customerId = await getOrCreateStripeCustomer(
       user.id,
@@ -213,8 +253,7 @@ export async function POST(request: NextRequest) {
     await trackConversionEvent({
       userId: user.id,
       eventType: CONVERSION_EVENT_TYPES.CHECKOUT_STARTED,
-      eventSource:
-        (source as ConversionEventSource) || EVENT_SOURCES.PRICING_PAGE,
+      eventSource: source ?? EVENT_SOURCES.PRICING_PAGE,
       planTarget: targetPlan,
       metadata: {
         priceId,

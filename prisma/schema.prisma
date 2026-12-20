@@ -325,6 +325,10 @@ model Subscription {
   expiresAt       DateTime? @db.Timestamptz
   cancelledAt     DateTime? @db.Timestamptz
   cancelAtPeriodEnd Boolean @default(false)
+  // Set when the charge paying for a billing period is fully refunded or its
+  // dispute is lost: the period end that payment covered. No access while
+  // Stripe's current period still ends here; a later paid period restores it.
+  accessRevokedForPeriodEnd DateTime? @db.Timestamptz
   createdAt       DateTime  @default(now()) @db.Timestamptz
   updatedAt       DateTime  @updatedAt @db.Timestamptz
 

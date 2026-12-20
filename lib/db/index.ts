@@ -115,7 +115,7 @@ export {
   markUserTrialUsed,
   updateSubscriptionFromStripe,
   downgradeSubscriptionToFree,
-  setSubscriptionStatus,
+  revokeSubscriptionAccess,
   getUserContactInfo,
 } from "./subscriptions";
 export type {
@@ -125,7 +125,7 @@ export type {
 
 // Webhook delivery operations
 export {
-  recordWebhookEventAttempt,
+  claimWebhookEvent,
   markWebhookEventProcessed,
   markWebhookEventFailed,
   recordWebhookReceived,
