@@ -15,6 +15,13 @@ if [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
   exit 1
 fi
 
+# Same commit as the last deploy means someone pressed Redeploy, usually to
+# pick up a changed environment variable. Skipping that would cancel it.
+if [ "$(git rev-parse "${base}^{commit}")" = "$(git rev-parse HEAD)" ]; then
+  echo "Redeploy of ${base:0:7}, the commit already deployed; building."
+  exit 1
+fi
+
 # Paths that never reach the deployed app. Anything not listed here builds.
 if git diff --quiet "$base" HEAD -- . \
   ':(exclude)docs' \
