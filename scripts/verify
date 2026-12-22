@@ -9,3 +9,4 @@ bun run format:check
 bun run lint
 bun run type-check
 bun run test:run
+python3 scripts/agent_ratchet.py
