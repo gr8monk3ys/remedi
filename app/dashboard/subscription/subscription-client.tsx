@@ -3,7 +3,7 @@
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { useState } from "react";
 import { CreditCard, Loader2, Crown, Zap, Sparkles, Check } from "lucide-react";
-import { PLANS } from "@/lib/stripe-config";
+import { PLANS, YEARLY_DISCOUNT_PERCENT } from "@/lib/stripe-config";
 import { UsageProgressList } from "@/components/dashboard/UsageProgress";
 import { PlanCard } from "@/components/dashboard/PlanCard";
 import type { PlanType } from "@/lib/stripe-config";
@@ -202,7 +202,7 @@ export function SubscriptionClient({
   return (
     <div className="space-y-8">
       {/* Current Plan Banner */}
-      <div className="rounded-lg border border-border bg-card p-6">
+      <div className="rounded-lg bg-card p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
@@ -210,12 +210,12 @@ export function SubscriptionClient({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-semibold text-foreground">
+                <h2 className="text-3xl font-extrabold leading-none text-foreground">
                   {planConfig.name} Plan
                 </h2>
                 {status && (
                   <span
-                    className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium ${status.className}`}
+                    className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 tabular text-xs font-medium ${status.className}`}
                   >
                     {status.text}
                   </span>
@@ -263,7 +263,7 @@ export function SubscriptionClient({
 
       {/* Plan Comparison */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4">
+        <h3 className="text-xl font-bold leading-tight text-foreground mb-4">
           Available Plans
         </h3>
         <div className="flex justify-center mb-6">
@@ -273,7 +273,7 @@ export function SubscriptionClient({
               onClick={() => setIsYearly(false)}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 !isYearly
-                  ? "bg-card text-foreground shadow-sm"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -284,13 +284,13 @@ export function SubscriptionClient({
               onClick={() => setIsYearly(true)}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 isYearly
-                  ? "bg-card text-foreground shadow-sm"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Yearly{" "}
-              <span className="ml-1 font-mono text-[11px] font-medium text-primary">
-                Save 17%
+              <span className="ml-1 tabular text-xs font-medium text-primary">
+                Save {YEARLY_DISCOUNT_PERCENT}%
               </span>
             </button>
           </div>
@@ -320,7 +320,6 @@ export function SubscriptionClient({
                 interval={isYearly ? "yearly" : "monthly"}
                 features={[...plan.features]}
                 isCurrentPlan={planKey === currentPlan}
-                isPopular={planKey === "basic"}
                 actionLabel={actionLabelForPlan(planKey)}
                 onSelect={onSelect}
                 onManage={
@@ -336,10 +335,12 @@ export function SubscriptionClient({
 
       {/* Manage Billing Section */}
       {hasActiveSubscription && (
-        <div className="rounded-lg border border-border bg-card p-6">
+        <div className="rounded-lg bg-card p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h3 className="text-lg font-semibold text-foreground">Billing</h3>
+              <h3 className="text-xl font-bold leading-tight text-foreground">
+                Billing
+              </h3>
               <p className="text-sm text-muted-foreground mt-1">
                 Change plans, download invoices, or cancel in the Stripe billing
                 portal.
@@ -415,7 +416,7 @@ export function SubscriptionClient({
                         )}
                       </span>
                       {invoice.status && (
-                        <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                        <span className="rounded-sm bg-muted px-1.5 py-0.5 tabular text-xs font-medium text-muted-foreground">
                           {invoice.status}
                         </span>
                       )}
@@ -450,13 +451,13 @@ export function SubscriptionClient({
 
       {/* Plan Features Summary for Free Users */}
       {currentPlan === "free" && (
-        <div className="accent-fade-surface rounded-lg border border-primary/20 p-6">
+        <div className="bg-premium-surface rounded-lg border border-primary/20 p-6">
           <div className="flex items-start gap-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 flex-shrink-0">
               <Crown className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-foreground">
+              <h3 className="text-xl font-bold leading-tight text-foreground">
                 Unlock More with a Paid Plan
               </h3>
               <p className="text-sm text-muted-foreground mt-1 mb-4">

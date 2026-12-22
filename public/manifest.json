@@ -4,8 +4,8 @@
   "description": "Information on natural remedies: what they are used for, how strong the evidence is, and how they interact with medications. Not medical advice.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1f6b45",
+  "background_color": "#e4f2ea",
+  "theme_color": "#0b4a33",
   "orientation": "portrait-primary",
   "categories": ["health", "medical", "lifestyle"],
   "lang": "en-US",
@@ -24,32 +24,18 @@
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshots/home.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "label": "Remedi home screen"
-    },
-    {
-      "src": "/screenshots/search.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "label": "Search for natural remedies"
-    }
-  ],
   "shortcuts": [
     {
       "name": "Search Remedies",
       "short_name": "Search",
       "description": "Search natural remedies and interactions",
-      "url": "/search"
+      "url": "/"
     },
     {
       "name": "Favorites",
       "short_name": "Favorites",
       "description": "View your saved remedies",
-      "url": "/?favorites=true"
+      "url": "/dashboard/favorites"
     }
   ],
   "prefer_related_applications": false,

@@ -32,21 +32,18 @@ export interface CheckResponse {
 /**
  * Severity configuration for visual styling.
  *
- * `icon` carries the severity in shape as well as hue. Colour is the only
- * thing separating one card's border and icon from another's, and while the
- * Severity Badge's text keeps that inside WCAG 2.2 AA, a reader scanning a
- * list of interactions on a phone reads the glyph before the label. The shapes
- * separate the three actions — never combine, take care, no action — while the
- * badge continues to name the degree.
+ * An interaction is printed as an auxiliary label: a solid sticker, one ramp
+ * from pale orange to dark red, with ink that clears 4.5:1 on each. `icon`
+ * carries the severity in shape as well as hue, because a reader scanning a
+ * list on a phone reads the glyph before the label. The shapes separate the
+ * three actions (never combine, take care, no action) while the text names
+ * the degree.
  */
 export interface SeverityPresentation {
   label: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
+  /** Fill and ink of the sticker. */
+  stickerClassName: string;
   icon: LucideIcon;
-  /** Badge styling, kept here so the three call sites cannot disagree. */
-  badgeVariant: "destructive" | "default" | "secondary" | "outline";
   /**
    * True only for the four severities we actually understand. `false` means
    * the row carried a value this build has never seen, and the presentation
@@ -58,38 +55,26 @@ export interface SeverityPresentation {
 export const SEVERITY_CONFIG: Record<string, SeverityPresentation> = {
   contraindicated: {
     label: "Contraindicated",
-    color: "text-red-700 dark:text-red-400",
-    bgColor: "bg-red-100 dark:bg-red-950",
-    borderColor: "border-red-300 dark:border-red-800",
+    stickerClassName: "bg-severity-contraindicated text-white",
     icon: ShieldX,
-    badgeVariant: "destructive",
     known: true,
   },
   severe: {
     label: "Severe",
-    color: "text-red-600 dark:text-red-400",
-    bgColor: "bg-red-50 dark:bg-red-950/50",
-    borderColor: "border-red-200 dark:border-red-900",
+    stickerClassName: "bg-severity-severe text-white",
     icon: ShieldAlert,
-    badgeVariant: "destructive",
     known: true,
   },
   moderate: {
     label: "Moderate",
-    color: "text-orange-600 dark:text-orange-400",
-    bgColor: "bg-orange-50 dark:bg-orange-950/50",
-    borderColor: "border-orange-200 dark:border-orange-900",
+    stickerClassName: "bg-severity-moderate text-label-ink",
     icon: ShieldAlert,
-    badgeVariant: "default",
     known: true,
   },
   mild: {
     label: "Mild",
-    color: "text-yellow-600 dark:text-yellow-400",
-    bgColor: "bg-yellow-50 dark:bg-yellow-950/50",
-    borderColor: "border-yellow-200 dark:border-yellow-900",
+    stickerClassName: "bg-severity-mild text-label-ink",
     icon: ShieldCheck,
-    badgeVariant: "secondary",
     known: true,
   },
 };
@@ -105,16 +90,14 @@ export const SEVERITY_CONFIG: Record<string, SeverityPresentation> = {
  *
  * This is the same rule the rest of the product already follows: only a
  * `known` result may be presented as a degree. An unknown one says it is
- * unknown. The slate treatment is deliberately unlike all four known levels,
- * so it reads as "off the scale" rather than as a fifth point on it.
+ * unknown. The dashed outline is deliberately unlike all four solid fills, so
+ * it reads as "off the scale" rather than as a fifth point on it.
  */
 export const UNKNOWN_SEVERITY: SeverityPresentation = {
   label: "Unknown severity",
-  color: "text-slate-700 dark:text-slate-300",
-  bgColor: "bg-slate-100 dark:bg-slate-900",
-  borderColor: "border-slate-400 dark:border-slate-600",
+  stickerClassName:
+    "bg-card text-foreground outline-2 -outline-offset-2 outline-dashed outline-foreground",
   icon: ShieldQuestion,
-  badgeVariant: "outline",
   known: false,
 };
 

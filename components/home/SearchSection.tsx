@@ -11,10 +11,10 @@ const SearchComponent = dynamic(
   {
     loading: () => (
       <div className="space-y-4">
-        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-16 w-full rounded-lg" />
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-7 w-20 rounded-sm" />
+            <Skeleton key={i} className="h-8 w-20 rounded-sm" />
           ))}
         </div>
       </div>
@@ -24,9 +24,5 @@ const SearchComponent = dynamic(
 );
 
 export function SearchSection() {
-  return (
-    <div className="rounded-lg border border-border-strong bg-card p-4 md:p-5">
-      <SearchComponent />
-    </div>
-  );
+  return <SearchComponent />;
 }

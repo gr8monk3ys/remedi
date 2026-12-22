@@ -124,8 +124,8 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <p className="eyebrow">Admin</p>
-        <h1 className="mt-2 text-2xl font-semibold text-foreground">
+        <p className="kicker">Admin</p>
+        <h1 className="mt-2 text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
           Dashboard
         </h1>
         <p className="mt-1 text-muted-foreground">
@@ -138,17 +138,14 @@ export default async function AdminDashboard() {
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div
-              key={stat.label}
-              className="rounded-lg border border-border bg-card p-5"
-            >
+            <div key={stat.label} className="rounded-lg bg-card p-5">
               <div className="flex items-center justify-between">
-                <p className="eyebrow eyebrow-muted">{stat.label}</p>
+                <p className="kicker ">{stat.label}</p>
                 <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background">
                   <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
                 </div>
               </div>
-              <p className="tabular mt-4 text-3xl font-semibold tracking-tight text-foreground">
+              <p className="tabular mt-4 text-3xl font-semibold text-foreground">
                 {formatNumber(stat.value)}
               </p>
             </div>
@@ -161,7 +158,7 @@ export default async function AdminDashboard() {
         {/* Recent Searches */}
         <div className="rounded-lg border border-border bg-card">
           <div className="p-6 border-b border-border">
-            <h2 className="eyebrow eyebrow-muted">Recent Searches</h2>
+            <h2 className="kicker ">Recent Searches</h2>
           </div>
           <div className="p-6">
             {activity.recentSearches.length === 0 ? (
@@ -196,7 +193,7 @@ export default async function AdminDashboard() {
         {/* Pending Contributions */}
         <div className="rounded-lg border border-border bg-card">
           <div className="p-6 border-b border-border">
-            <h2 className="text-lg font-semibold text-foreground">
+            <h2 className="text-2xl font-extrabold leading-tight text-foreground">
               Pending Contributions
             </h2>
           </div>
@@ -220,7 +217,7 @@ export default async function AdminDashboard() {
                         by {contribution.user.name || contribution.user.email}
                       </p>
                     </div>
-                    <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded-full">
+                    <span className="px-2 py-1 text-xs bg-severity-mild text-label-ink rounded-sm">
                       Pending
                     </span>
                   </li>

@@ -12,7 +12,7 @@ export function EventsAndRemediesSection({
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="rounded-lg border border-border bg-card p-6">
+      <div className="rounded-lg bg-card p-6">
         <h3 className="font-semibold text-foreground mb-4">
           Events by Type (Last 7 Days)
         </h3>
@@ -51,7 +51,7 @@ export function EventsAndRemediesSection({
       </div>
 
       {/* Top Remedies */}
-      <div className="rounded-lg border border-border bg-card p-6">
+      <div className="rounded-lg bg-card p-6">
         <h3 className="font-semibold text-foreground mb-4">
           Most Favorited Remedies
         </h3>
@@ -65,7 +65,7 @@ export function EventsAndRemediesSection({
                 className="flex items-center justify-between py-2 border-b border-border last:border-0"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-muted-foreground font-mono text-sm w-6">
+                  <span className="text-muted-foreground tabular text-sm w-6">
                     {i + 1}.
                   </span>
                   <span className="text-foreground">{remedy.name}</span>

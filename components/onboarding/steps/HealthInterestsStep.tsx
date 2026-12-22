@@ -43,14 +43,14 @@ export function HealthInterestsStep({
       </p>
 
       <div className="space-y-4">
-        <h3 className="eyebrow eyebrow-muted">Health Categories</h3>
+        <h3 className="kicker ">Health Categories</h3>
         <div className="flex flex-wrap gap-2">
           {HEALTH_CATEGORIES.map((category) => (
             <button
               key={category.id}
               onClick={() => toggleCategory(category.id)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                "rounded-sm border px-3.5 py-1.5 text-sm font-medium transition-colors",
                 selectedCategories.includes(category.id)
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border text-foreground hover:border-border-strong hover:bg-muted",
@@ -66,7 +66,7 @@ export function HealthInterestsStep({
       </div>
 
       <div className="space-y-4">
-        <h3 className="eyebrow eyebrow-muted">Your Goals</h3>
+        <h3 className="kicker ">Your Goals</h3>
         <div className="space-y-2">
           {HEALTH_GOALS.map((goal) => (
             <button

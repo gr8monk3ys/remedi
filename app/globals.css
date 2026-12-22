@@ -10,143 +10,173 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens: the dispensing label.
+ * Design tokens: the pharmacy counter.
  *
- * Remedi reads like a pharmacy label and its package insert: white label
- * stock on a cool counter grey, near-black ink for type, rules and the one
- * action, and three auxiliary-sticker colours that mean exactly one thing
- * each: the Replacement Type a Remedy Mapping is allowed to claim. Nothing
- * else is coloured except the status set. Light and dark share every token
- * name so components never branch on theme; next-themes toggles `.dark`.
+ * Mint counter, white label stock, the green of the shop's fascia, and the
+ * amber of a prescription bottle for the one action on a screen. Colour also
+ * carries two meanings, always as a solid sticker with ink on it: the
+ * Replacement Type a Remedy Mapping may claim, and how severe an interaction
+ * is. DESIGN.md has the rules. Light and dark share every token name.
  */
 
 :root {
-  --background: #f3f5f6;
-  --foreground: #16191d;
+  --background: #e4f2ea;
+  --foreground: #10231b;
   --card: #ffffff;
-  --card-foreground: #16191d;
+  --card-foreground: #10231b;
   --popover: #ffffff;
-  --popover-foreground: #16191d;
+  --popover-foreground: #10231b;
 
-  /* The action colour is the ink itself, like a label printer's. */
-  --primary: #16191d;
+  /* Bottle amber. White on it is 5.6:1; as text on mint it is 4.8:1. */
+  --primary: #a84e08;
   --primary-foreground: #ffffff;
-  --secondary: #e7eaec;
-  --secondary-foreground: #16191d;
-  --muted: #eceef0;
-  --muted-foreground: #545d65;
-  --accent: #e7eaec;
-  --accent-foreground: #16191d;
-  --destructive: #b3372b;
+  --secondary: #cfe5d9;
+  --secondary-foreground: #10231b;
+  --muted: #edf6f1;
+  --muted-foreground: #4a5f55;
+  --accent: #d7eae0;
+  --accent-foreground: #10231b;
+  --destructive: #b8291d;
   --destructive-foreground: #ffffff;
 
-  --warning: #9a6a12;
-  --success: #1f6b45;
-  --info: #35618f;
-  --premium: #8a5a14;
-  --premium-surface: #fbf3e2;
+  --warning: #8a5a00;
+  --success: #0b6b43;
+  --info: #1d5c86;
+  --premium: #a84e08;
+  --premium-surface: #fdeedd;
 
-  --border: rgba(22, 25, 29, 0.14);
-  --border-strong: rgba(22, 25, 29, 0.32);
-  --input: rgba(22, 25, 29, 0.22);
-  --ring: rgba(22, 25, 29, 0.5);
+  --border: #c3dacd;
+  --border-strong: #7fa391;
+  --input: #7fa391;
+  --ring: #0b6b43;
 
-  /*
-   * Replacement Type stickers. Pharmacy auxiliary labels are bright fills
-   * printed in black, and so are these, in both themes: a sticker does not
-   * change colour when the lights go down. Ink on each fill clears 9:1.
-   */
-  --label-similar: #f2c94c;
-  --label-complementary: #9ccbeb;
-  --label-supportive: #d5ccec;
-  --label-ink: #16191d;
-  --label-edge: rgba(22, 25, 29, 0.28);
-
-  --radius: 0.25rem;
-
-  --chart-1: #1f6b45;
-  --chart-2: #35618f;
-  --chart-3: #9a6a12;
-  --chart-4: #b3372b;
-  --chart-5: #545d65;
-
-  --sidebar: #ffffff;
-  --sidebar-foreground: #16191d;
-  --sidebar-primary: #16191d;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eceef0;
-  --sidebar-accent-foreground: #16191d;
-  --sidebar-border: rgba(22, 25, 29, 0.14);
-  --sidebar-ring: rgba(22, 25, 29, 0.5);
+  /* The fascia: header, footer, sidebar and the one loud panel. */
+  --fascia: #0b4a33;
+  --fascia-foreground: #ffffff;
+  --fascia-muted: #b9d6c8;
+  --fascia-line: #2c6a50;
 
   /*
-   * Brand green for text on a white chip, pinned across both themes.
-   *
-   * .premium-gradient-panel is dark in light AND dark mode, so the white CTA
-   * that sits on it is white in both. Painting its label with --primary meant
-   * the dark theme's light ink on #ffffff, which failed contrast on /pricing.
-   * #1f6b45 on #ffffff is 6.47:1, over AA for normal text.
-   *
-   * Deliberately NOT redefined in .dark.
+   * Replacement Type stickers. Auxiliary labels are bright fills printed in
+   * ink, in both themes: a sticker does not change colour when the lights go
+   * down. Ink on each fill clears 9:1.
    */
-  --brand-on-white: #1f6b45;
+  --label-similar: #f7c92e;
+  --label-complementary: #8cc7f0;
+  --label-supportive: #d9c3f2;
+  --label-ink: #10231b;
+
+  /* Interaction severity: one ramp from pale orange to dark red. */
+  --severity-mild: #fbd9b0;
+  --severity-moderate: #f28c28;
+  --severity-severe: #c62f22;
+  --severity-contraindicated: #7c150f;
+
+  /* The bottle itself. The same plastic in both themes. */
+  --bottle: #c8640f;
+  --bottle-shade: #a84e08;
+  --bottle-light: #e58a35;
+  --cap: #ffffff;
+  --cap-ridge: #cfdcd5;
+  --label-stock: #ffffff;
+
+  --radius: 0.5rem;
+
+  --chart-1: #0b6b43;
+  --chart-2: #1d5c86;
+  --chart-3: #a84e08;
+  --chart-4: #b8291d;
+  --chart-5: #4a5f55;
+
+  --sidebar: var(--fascia);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #f7c92e;
+  --sidebar-primary-foreground: #10231b;
+  --sidebar-accent: #135c42;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--fascia-line);
+  --sidebar-ring: #ffffff;
+
+  /* Text on a white button that sits on the fascia green, in both themes. */
+  --brand-on-white: #0b4a33;
 }
 
 .dark {
-  --background: #0f1214;
-  --foreground: #e6e9eb;
-  --card: #171b1e;
-  --card-foreground: #e6e9eb;
-  --popover: #171b1e;
-  --popover-foreground: #e6e9eb;
+  --background: #0c1a14;
+  --foreground: #e8f2ec;
+  --card: #14251d;
+  --card-foreground: #e8f2ec;
+  --popover: #14251d;
+  --popover-foreground: #e8f2ec;
 
-  --primary: #e6e9eb;
-  --primary-foreground: #0f1214;
-  --secondary: #1f2427;
-  --secondary-foreground: #e6e9eb;
-  --muted: #1b1f22;
-  --muted-foreground: #9aa3aa;
-  --accent: #22272b;
-  --accent-foreground: #e6e9eb;
-  --destructive: #e0675a;
-  --destructive-foreground: #140807;
+  --primary: #f2a154;
+  --primary-foreground: #1c0e02;
+  --secondary: #21382d;
+  --secondary-foreground: #e8f2ec;
+  --muted: #1b3026;
+  --muted-foreground: #a3b8ad;
+  --accent: #21382d;
+  --accent-foreground: #e8f2ec;
+  --destructive: #f0877b;
+  --destructive-foreground: #1d0503;
 
-  --warning: #e0b15a;
-  --success: #4fc07c;
-  --info: #7fa9d6;
-  --premium: #e3b45f;
-  --premium-surface: rgba(227, 180, 95, 0.12);
+  --warning: #f0c05a;
+  --success: #63cf9a;
+  --info: #8cc7f0;
+  --premium: #f2a154;
+  --premium-surface: #33220f;
 
-  --border: rgba(230, 233, 235, 0.12);
-  --border-strong: rgba(230, 233, 235, 0.28);
-  --input: rgba(230, 233, 235, 0.2);
-  --ring: rgba(230, 233, 235, 0.55);
+  --border: #2b4439;
+  --border-strong: #5b7d6d;
+  --input: #5b7d6d;
+  --ring: #63cf9a;
 
-  --label-edge: rgba(0, 0, 0, 0.4);
+  --fascia: #0a3324;
+  --fascia-line: #22503d;
 
-  --chart-1: #4fc07c;
-  --chart-2: #7fa9d6;
-  --chart-3: #e0b15a;
-  --chart-4: #e0675a;
-  --chart-5: #9aa3aa;
+  --chart-1: #63cf9a;
+  --chart-2: #8cc7f0;
+  --chart-3: #f2a154;
+  --chart-4: #f0877b;
+  --chart-5: #a3b8ad;
+}
 
-  --sidebar: #171b1e;
-  --sidebar-foreground: #e6e9eb;
-  --sidebar-primary: #e6e9eb;
-  --sidebar-primary-foreground: #0f1214;
-  --sidebar-accent: #1b1f22;
-  --sidebar-accent-foreground: #e6e9eb;
-  --sidebar-border: rgba(230, 233, 235, 0.12);
-  --sidebar-ring: rgba(230, 233, 235, 0.55);
+/*
+ * Anything standing on the fascia green. The scope re-points the ordinary
+ * tokens, so buttons, links and separators inside it need no variants.
+ */
+.fascia {
+  --background: var(--fascia);
+  --foreground: var(--fascia-foreground);
+  --card: var(--fascia);
+  --card-foreground: var(--fascia-foreground);
+  --muted: #135c42;
+  --muted-foreground: var(--fascia-muted);
+  --accent: #135c42;
+  --accent-foreground: #ffffff;
+  --border: var(--fascia-line);
+  --border-strong: #6fa58d;
+  --input: #6fa58d;
+  --ring: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #0b4a33;
+  background-color: var(--fascia);
+  color: var(--fascia-foreground);
 }
 
 @theme inline {
   --font-sans:
-    var(--font-public-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-mono:
-    var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas,
-    monospace;
+    var(--font-anek), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Anek runs small for its point size, so the small steps are a step up. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -182,11 +212,18 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-fascia: var(--fascia);
+  --color-fascia-foreground: var(--fascia-foreground);
+  --color-fascia-muted: var(--fascia-muted);
+  --color-severity-mild: var(--severity-mild);
+  --color-severity-moderate: var(--severity-moderate);
+  --color-severity-severe: var(--severity-severe);
+  --color-severity-contraindicated: var(--severity-contraindicated);
+  --color-label-stock: var(--label-stock);
   --color-label-similar: var(--label-similar);
   --color-label-complementary: var(--label-complementary);
   --color-label-supportive: var(--label-supportive);
   --color-label-ink: var(--label-ink);
-  --color-label-edge: var(--label-edge);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -220,12 +257,13 @@
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    font-stretch: 82%;
+    letter-spacing: -0.005em;
     text-wrap: balance;
   }
 
   h1 {
-    letter-spacing: -0.035em;
+    font-stretch: 76%;
   }
 
   p {
@@ -245,25 +283,23 @@
   }
 
   *:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* Small uppercase mono label used above headings, sections and stats. */
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--primary);
+  /* A short label above a group: plain words, sentence case. */
+  .kicker {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--muted-foreground);
   }
 
-  .eyebrow-muted {
-    color: var(--muted-foreground);
+  /* The label printer's voice: names, stickers, figures. */
+  .condensed {
+    font-stretch: 78%;
   }
 
   /* Numbers that should line up: stats, prices, counts. */
@@ -271,114 +307,67 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Bordered surface that lifts a hair on hover. */
-  .surface-hover {
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      transform 0.2s ease;
-  }
-
-  .surface-hover:hover {
-    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
-    box-shadow: 0 10px 30px -18px
-      color-mix(in srgb, var(--foreground) 35%, transparent);
-    transform: translateY(-1px);
-  }
-
-  /* The home page's example result steps aside once real results show. */
-  .home-search:has([data-search-result-card]) + .home-example {
+  /*
+   * The home hero is the search beside a bottle holding an example answer.
+   * The bottle steps aside for the real thing, from the moment a search is
+   * loading, and the results take the full width.
+   */
+  .home-hero:has([data-search-result-card], #search-results .animate-pulse)
+    .home-example {
     display: none;
   }
 
-  /* Soft radial glow behind the /landing hero. */
-  .hero-glow {
-    position: absolute;
-    left: 50%;
-    top: -8rem;
-    width: 44rem;
-    height: 26rem;
-    transform: translateX(-50%);
-    pointer-events: none;
-    background: radial-gradient(
-      ellipse at center,
-      color-mix(in srgb, var(--primary) 12%, transparent) 0%,
-      transparent 70%
-    );
+  /* With an answer on the page, the headline makes room for it. */
+  .home-hero:has([data-search-result-card]) h1 {
+    max-width: none;
+    font-size: 2.5rem;
+    line-height: 1;
   }
 
-  /*
-   * Ink band for plan highlights and trial notices. Keyed to --label-ink, not
-   * --primary: primary is light ink in dark mode, and these always carry
-   * white text, so they stay dark in both themes.
-   */
-  .premium-gradient-band {
-    background-image: linear-gradient(
-      90deg,
-      var(--label-ink),
-      color-mix(in srgb, var(--label-ink) 72%, black)
-    );
+  .home-hero:has([data-search-result-card]) h1 + div {
+    margin-top: 1.5rem;
   }
 
-  .premium-gradient-panel {
-    background-image: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--label-ink) 92%, white),
-      var(--label-ink)
-    );
-  }
-
-  .accent-fade-surface {
-    background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--primary) 6%, transparent),
-      color-mix(in srgb, var(--premium) 10%, transparent)
-    );
-  }
-
-  .dashboard-accent-chip {
-    background-color: var(--premium-surface);
-    color: var(--premium);
-  }
-
-  .accent-text {
-    color: var(--premium);
-  }
-
-  .plan-premium-border {
-    border-color: color-mix(in srgb, var(--premium) 45%, transparent);
-  }
-
-  .plan-premium-surface {
-    background-color: var(--premium-surface);
-  }
-
-  /* Entrance animation for above-the-fold content. */
-  .reveal-up {
-    animation: reveal-up 0.6s cubic-bezier(0.21, 1, 0.23, 1) both;
-  }
-
-  .reveal-delay-1 {
-    animation-delay: 0.08s;
-  }
-
-  .reveal-delay-2 {
-    animation-delay: 0.16s;
-  }
-
-  .reveal-delay-3 {
-    animation-delay: 0.24s;
-  }
-
-  /* Below-the-fold sections rise into place as they scroll in. CSS-only and
-     progressive: browsers without scroll-driven animations show them still.
-     Never used above the fold, so it cannot cost the hero its LCP. */
-  @supports (animation-timeline: view()) {
-    .reveal-on-scroll {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
+  @media (min-width: 64rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) 24rem;
     }
+
+    .home-hero:has([data-search-result-card], #search-results .animate-pulse) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* The prescription bottle. Flat plastic: a cap, a neck, a body, a label. */
+  .bottle-cap {
+    height: 3.75rem;
+    margin-inline: 1.25rem;
+    border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--cap) 0 0.5rem,
+      var(--cap-ridge) 0.5rem 0.6875rem
+    );
+    border-top: 0.75rem solid var(--cap);
+  }
+
+  .bottle-neck {
+    height: 0.875rem;
+    margin-inline: 2rem;
+    background: var(--bottle-shade);
+  }
+
+  .bottle-body {
+    padding-block: 1.5rem 1.75rem;
+    border-radius: 1.5rem 1.5rem 1.75rem 1.75rem;
+    background: linear-gradient(
+      90deg,
+      var(--bottle-shade) 0 4%,
+      var(--bottle) 4% 8%,
+      var(--bottle-light) 8% 11%,
+      var(--bottle) 11% 94%,
+      var(--bottle-shade) 94% 100%
+    );
   }
 
   .skip-to-main {
@@ -407,44 +396,7 @@
   }
 }
 
-/*
-  Deliberately animates transform only.
-
-  With `animation-fill-mode: both`, the 0% frame applies *before* the animation
-  starts, so an `opacity: 0` here meant the hero painted fully transparent.
-  Chrome excludes a transparent element from Largest Contentful Paint
-  candidacy and does not reconsider it once it becomes visible — candidacy is
-  decided at first paint. The <h1>, the hero <p> and the search card all carry
-  .reveal-up, so the three largest above-the-fold elements were all ineligible
-  and LCP fell through to content that only exists after hydration.
-
-  The entrance still reads as a slide; it no longer fades.
-*/
-@keyframes reveal-up {
-  0% {
-    transform: translateY(12px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-@keyframes reveal-in {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .reveal-on-scroll {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {

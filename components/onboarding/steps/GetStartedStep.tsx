@@ -81,7 +81,7 @@ export function GetStartedStep(_props: GetStartedStepProps): React.ReactNode {
       </div>
 
       <div className="rounded-md border border-border bg-background p-4">
-        <h4 className="eyebrow eyebrow-muted mb-3">Benefits of an account:</h4>
+        <h4 className="kicker mb-3">Benefits of an account:</h4>
         <ul className="space-y-2 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
             <Check className="h-4 w-4 text-primary" />

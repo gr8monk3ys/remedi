@@ -22,7 +22,7 @@ export function FavoritesSection() {
   return (
     <section
       aria-labelledby="favorites-heading"
-      className="rounded-lg border border-border bg-card p-5"
+      className="rounded-lg bg-card p-5"
     >
       <div className="flex items-center justify-between">
         <h2

@@ -245,7 +245,7 @@ export function WelcomeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-modal-title"
@@ -303,7 +303,7 @@ export function WelcomeModal({
               >
                 {STEP_TITLES[step]}
               </h2>
-              <p className="font-mono text-xs text-muted-foreground">
+              <p className="tabular text-xs text-muted-foreground">
                 Step {step + 1} of {TOTAL_STEPS}
               </p>
             </div>

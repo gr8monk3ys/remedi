@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { FAQAccordion } from "./FAQAccordion";
@@ -119,9 +118,8 @@ const faqSections = [
 export default function FAQPage() {
   return (
     <div className="px-4 pt-14 md:px-8">
-      <div className="mx-auto max-w-4xl pt-12">
+      <div className="mx-auto max-w-6xl pt-12">
         <PageHeader
-          eyebrow="Help"
           title="Frequently Asked Questions"
           description="Answers to common questions about Remedi, natural remedies, and how to read the evidence."
           backHref="/"
@@ -129,33 +127,31 @@ export default function FAQPage() {
         />
 
         <main className="py-4">
-          {faqSections.map((section, index) => (
+          {faqSections.map((section) => (
             <section
               key={section.title}
-              className="grid gap-4 py-10 md:grid-cols-[220px_1fr] md:gap-10"
+              className="grid gap-x-12 gap-y-4 border-t border-border-strong py-10 md:grid-cols-[14rem_minmax(0,1fr)]"
             >
-              <div>
-                <p className="eyebrow eyebrow-muted">0{index + 1}</p>
-                <h2 className="mt-2 text-lg font-semibold">{section.title}</h2>
-              </div>
+              <h2 className="text-3xl font-extrabold leading-none">
+                {section.title}
+              </h2>
               <FAQAccordion items={section.items} />
             </section>
           ))}
 
           {/* Contact Section */}
-          <div className="mt-4 mb-16 flex flex-col gap-4 rounded-lg border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 mb-16 flex flex-col gap-4 fascia rounded-lg p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold">Still have questions?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h2 className="text-3xl font-extrabold leading-none">
+                Still have questions?
+              </h2>
+              <p className="mt-2 text-base">
                 Can&rsquo;t find what you&rsquo;re looking for? Reach out to our
                 support team.
               </p>
             </div>
             <Button asChild>
-              <a href={`mailto:${SUPPORT_EMAIL}`}>
-                <Mail className="h-4 w-4" />
-                Contact Support
-              </a>
+              <a href={`mailto:${SUPPORT_EMAIL}`}>Contact Support</a>
             </Button>
           </div>
         </main>

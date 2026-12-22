@@ -134,7 +134,7 @@ const styles = {
   },
   footer: {
     backgroundColor: "#f3f4f6",
-    borderTop: "1px solid #e5e7eb",
+    borderTop: "1px solid #c5dace",
     padding: "24px",
     textAlign: "center" as const,
   },

@@ -3,7 +3,7 @@
 import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Heart, GitCompare, Check, Leaf } from "lucide-react";
+import { Heart, GitCompare, Check } from "lucide-react";
 import { useCompare } from "@/lib/context/CompareContext";
 import { Badge } from "@/components/ui/badge";
 import { ReplacementTypeBadge } from "@/components/remedy/ReplacementTypeBadge";
@@ -55,76 +55,65 @@ export const SearchResultCard = memo(function SearchResultCard({
     <article
       data-search-result-card
       className={cn(
-        "surface-hover relative cursor-pointer overflow-hidden rounded-lg border border-border bg-card p-4",
-        label && "pt-5",
-        isComparing && "border-primary ring-1 ring-primary",
+        "flex cursor-pointer flex-col overflow-hidden rounded-lg border-2 border-card bg-card transition-colors hover:border-foreground sm:flex-row",
+        isComparing && "border-primary",
       )}
       onClick={() => onViewDetails(result.id)}
     >
-      {/* The label's sticker colour runs along the top edge, so the claim a
-          result is allowed to make is visible before any word is read. */}
+      {/* The sticker comes first and says its own limit, so a merely
+          supportive suggestion can never read as a genuine alternative to
+          someone's medication. */}
       {label && (
-        <span
-          aria-hidden="true"
-          className={cn("absolute inset-x-0 top-0 h-1", label.bandClassName)}
-        />
-      )}
-      <div className="flex gap-4">
-        {/* Image */}
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-          {result.imageUrl ? (
-            <Image
-              src={result.imageUrl}
-              alt={result.name}
-              width={56}
-              height={56}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div
-              data-testid="remedy-image-placeholder"
-              className="flex h-full w-full items-center justify-center"
-            >
-              <Leaf
-                className="h-5 w-5 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </div>
+        <div
+          className={cn(
+            "shrink-0 px-4 py-3 sm:w-52 sm:p-5",
+            label.badgeClassName,
           )}
-          {isComparing && (
-            <div className="absolute inset-0 flex items-center justify-center bg-primary/20">
-              <Check className="h-5 w-5 text-primary" aria-hidden="true" />
-            </div>
-          )}
+        >
+          <ReplacementTypeBadge
+            type={result.replacementType}
+            className="condensed p-0 text-2xl font-extrabold leading-none"
+          />
+          <p className="mt-1 text-sm leading-snug sm:mt-2">{label.limit}</p>
         </div>
+      )}
 
-        {/* Content */}
+      <div className="flex min-w-0 flex-1 gap-4 p-4 sm:p-5">
+        {result.imageUrl && (
+          <Image
+            src={result.imageUrl}
+            alt={result.name}
+            width={72}
+            height={72}
+            className="h-18 w-18 shrink-0 rounded-sm object-cover"
+          />
+        )}
+
         <div className="min-w-0 flex-1">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               {/* A real link, so opening a result is reachable by keyboard
                   and screen reader — the card's onClick is mouse-only. */}
               <Link
                 href={`/remedy/${result.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="group/link truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="underline-offset-4 hover:underline"
               >
-                <h3 className="truncate text-[15px] font-semibold tracking-tight">
+                <h3 className="text-2xl font-extrabold leading-none sm:text-3xl">
                   {result.name}
                 </h3>
               </Link>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
+              {result.category && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {result.category}
+                </p>
+              )}
             </div>
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="-mr-2 -mt-2 flex shrink-0 items-center">
               <Button
                 data-compare-button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
                 onClick={handleCompareToggle}
                 disabled={!isComparing && isFull}
                 aria-label={
@@ -138,18 +127,16 @@ export const SearchResultCard = memo(function SearchResultCard({
                       : "Add to comparison"
                 }
               >
-                <GitCompare
-                  className={cn(
-                    "h-4 w-4",
-                    isComparing ? "text-primary" : "text-muted-foreground",
-                  )}
-                />
+                {isComparing ? (
+                  <Check className="text-primary" />
+                ) : (
+                  <GitCompare />
+                )}
               </Button>
               <Button
                 data-favorite-button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
                 onClick={(e) => onFavoriteToggle(e, result.id, result.name)}
                 disabled={isLoading}
                 aria-label={
@@ -157,66 +144,39 @@ export const SearchResultCard = memo(function SearchResultCard({
                 }
               >
                 <Heart
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    isFavorite
-                      ? "fill-primary text-primary"
-                      : "text-muted-foreground",
-                  )}
+                  className={cn(isFavorite && "fill-primary text-primary")}
                 />
               </Button>
             </div>
           </div>
 
-          {/* Category + how this remedy relates to the drug */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {result.category && (
-              <Badge variant="secondary">{result.category}</Badge>
-            )}
-            {/* Without this, a merely supportive suggestion looks identical
-                to a genuine alternative to someone's medication. The copy now
-                lives in lib/replacement-type so /compare renders it too. */}
-            <ReplacementTypeBadge type={result.replacementType} />
-          </div>
-
-          {/* Description */}
           {result.description && (
-            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-2 line-clamp-2 max-w-[68ch] text-base">
               {result.description}
             </p>
           )}
 
-          {/* Matching Nutrients */}
-          {result.matchingNutrients.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">Nutrients:</span>
-              {result.matchingNutrients.map((nutrient) => (
-                <Badge key={nutrient} variant="outline">
-                  {nutrient}
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          {/* Relevance (ingredient/property similarity — informational only) */}
-          {result.similarityScore !== undefined && (
-            <div
-              className="mt-3 flex items-center gap-2"
-              title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."
-            >
-              <div className="h-1 w-16 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-primary"
-                  style={{
-                    width: `${result.similarityScore * 100}%`,
-                  }}
-                />
-              </div>
-              <span className="tabular font-mono text-[11px] text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            {/* Ingredient and property similarity: informational only. */}
+            {result.similarityScore !== undefined && (
+              <span
+                className="tabular font-semibold"
+                title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."
+              >
                 {(result.similarityScore * 100).toFixed(0)}% relevance
               </span>
-            </div>
-          )}
+            )}
+            {result.matchingNutrients.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-muted-foreground">Nutrients:</span>
+                {result.matchingNutrients.map((nutrient) => (
+                  <Badge key={nutrient} variant="secondary">
+                    {nutrient}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </article>

@@ -15,7 +15,6 @@ export default function ContributePage() {
     <div className="px-4 pt-14 md:px-8">
       <div className="mx-auto max-w-3xl pt-12 pb-16">
         <PageHeader
-          eyebrow="Community"
           title="Contribute a Remedy"
           description="Share your knowledge of natural remedies with our community. All submissions are reviewed by our moderation team to ensure accuracy and safety before being published."
           backHref="/"
@@ -24,7 +23,7 @@ export default function ContributePage() {
         />
 
         {/* Form */}
-        <div className="rounded-lg border border-border bg-card p-6 md:p-8">
+        <div className="rounded-lg bg-card p-6 md:p-8">
           <ContributionForm />
         </div>
       </div>

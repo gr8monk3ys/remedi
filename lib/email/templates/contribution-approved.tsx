@@ -88,7 +88,7 @@ const styles = {
     margin: "0 0 16px 0",
   },
   successSection: {
-    backgroundColor: "#f0fdf4",
+    backgroundColor: "#e4f2ea",
     border: `1px solid ${EMAIL_BRAND.primaryColor}`,
     borderRadius: "8px",
     margin: "24px 0",

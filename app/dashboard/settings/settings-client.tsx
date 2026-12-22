@@ -184,7 +184,7 @@ export function SettingsClient({
       {/* Email Notifications Section */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-muted-foreground" />
               <CardTitle>Email Notifications</CardTitle>
@@ -198,12 +198,10 @@ export function SettingsClient({
               </span>
             )}
             {saveStatus === "saved" && (
-              <span className="text-sm font-medium text-green-600 dark:text-green-400">
-                Saved
-              </span>
+              <span className="text-sm font-medium text-success">Saved</span>
             )}
             {saveStatus === "error" && (
-              <span className="text-sm font-medium text-red-600 dark:text-red-400">
+              <span className="text-sm font-medium text-destructive">
                 Failed to save. Please try again.
               </span>
             )}
@@ -257,7 +255,7 @@ export function SettingsClient({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="grid gap-1">
               <p className="text-sm font-medium text-foreground">
                 Search History
@@ -268,13 +266,13 @@ export function SettingsClient({
             </div>
             <Link
               href="/dashboard/history"
-              className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Manage History
             </Link>
           </div>
           <Separator />
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="grid gap-1">
               <p className="text-sm font-medium text-foreground">Export Data</p>
               <p className="text-sm text-muted-foreground">
@@ -286,7 +284,7 @@ export function SettingsClient({
               type="button"
               onClick={handleExportData}
               disabled={isExporting}
-              className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isExporting ? (
                 <span className="inline-flex shrink-0 animate-spin">
@@ -302,13 +300,11 @@ export function SettingsClient({
       </Card>
 
       {/* Danger Zone Section */}
-      <Card className="border-red-200 dark:border-red-800">
+      <Card className="border-destructive">
         <CardHeader>
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-500" />
-            <CardTitle className="text-red-600 dark:text-red-400">
-              Danger Zone
-            </CardTitle>
+            <AlertTriangle className="h-5 w-5 text-destructive" />
+            <CardTitle className="text-destructive">Danger Zone</CardTitle>
           </div>
           <CardDescription>
             Irreversible actions that affect your account.
@@ -327,7 +323,7 @@ export function SettingsClient({
             </div>
             <Link
               href="/user-profile"
-              className="inline-flex items-center gap-2 rounded-md border border-red-300 dark:border-red-700 bg-card px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 shadow-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-destructive bg-card px-4 py-2 text-sm font-medium text-destructive hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 whitespace-nowrap"
             >
               Delete Account
               <ExternalLink className="h-4 w-4" />

@@ -36,7 +36,7 @@ export function EffectivenessChart({
       <h4 className="text-sm font-medium">Effectiveness Over Time</h4>
       <div className="flex gap-2">
         {/* Rating scale */}
-        <div className="flex h-32 flex-col justify-between text-right font-mono text-xs text-muted-foreground">
+        <div className="flex h-32 flex-col justify-between text-right tabular text-xs text-muted-foreground">
           <span>5</span>
           <span>3</span>
           <span>1</span>

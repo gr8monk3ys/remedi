@@ -14,30 +14,18 @@ import {
 import { PRODUCTION_URL } from "@/lib/url";
 import "./globals.css";
 
-// Fonts are self-hosted (app/fonts/*.woff2) rather than fetched from Google
-// Fonts at build time, so production builds are deterministic and succeed in
-// network-restricted environments. Public Sans (SIL OFL, licence beside it in
-// app/fonts) carries all running text and headings: the typeface of US
-// federal sites, the same plain register as the drug labels this product is
-// read beside. IBM Plex Mono is reserved for codes and figures.
-const publicSans = localFont({
-  src: "./fonts/PublicSans-Variable.woff2",
-  variable: "--font-public-sans",
-  weight: "400 700",
+// Self-hosted (app/fonts) rather than fetched from Google Fonts at build time,
+// so production builds are deterministic and succeed in network-restricted
+// environments. Anek Latin (SIL OFL, licence beside it) carries everything:
+// its width axis gives the condensed bold of a printed pharmacy label and the
+// normal width of its small print from one file. Trimmed to widths 75 to 100,
+// weights 400 to 800 and Western European characters.
+const anek = localFont({
+  src: "./fonts/AnekLatin-Variable.woff2",
+  variable: "--font-anek",
+  weight: "400 800",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
   display: "swap",
-});
-
-const plexMono = localFont({
-  src: [
-    { path: "./fonts/IBMPlexMono-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/IBMPlexMono-500.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-plex-mono",
-  display: "swap",
-  // Used only for small figures (relevance, counts), but preloaded at high
-  // priority it competed with the render-blocking stylesheet on the critical
-  // path. `display: swap` already covers the swap-in.
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -127,11 +115,7 @@ export default async function RootLayout({
   const webSchemaJson = JSON.stringify(webSiteSchema);
 
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${publicSans.variable} ${plexMono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning className={anek.variable}>
       <head>
         <script
           type="application/ld+json"

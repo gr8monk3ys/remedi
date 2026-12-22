@@ -20,7 +20,6 @@ export default function InteractionsPage(): React.ReactElement {
     <div className="px-4 pt-14 md:px-8">
       <div className="mx-auto max-w-3xl pt-12 pb-16">
         <PageHeader
-          eyebrow="Safety"
           title="Drug Interaction Checker"
           description="Check for potential interactions between the medications, supplements, and natural remedies you take. Add each substance below and we will check all possible pairs for known interactions."
           className="mb-8"

@@ -11,9 +11,7 @@ export const dynamic = "force-dynamic";
 
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { ArrowRight, Check, Minus, Plus } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Check, Minus, Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parsePlanType, type PlanType } from "@/lib/stripe";
@@ -25,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
   title: "Pricing",
   description:
-    "Choose the perfect Remedi plan for your natural remedy journey. Free, Basic, and Premium plans available.",
+    "Remedi's Free, Basic and Premium plans: what each one includes, what it costs, and a free 7-day Premium trial with no card.",
 });
 
 export default async function PricingPage() {
@@ -55,21 +53,18 @@ export default async function PricingPage() {
 
   return (
     <main className="px-4 pt-14 md:px-8">
-      <div className="mx-auto max-w-5xl">
-        {/* Hero Section */}
-        <section className="pt-20 pb-12 text-center md:pt-24">
-          <p className="eyebrow">Pricing</p>
-          <h1 className="mx-auto mt-4 max-w-2xl text-4xl font-semibold md:text-5xl">
+      <div className="mx-auto max-w-6xl">
+        <section className="pt-12 pb-10 md:pt-16">
+          <h1 className="text-5xl font-extrabold leading-[0.95] md:text-7xl">
             Simple, transparent pricing
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-[58ch] text-lg leading-relaxed">
             Choose the plan that fits how you use Remedi. Every account can try
             Premium free once, for {TRIAL_DAYS} days. No card needed.
           </p>
         </section>
 
-        {/* Pricing Cards */}
-        <section className="pb-16">
+        <section className="pb-20">
           <PricingClient
             currentPlan={currentPlan}
             hasActiveSubscription={hasActiveSubscription}
@@ -78,111 +73,64 @@ export default async function PricingPage() {
           />
         </section>
 
-        {/* Feature Comparison Table */}
-        <section className="border-t border-border py-16">
-          <div className="mx-auto max-w-4xl">
-            <p className="eyebrow text-center">Compare</p>
-            <h2 className="mt-3 text-center text-3xl font-semibold">
-              Everything in each plan
-            </h2>
-
-            <div className="mt-10 overflow-x-auto rounded-lg border border-border bg-card">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-muted/50">
-                    <th className="eyebrow eyebrow-muted px-4 py-3 text-left">
-                      Feature
-                    </th>
-                    <th className="eyebrow eyebrow-muted px-4 py-3 text-center">
-                      Free
-                    </th>
-                    <th className="eyebrow eyebrow-muted px-4 py-3 text-center">
-                      Basic
-                    </th>
-                    <th className="eyebrow bg-primary/5 px-4 py-3 text-center">
-                      Premium
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {featureComparison.map((feature) => (
-                    <tr key={feature.name}>
-                      <td className="px-4 py-3 text-foreground">
-                        {feature.name}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <FeatureValue value={feature.free} />
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <FeatureValue value={feature.basic} />
-                      </td>
-                      <td className="bg-primary/5 px-4 py-3 text-center">
-                        <FeatureValue value={feature.premium} highlight />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Section */}
-        <section className="border-t border-border py-16">
-          <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-[220px_1fr] md:gap-12">
-            <div>
-              <p className="eyebrow">FAQ</p>
-              <h2 className="mt-3 text-2xl font-semibold">
-                Frequently asked questions
-              </h2>
-            </div>
-            <div className="divide-y divide-border border-y border-border">
-              {faqs.map((faq) => (
-                <details key={faq.question} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
-                    {faq.question}
-                    <Plus
-                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45 group-open:text-primary"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p className="pb-5 pr-10 text-sm leading-relaxed text-muted-foreground">
-                    {faq.answer}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
         <section className="pb-20">
-          <div className="premium-gradient-panel flex flex-col items-start gap-6 rounded-lg p-8 text-white md:flex-row md:items-center md:justify-between md:p-10">
-            <div className="max-w-xl">
-              <h2 className="text-2xl font-semibold md:text-3xl">
-                Ready to start researching?
-              </h2>
-              <p className="mt-2 leading-relaxed text-white/80">
-                Search FDA drug data and evidence-rated information on natural
-                remedies, then talk it through with your doctor or pharmacist.
-              </p>
-            </div>
-            {/*
-              text-brand-on-white, not text-primary: --primary flips to the
-              dark theme's #4fc07c, which is 2.29:1 on this white button and
-              failed Lighthouse's color-contrast audit. The pinned token is the
-              light theme's green, 6.47:1 on white.
-            */}
-            <a
-              href="#pricing"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "shrink-0 bg-white text-brand-on-white hover:bg-white/90",
-              )}
-            >
-              Get Started Today
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+          <h2 className="text-4xl font-extrabold leading-none sm:text-5xl">
+            Everything in each plan
+          </h2>
+          <div className="mt-6 overflow-x-auto rounded-lg bg-card">
+            <table className="w-full text-base">
+              <thead>
+                <tr className="condensed border-b-2 border-foreground text-xl font-extrabold">
+                  <th className="px-4 py-3 text-left sm:px-6">Feature</th>
+                  <th className="px-4 py-3 text-left">Free</th>
+                  <th className="px-4 py-3 text-left">Basic</th>
+                  <th className="px-4 py-3 text-left">Premium</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {featureComparison.map((feature) => (
+                  <tr key={feature.name}>
+                    <td className="px-4 py-2.5 font-semibold sm:px-6">
+                      {feature.name}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <FeatureValue value={feature.free} />
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <FeatureValue value={feature.basic} />
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <FeatureValue value={feature.premium} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="grid gap-8 pb-24 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <h2 className="text-4xl font-extrabold leading-none sm:text-5xl">
+            Questions about paying
+          </h2>
+          <div className="rounded-lg bg-card">
+            {faqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group border-t border-border px-5 first:border-t-0 sm:px-6"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <Plus
+                    className="h-5 w-5 shrink-0 transition-transform group-open:rotate-45"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="max-w-[64ch] pb-5 text-base leading-relaxed">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
           </div>
         </section>
       </div>
@@ -190,37 +138,19 @@ export default async function PricingPage() {
   );
 }
 
-// Feature value display component
-function FeatureValue({
-  value,
-  highlight = false,
-}: {
-  value: string | boolean;
-  highlight?: boolean;
-}) {
+function FeatureValue({ value }: { value: string | boolean }) {
   if (typeof value === "boolean") {
     return value ? (
-      <Check
-        className={`mx-auto h-4 w-4 ${highlight ? "text-primary" : "text-foreground"}`}
-        aria-label="Included"
-      />
+      <Check className="h-5 w-5" aria-label="Included" />
     ) : (
       <Minus
-        className="mx-auto h-4 w-4 text-muted-foreground/40"
+        className="h-5 w-5 text-muted-foreground"
         aria-label="Not included"
       />
     );
   }
 
-  return (
-    <span
-      className={`font-mono text-xs ${
-        highlight ? "font-medium text-primary" : "text-foreground"
-      }`}
-    >
-      {value}
-    </span>
-  );
+  return <span className="tabular">{value}</span>;
 }
 
 // Feature comparison data

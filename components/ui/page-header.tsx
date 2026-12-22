@@ -3,11 +3,9 @@ import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
-  /** Small mono label rendered above the title. */
-  eyebrow?: string;
   title: string;
   description?: string;
-  /** Optional back link rendered above the eyebrow. */
+  /** Optional back link rendered above the title. */
   backHref?: string;
   backLabel?: string;
   /** Right-aligned actions (buttons, toggles). */
@@ -17,13 +15,12 @@ interface PageHeaderProps {
 }
 
 /**
- * Shared page header: eyebrow, headline and a one-line description.
+ * Shared page header: a headline and a short description.
  *
  * Every public page used to hand-roll its own header with a different
  * size, weight and spacing; this keeps the rhythm identical across routes.
  */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   backHref,
@@ -37,7 +34,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-6 pb-4 sm:flex-row sm:items-end sm:justify-between",
         centered && "items-center text-center sm:flex-col sm:items-center",
         className,
       )}
@@ -52,13 +49,7 @@ export function PageHeader({
             {backLabel}
           </Link>
         )}
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1
-          className={cn(
-            "text-3xl font-semibold sm:text-4xl",
-            eyebrow ? "mt-3" : "mt-0",
-          )}
-        >
+        <h1 className="text-4xl font-extrabold leading-[0.98] sm:text-5xl">
           {title}
         </h1>
         {description && (

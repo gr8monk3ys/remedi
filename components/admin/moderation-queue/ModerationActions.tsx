@@ -30,7 +30,7 @@ export function ModerationActions({
       <button
         onClick={onApprove}
         disabled={disabled}
-        className={`flex items-center gap-2 ${buttonClasses} bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50`}
+        className={`flex items-center gap-2 ${buttonClasses} bg-success text-background rounded-lg hover:opacity-90 disabled:opacity-50`}
       >
         <Check className="w-4 h-4" />
         {approveLabel}
@@ -38,7 +38,7 @@ export function ModerationActions({
       <button
         onClick={onReject}
         disabled={disabled}
-        className={`flex items-center gap-2 ${buttonClasses} bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50`}
+        className={`flex items-center gap-2 ${buttonClasses} bg-severity-severe text-white rounded-lg hover:opacity-90 disabled:opacity-50`}
       >
         <X className="w-4 h-4" />
         {rejectLabel}

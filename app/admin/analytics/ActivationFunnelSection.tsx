@@ -8,7 +8,7 @@ export function ActivationFunnelSection({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-foreground mb-4">
+      <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
         Activation Funnel (Last 7 Days)
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -34,17 +34,20 @@ export function ActivationFunnelSection({
         />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
-        <RateCard label="CTA → Pricing" value={activation.rates.ctaToPricing} />
         <RateCard
-          label="Pricing → Checkout"
+          label="CTA to pricing"
+          value={activation.rates.ctaToPricing}
+        />
+        <RateCard
+          label="Pricing to checkout"
           value={activation.rates.pricingToCheckout}
         />
         <RateCard
-          label="Checkout → Paid"
+          label="Checkout to paid"
           value={activation.rates.checkoutToPaid}
         />
         <RateCard
-          label="Landing → Paid"
+          label="Landing to paid"
           value={activation.rates.landingToCheckout}
         />
       </div>

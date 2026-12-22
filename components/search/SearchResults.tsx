@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { Filter } from "@/components/ui/filter";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent } from "@/components/ui/card";
 import { SearchResultCard } from "./SearchResultCard";
 import { AIInsightsPanel } from "./AIInsightsPanel";
 import type { SearchResult, AIInsights } from "./types";
@@ -109,21 +108,19 @@ export function SearchResults({
 
       {/* Loading State */}
       {isLoading && (
-        <div className="space-y-4">
+        <div className="mt-6 space-y-3">
           {[1, 2, 3].map((i) => (
-            <Card key={i}>
-              <CardContent className="p-4">
-                <div className="flex gap-4">
-                  <Skeleton className="h-16 w-16 rounded-lg" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-16 rounded-md" />
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-3 w-3/4" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div
+              key={i}
+              className="flex flex-col overflow-hidden rounded-lg bg-card sm:flex-row"
+            >
+              <Skeleton className="h-20 shrink-0 rounded-none bg-secondary sm:h-auto sm:w-52" />
+              <div className="flex-1 space-y-3 p-5">
+                <Skeleton className="h-7 w-56 max-w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+            </div>
           ))}
         </div>
       )}
@@ -138,18 +135,21 @@ export function SearchResults({
       {!isLoading && status.kind === "refused" && (
         <div
           role="status"
-          className="my-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4"
+          className="my-4 rounded-lg border-2 border-foreground bg-card p-5"
         >
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-xl font-bold">
             No matches are offered for this search.
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">{status.message}</p>
+          <p className="mt-1 text-base">{status.message}</p>
         </div>
       )}
 
       {!isLoading && status.kind === "unavailable" && (
-        <div role="status" className="py-8 text-center">
-          <p className="text-sm text-destructive">{status.message}</p>
+        <div
+          role="status"
+          className="my-4 rounded-lg border-2 border-destructive bg-card p-5"
+        >
+          <p className="text-base font-semibold">{status.message}</p>
         </div>
       )}
 
@@ -157,8 +157,8 @@ export function SearchResults({
         status.kind === "answered" &&
         filteredResults.length === 0 &&
         query && (
-          <div role="status" className="py-12 text-center">
-            <p className="text-sm text-muted-foreground">
+          <div role="status" className="my-4 rounded-lg bg-card p-5">
+            <p className="text-base">
               {results.length > 0
                 ? "No results match your current filters. Try adjusting your filters."
                 : `No results found for "${query}". Try a different search term.`}
@@ -182,8 +182,8 @@ export function SearchResults({
         disclaim.
       */}
       {!isLoading && filteredResults.length > 0 && (
-        <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
-          <p className="text-sm leading-relaxed text-amber-900 dark:text-amber-200">
+        <div className="mt-4 rounded-lg border-2 border-foreground bg-card px-4 py-3">
+          <p className="text-sm leading-relaxed">
             <strong>These results are not medical advice.</strong> They are
             information about natural products, their evidence levels and known
             interactions, mapped from published ingredient and property data;
@@ -195,21 +195,16 @@ export function SearchResults({
       )}
 
       {/* Results List */}
-      <div className="grid grid-cols-1 gap-3 mt-2">
-        {currentItems.map((result, index) => (
-          <div
+      <div className="mt-3 grid grid-cols-1 gap-3">
+        {currentItems.map((result) => (
+          <SearchResultCard
             key={result.id}
-            className="reveal-up"
-            style={{ animationDelay: `${index * 60}ms` }}
-          >
-            <SearchResultCard
-              result={result}
-              isFavorite={isFavorite(result.id)}
-              isLoading={favoritesLoading}
-              onFavoriteToggle={onFavoriteToggle}
-              onViewDetails={onViewDetails}
-            />
-          </div>
+            result={result}
+            isFavorite={isFavorite(result.id)}
+            isLoading={favoritesLoading}
+            onFavoriteToggle={onFavoriteToggle}
+            onViewDetails={onViewDetails}
+          />
         ))}
       </div>
 

@@ -183,12 +183,11 @@ describe("UpgradeModal", () => {
     });
   });
 
-  it('shows "Most Popular" badge on premium plan', async () => {
+  it("never claims a plan is popular: there are no numbers behind it", async () => {
     render(<UpgradeModal {...defaultProps} />);
 
-    await waitFor(() => {
-      expect(screen.getByText("Most Popular")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Upgrade to Premium")).toBeInTheDocument();
+    expect(screen.queryByText(/popular/i)).not.toBeInTheDocument();
   });
 
   it('shows "Upgrade to Basic" button for free users', async () => {

@@ -144,7 +144,7 @@ const styles = {
     margin: "0 0 16px 0",
   },
   detailsSection: {
-    backgroundColor: "#f0fdf4",
+    backgroundColor: "#e4f2ea",
     border: `1px solid ${EMAIL_BRAND.primaryColor}`,
     borderRadius: "8px",
     margin: "24px 0",
@@ -188,7 +188,7 @@ const styles = {
     textDecoration: "none",
   },
   helpSection: {
-    backgroundColor: "#f9fafb",
+    backgroundColor: "#eef7f2",
     borderRadius: "8px",
     margin: "24px 0",
     padding: "16px",

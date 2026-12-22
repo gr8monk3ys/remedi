@@ -1,30 +1,29 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PLANS, parsePlanType } from "@/lib/stripe";
-import { StatsCard, StatsGridSkeleton } from "@/components/dashboard/StatsCard";
 import {
   ActivityFeed,
   ActivityFeedSkeleton,
 } from "@/components/dashboard/ActivityFeed";
 import { UsageProgressList } from "@/components/dashboard/UsageProgress";
-import { QuickActions } from "@/components/dashboard/QuickActions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { getTodayUsage } from "@/lib/analytics/usage-tracker";
-import { Search, Heart, Star, Sparkles } from "lucide-react";
 import type { ActivityItem, UsageData } from "@/types/dashboard";
 import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Overview",
-  description:
-    "View your Remedi dashboard overview with stats, activity, and quick actions.",
+  description: "Search, see your recent activity, and check what you take.",
 };
 
 /**
  * Dashboard Overview Page
  *
- * Displays user stats, recent activity, and quick actions.
+ * A search box, recent activity, what they take, and plan usage.
  */
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -34,45 +33,49 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Welcome Header */}
-      <div>
-        <p className="eyebrow">Overview</p>
-        <h1 className="mt-2 text-2xl font-semibold text-foreground">
-          Welcome back, {user.name?.split(" ")[0] || "there"}
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          Here is an overview of your activity and account.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <h1 className="text-5xl font-extrabold leading-none sm:text-6xl">
+        Welcome back, {user.name?.split(" ")[0] || "there"}
+      </h1>
 
-      {/* Stats Cards */}
-      <Suspense fallback={<StatsGridSkeleton count={4} />}>
-        <DashboardStats userId={user.id} />
-      </Suspense>
+      {/* The next search is what people open this page for, so it is first.
+          A plain GET form: the home page runs whatever is in ?q=. */}
+      <form action="/" role="search" className="flex max-w-3xl gap-2">
+        <Input
+          name="q"
+          type="search"
+          required
+          minLength={2}
+          autoComplete="off"
+          aria-label="Search a drug or remedy"
+          placeholder="Search a drug or remedy…"
+          className="h-14 border-foreground text-lg"
+        />
+        <Button type="submit" className="h-14 px-6 text-lg">
+          Search
+        </Button>
+      </form>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Activity Feed */}
-        <div className="lg:col-span-2">
-          <Suspense fallback={<ActivityFeedSkeleton />}>
-            <RecentActivity userId={user.id} />
-          </Suspense>
-        </div>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Suspense fallback={<ActivityFeedSkeleton />}>
+          <RecentActivity userId={user.id} />
+        </Suspense>
 
-        {/* Right Sidebar */}
         <div className="space-y-6">
-          {/* Usage Stats */}
           <Suspense
             fallback={
-              <div className="h-48 animate-pulse rounded-lg bg-muted" />
+              <div className="h-32 animate-pulse rounded-lg bg-secondary" />
+            }
+          >
+            <WhatYouTake userId={user.id} />
+          </Suspense>
+          <Suspense
+            fallback={
+              <div className="h-48 animate-pulse rounded-lg bg-secondary" />
             }
           >
             <UsageStats userId={user.id} />
           </Suspense>
-
-          {/* Quick Actions */}
-          <QuickActions />
         </div>
       </div>
     </div>
@@ -80,68 +83,48 @@ export default async function DashboardPage() {
 }
 
 /**
- * Dashboard Stats Component
+ * The Medication Cabinet by name, with the two things to do about it.
  */
-async function DashboardStats({ userId }: { userId: string }) {
-  // Get date range for this month
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  // Fetch stats in parallel
-  const [searchesThisMonth, favoritesCount, reviewsCount, subscription] =
-    await Promise.all([
-      prisma.searchHistory.count({
-        where: {
-          userId,
-          createdAt: { gte: startOfMonth },
-        },
-      }),
-      prisma.favorite.count({
-        where: { userId },
-      }),
-      prisma.remedyReview.count({
-        where: { userId },
-      }),
-      prisma.subscription.findUnique({
-        where: { userId },
-        select: { plan: true, status: true },
-      }),
-    ]);
-
-  const currentPlan = parsePlanType(subscription?.plan);
-  const planDetails = PLANS[currentPlan];
-  const aiLimit = planDetails.limits.aiSearches;
-  // AI searches are always capped (0, 10, or 50), never unlimited
-  const aiRemaining = aiLimit;
+async function WhatYouTake({ userId }: { userId: string }) {
+  const medications = await prisma.medicationCabinet.findMany({
+    where: { userId, isActive: true },
+    orderBy: { createdAt: "desc" },
+    take: 8,
+    select: { id: true, name: true },
+  });
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatsCard
-        title="Searches This Month"
-        value={searchesThisMonth}
-        subtitle="Total searches"
-        icon={Search}
-      />
-      <StatsCard
-        title="Saved Favorites"
-        value={favoritesCount}
-        subtitle="Remedies saved"
-        icon={Heart}
-      />
-      <StatsCard
-        title="Reviews Written"
-        value={reviewsCount}
-        subtitle="Community contributions"
-        icon={Star}
-      />
-      <StatsCard
-        title="AI Searches"
-        value={aiRemaining}
-        subtitle={currentPlan === "free" ? "Upgrade for AI" : "Available"}
-        icon={Sparkles}
-      />
-    </div>
+    <section className="rounded-lg bg-card p-5">
+      <h2 className="text-2xl font-extrabold leading-none">What you take</h2>
+      {medications.length > 0 ? (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {medications.map(({ id, name }) => (
+            <li
+              key={id}
+              className="rounded-sm bg-secondary px-2.5 py-1 text-base font-bold"
+            >
+              {name}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm">
+          Nothing in your medication cabinet yet. Add what you take to keep it
+          in one place.
+        </p>
+      )}
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold text-primary">
+        <Link
+          href="/dashboard/health-profile"
+          className="underline underline-offset-4"
+        >
+          {medications.length > 0 ? "Edit your list" : "Add a medication"}
+        </Link>
+        <Link href="/interactions" className="underline underline-offset-4">
+          Check interactions
+        </Link>
+      </p>
+    </section>
   );
 }
 
@@ -265,5 +248,5 @@ async function UsageStats({ userId }: { userId: string }) {
     },
   ];
 
-  return <UsageProgressList usages={usages} title="Usage This Period" />;
+  return <UsageProgressList usages={usages} title="Your plan so far" />;
 }

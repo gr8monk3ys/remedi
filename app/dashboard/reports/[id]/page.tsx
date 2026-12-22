@@ -26,7 +26,7 @@ export default async function ReportDetailPage({ params }: Props) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">{report.title}</h1>
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">{report.title}</h1>
         <p className="text-muted-foreground mt-1">
           Generated {formatDate(report.createdAt)}
         </p>

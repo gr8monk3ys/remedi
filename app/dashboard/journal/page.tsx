@@ -20,7 +20,9 @@ export default async function JournalPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Remedy Journal</h1>
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">
+          Remedy Journal
+        </h1>
         <p className="text-muted-foreground mt-1">
           Track how remedies work for you over time
         </p>

@@ -7,70 +7,44 @@ interface RemedyHeroProps {
   name: string;
   description: string;
   category: string;
-  similarityScore: number;
   matchingNutrients: string[];
   evidenceLevel?: string | null;
 }
 
+/**
+ * No relevance figure here. Relevance belongs to a Remedy Mapping, a drug and
+ * a remedy together; this page has no drug, and every catalogue remedy used to
+ * read "100%" on it.
+ */
 export function RemedyHero({
   id,
   name,
   description,
   category,
-  similarityScore,
   matchingNutrients,
   evidenceLevel,
 }: RemedyHeroProps) {
-  const scorePercent = Math.round(similarityScore * 100);
-
   return (
-    <div className="mb-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{category}</Badge>
-            <EvidenceBadge level={evidenceLevel} />
-          </div>
-          <h1 className="text-3xl font-semibold sm:text-4xl">{name}</h1>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            {description}
-          </p>
-        </div>
-        <div className="shrink-0">
-          <FavoriteToggle remedyId={id} remedyName={name} />
-        </div>
-      </div>
-
-      {/* Relevance and Nutrients */}
-      <div className="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
-        {similarityScore !== undefined && (
-          <div
-            className="flex items-center gap-3"
-            title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."
-          >
-            <span className="eyebrow eyebrow-muted">Relevance</span>
-            <div className="flex items-center gap-2">
-              <div className="h-1 w-24 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full w-full origin-left rounded-full bg-primary transition-transform"
-                  style={{ transform: `scaleX(${scorePercent / 100})` }}
-                />
-              </div>
-              <span className="tabular font-mono text-xs font-medium">
-                {scorePercent}%
-              </span>
-            </div>
+    <header className="mb-10">
+      <h1 className="text-6xl font-extrabold leading-[0.9] sm:text-7xl md:text-8xl">
+        {name}
+      </h1>
+      <p className="mt-4 max-w-[60ch] text-lg leading-relaxed">{description}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <p className="text-sm font-semibold">{category}</p>
+        <EvidenceBadge level={evidenceLevel} />
+        {matchingNutrients.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
+            <span className="mr-0.5">Nutrients:</span>
+            {matchingNutrients.map((nutrient) => (
+              <Badge key={nutrient} variant="secondary">
+                {nutrient}
+              </Badge>
+            ))}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="eyebrow eyebrow-muted mr-1">Nutrients:</span>
-          {matchingNutrients.map((nutrient) => (
-            <Badge key={nutrient} variant="outline">
-              {nutrient}
-            </Badge>
-          ))}
-        </div>
+        <FavoriteToggle remedyId={id} remedyName={name} />
       </div>
-    </div>
+    </header>
   );
 }

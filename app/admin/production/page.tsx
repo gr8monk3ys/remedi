@@ -110,7 +110,7 @@ export default async function ProductionReadinessPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-semibold text-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
           Production Readiness
         </h1>
         <p className="text-muted-foreground mt-1">
@@ -147,8 +147,8 @@ export default async function ProductionReadinessPage() {
         />
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Required Environment Variables
         </h2>
         <div className="grid md:grid-cols-2 gap-3">
@@ -162,8 +162,8 @@ export default async function ProductionReadinessPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Recommended Services
         </h2>
         <div className="grid md:grid-cols-2 gap-3">
@@ -177,8 +177,8 @@ export default async function ProductionReadinessPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Runtime Services
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
@@ -216,8 +216,8 @@ export default async function ProductionReadinessPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Data Health
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
@@ -251,8 +251,8 @@ export default async function ProductionReadinessPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Production Checks
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
@@ -260,8 +260,8 @@ export default async function ProductionReadinessPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground mb-4">
+      <section className="rounded-lg bg-card p-6">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
           Ops Links & Webhooks
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
@@ -288,13 +288,13 @@ function StatusCard({
   status: "good" | "warn" | "bad";
 }) {
   const colors = {
-    good: "text-green-600 dark:text-green-400",
-    warn: "text-yellow-600 dark:text-yellow-400",
-    bad: "text-red-600 dark:text-red-400",
+    good: "text-success",
+    warn: "text-warning",
+    bad: "text-destructive",
   };
 
   return (
-    <div className="bg-card rounded-xl p-4 shadow-sm border border-border">
+    <div className="bg-card rounded-lg p-4 border border-border">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className={`text-2xl font-semibold mt-1 ${colors[status]}`}>{value}</p>
     </div>
@@ -306,10 +306,10 @@ function ChecklistRow({ name, present }: { name: string; present: boolean }) {
     <div className="flex items-center justify-between rounded-lg border border-border px-4 py-2">
       <span className="text-sm text-foreground">{name}</span>
       <span
-        className={`text-xs font-semibold px-2 py-1 rounded-full ${
+        className={`text-xs font-semibold px-2 py-1 rounded-sm ${
           present
-            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
-            : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+            ? "bg-secondary text-secondary-foreground"
+            : "bg-severity-severe text-white"
         }`}
       >
         {present ? "Set" : "Missing"}
@@ -330,9 +330,9 @@ function ServiceRow({
   subtitle?: string;
 }) {
   const colors = {
-    good: "text-green-600 dark:text-green-400",
-    warn: "text-yellow-600 dark:text-yellow-400",
-    bad: "text-red-600 dark:text-red-400",
+    good: "text-success",
+    warn: "text-warning",
+    bad: "text-destructive",
   };
 
   return (
@@ -353,7 +353,7 @@ function LinkRow({ label, envKey }: { label: string; envKey: string }) {
       {value ? (
         <a
           href={value}
-          className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline break-all"
+          className="text-sm font-medium text-info hover:underline break-all"
         >
           {value}
         </a>

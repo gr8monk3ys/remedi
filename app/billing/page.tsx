@@ -97,7 +97,7 @@ export default async function BillingPage({
 
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-semibold text-foreground mb-4">
+          <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground mb-4">
             Choose Your Plan
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -106,7 +106,7 @@ export default async function BillingPage({
         </div>
 
         {/* Current Plan Banner */}
-        <div className="mb-8 p-6 bg-card rounded-xl shadow-md">
+        <div className="mb-8 p-6 bg-card rounded-lg">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Current Plan</p>
@@ -114,14 +114,12 @@ export default async function BillingPage({
                 {planDetails.name}
               </p>
               {subscription?.status && subscription.status !== "active" && (
-                <p className="text-sm text-red-500">
+                <p className="text-sm text-destructive">
                   Status: {subscription.status}
                 </p>
               )}
               {subscription?.cancelAtPeriodEnd && (
-                <p className="text-sm text-yellow-600 dark:text-yellow-400">
-                  Cancels at period end
-                </p>
+                <p className="text-sm text-warning">Cancels at period end</p>
               )}
             </div>
             {subscription?.currentPeriodEnd && currentPlan !== "free" && (
@@ -145,7 +143,7 @@ export default async function BillingPage({
 
         {/* FAQ Section */}
         <div className="mt-16">
-          <h2 className="text-2xl font-semibold text-foreground mb-6 text-center">
+          <h2 className="text-3xl font-extrabold leading-none text-foreground mb-6 text-center">
             Frequently Asked Questions
           </h2>
           <div className="grid md:grid-cols-2 gap-6">

@@ -23,7 +23,7 @@ export const SearchHistory = memo(function SearchHistory({
   if (isLoading) {
     return (
       <div className="mb-6">
-        <h3 className="eyebrow eyebrow-muted mb-3">Recent Searches</h3>
+        <h3 className="kicker mb-3">Recent Searches</h3>
         <div className="flex items-center justify-center py-4">
           <span role="status" className="inline-flex animate-spin">
             <Loader2
@@ -43,7 +43,7 @@ export const SearchHistory = memo(function SearchHistory({
   return (
     <div className="mb-6">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="eyebrow eyebrow-muted">Recent Searches</h3>
+        <h3 className="kicker ">Recent Searches</h3>
         <button
           type="button"
           onClick={async () => {
@@ -65,11 +65,11 @@ export const SearchHistory = memo(function SearchHistory({
             key={item.id}
             type="button"
             onClick={() => onSelectQuery(item.query)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm text-foreground transition-colors hover:border-border-strong hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-border px-3 py-1 text-sm text-foreground transition-colors hover:border-border-strong hover:bg-muted"
           >
             {item.query}
             {item.resultsCount > 0 && (
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="tabular text-xs text-muted-foreground">
                 {item.resultsCount}
               </span>
             )}

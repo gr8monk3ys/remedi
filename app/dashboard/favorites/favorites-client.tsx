@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import {
   Grid3X3,
   List,
-  Heart,
   Search,
   AlertCircle,
   SlidersHorizontal,
@@ -122,23 +121,20 @@ export function FavoritesPageClient({
   // Empty state
   if (totalCount === 0 && !currentCollection) {
     return (
-      <div className="text-center py-16">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-pink-100 dark:bg-pink-900/30">
-          <Heart className="h-8 w-8 text-pink-600 dark:text-pink-400" />
-        </div>
-        <h2 className="text-xl font-semibold text-foreground mb-2">
+      <div className="rounded-lg bg-card p-6 sm:p-8">
+        <h2 className="text-3xl font-extrabold leading-none text-foreground mb-2">
           No favorites yet
         </h2>
-        <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-          Start searching for natural remedies and save the ones you find
-          helpful. Your favorites will appear here for quick access.
+        <p className="text-muted-foreground mb-6 max-w-[58ch]">
+          Search for a drug, open a remedy and press Save. It shows up here, on
+          any device you sign in to.
         </p>
         <Link
           href="/"
           className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors"
         >
           <Search className="h-4 w-4" />
-          Search for Remedies
+          Search for a drug
         </Link>
       </div>
     );
@@ -148,7 +144,7 @@ export function FavoritesPageClient({
     <div className="space-y-4">
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400">
+        <div className="flex items-center gap-2 p-4 bg-severity-severe border border-transparent rounded-lg text-white">
           <AlertCircle className="h-5 w-5 flex-shrink-0" />
           <p>{error}</p>
           <button

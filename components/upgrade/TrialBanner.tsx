@@ -125,7 +125,7 @@ export function TrialBanner({
                     : `${trialStatus.daysRemaining} day${trialStatus.daysRemaining !== 1 ? "s" : ""} left in your Premium trial`}
                 </span>
                 {trialStatus.endDate && (
-                  <span className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 tabular text-xs text-muted-foreground">
                     <Clock className="w-3.5 h-3.5" />
                     Ends {formatDate(trialStatus.endDate)}
                   </span>
@@ -194,7 +194,7 @@ export function TrialBadge({ className = "" }: { className?: string }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium ${
+      className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 tabular text-xs font-medium ${
         isUrgent
           ? "border-destructive/25 bg-destructive/10 text-destructive"
           : "border-primary/20 bg-primary/10 text-primary"

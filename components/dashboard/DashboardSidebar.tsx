@@ -17,8 +17,8 @@ import {
   UserCircle,
   BookOpen,
   FileText,
-  Leaf,
 } from "lucide-react";
+import { Wordmark } from "@/components/ui/wordmark";
 import { cn } from "@/lib/utils";
 interface DashboardUser {
   id: string;
@@ -114,21 +114,14 @@ export function DashboardSidebar({
   const NavContent = () => (
     <>
       {/* Header */}
-      <div className="flex h-14 items-center border-b border-border px-5">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-[15px] font-semibold tracking-tight"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background">
-            <Leaf className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          </span>
-          Remedi
+      <div className="flex h-16 items-center px-5">
+        <Link href="/">
+          <Wordmark />
         </Link>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4" aria-label="Dashboard navigation">
-        <p className="eyebrow eyebrow-muted px-2 pb-3">Dashboard</p>
         <ul className="space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -143,10 +136,10 @@ export function DashboardSidebar({
                   href={item.href}
                   onClick={() => setIsMobileOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors",
+                    "flex items-center gap-3 rounded-md px-2.5 py-2 text-base font-semibold transition-colors",
                     isActive
-                      ? "bg-primary/10 font-medium text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-white text-brand-on-white"
+                      : "text-foreground hover:bg-muted",
                   )}
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -187,10 +180,8 @@ export function DashboardSidebar({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-foreground">
-              {displayName}
-            </p>
-            <p className="truncate font-mono text-[11px] text-muted-foreground">
+            <p className="truncate text-sm font-semibold">{displayName}</p>
+            <p className="truncate tabular text-xs text-muted-foreground">
               {currentPlan ? planLabels[currentPlan] : "Plan unavailable"}
             </p>
           </div>
@@ -204,23 +195,23 @@ export function DashboardSidebar({
       {/* Mobile menu button */}
       <button
         type="button"
-        className="fixed top-3 left-3 z-50 rounded-md border border-border bg-card p-2 lg:hidden"
+        className="fixed top-3 left-3 fascia z-50 rounded-md p-2 lg:hidden"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
         aria-expanded={isMobileOpen}
         aria-controls="mobile-sidebar"
         aria-label={isMobileOpen ? "Close sidebar" : "Open sidebar"}
       >
         {isMobileOpen ? (
-          <X className="h-5 w-5 text-muted-foreground" />
+          <X className="h-5 w-5" />
         ) : (
-          <Menu className="h-5 w-5 text-muted-foreground" />
+          <Menu className="h-5 w-5" />
         )}
       </button>
 
       {/* Mobile overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -230,7 +221,7 @@ export function DashboardSidebar({
       <aside
         id="mobile-sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-card transition-transform duration-300 lg:hidden",
+          "fixed inset-y-0 left-0 fascia z-40 flex w-64 flex-col transition-transform duration-300 lg:hidden",
           isMobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile sidebar"
@@ -240,7 +231,7 @@ export function DashboardSidebar({
 
       {/* Desktop sidebar */}
       <aside
-        className="sticky top-0 hidden h-screen w-60 flex-col border-r border-border bg-card lg:flex"
+        className="sticky top-0 fascia hidden h-screen w-60 flex-col lg:flex"
         aria-label="Desktop sidebar"
       >
         <NavContent />

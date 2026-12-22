@@ -198,11 +198,11 @@ export function PricingClient({
   return (
     <div id="pricing">
       {/* Billing Interval Toggle */}
-      <div className="mb-10 flex justify-center">
+      <div className="mb-6 flex">
         <div
           role="group"
           aria-label="Billing interval"
-          className="inline-flex items-center rounded-md border border-border bg-card p-1"
+          className="inline-flex items-center rounded-lg border-2 border-foreground bg-card p-1"
         >
           <button
             type="button"
@@ -218,9 +218,9 @@ export function PricingClient({
               });
             }}
             aria-pressed={!isYearly}
-            className={`rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-sm px-4 py-2 text-base font-bold transition-colors ${
               !isYearly
-                ? "bg-muted text-foreground"
+                ? "bg-foreground text-background"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -240,14 +240,14 @@ export function PricingClient({
               });
             }}
             aria-pressed={isYearly}
-            className={`flex items-center gap-2 rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-sm px-4 py-2 text-base font-bold transition-colors ${
               isYearly
-                ? "bg-muted text-foreground"
+                ? "bg-foreground text-background"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Yearly
-            <span className="rounded-sm border border-primary/20 bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary">
+            <span className="tabular text-sm font-semibold">
               Save {YEARLY_DISCOUNT_PERCENT}%
             </span>
           </button>
@@ -270,10 +270,10 @@ export function PricingClient({
 
       {/* Manage subscription link */}
       {hasActiveSubscription && (
-        <div className="mt-12 text-center">
+        <div className="mt-6">
           <a
             href="/billing"
-            className="font-medium text-primary hover:underline"
+            className="font-bold text-primary underline underline-offset-4"
           >
             Manage your subscription
           </a>
@@ -282,11 +282,11 @@ export function PricingClient({
 
       {/* Not signed in message */}
       {!isAuthenticated && (
-        <div className="mt-12 text-center">
-          <p className="text-muted-foreground mb-4">Already have an account?</p>
+        <div className="mt-6">
+          <span>Already have an account? </span>
           <Link
             href="/sign-in?redirect_url=/pricing"
-            className="font-medium text-primary hover:underline"
+            className="font-bold text-primary underline underline-offset-4"
           >
             Sign in to manage your subscription
           </Link>

@@ -47,7 +47,7 @@ export function HealthStatus() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-200 dark:border-red-900 px-4 py-3 text-sm text-red-600 dark:text-red-300">
+      <div className="rounded-lg border border-destructive px-4 py-3 text-sm text-destructive">
         {error}
       </div>
     );

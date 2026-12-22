@@ -85,10 +85,10 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background">
             <Shield className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           </span>
-          <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+          <h1 className="text-base font-semibold text-foreground">
             Admin Panel
           </h1>
-          <span className="ml-auto rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] capitalize text-muted-foreground">
+          <span className="ml-auto rounded-sm bg-muted px-1.5 py-0.5 tabular text-xs capitalize text-muted-foreground">
             {userRole}
           </span>
         </div>
@@ -106,7 +106,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                 className={cn(
                   "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors",
                   isActive
-                    ? "bg-primary/10 font-medium text-primary"
+                    ? "bg-white font-semibold text-brand-on-white"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
                 aria-current={isActive ? "page" : undefined}
@@ -168,16 +168,16 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           on a phone. */}
       <button
         type="button"
-        className="lg:hidden fixed top-4 left-4 z-50 rounded-lg border border-border bg-card p-2 shadow-md"
+        className="lg:hidden fixed top-4 left-4 z-50 fascia rounded-md p-2"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
         aria-expanded={isMobileOpen}
         aria-controls="admin-mobile-sidebar"
         aria-label={isMobileOpen ? "Close admin menu" : "Open admin menu"}
       >
         {isMobileOpen ? (
-          <X className="h-6 w-6 text-muted-foreground" />
+          <X className="h-6 w-6" />
         ) : (
-          <Menu className="h-6 w-6 text-muted-foreground" />
+          <Menu className="h-6 w-6" />
         )}
       </button>
 
@@ -194,7 +194,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       <aside
         id="admin-mobile-sidebar"
         className={cn(
-          "lg:hidden fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-card transition-transform duration-300",
+          "lg:hidden fixed inset-y-0 left-0 fascia z-40 flex w-64 flex-col transition-transform duration-300",
           isMobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Admin navigation"
@@ -204,7 +204,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
 
       {/* Desktop sidebar */}
       <aside
-        className="hidden w-64 flex-col border-r border-border bg-card lg:flex"
+        className="fascia hidden w-64 flex-col lg:flex"
         aria-label="Admin navigation"
       >
         <SidebarContent />

@@ -8,10 +8,10 @@ export function CohortRetentionSection({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-foreground mb-4">
+      <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
         Cohort Retention (Weekly)
       </h2>
-      <div className="rounded-lg border border-border bg-card p-6 overflow-x-auto">
+      <div className="rounded-lg bg-card p-6 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground border-b border-border">
@@ -42,9 +42,7 @@ export function CohortRetentionSection({
                   key={row.weekStart}
                   className="border-b border-border last:border-0 text-foreground"
                 >
-                  <td className="py-2 pr-4 font-mono text-xs">
-                    {row.weekStart}
-                  </td>
+                  <td className="py-2 pr-4 tabular text-xs">{row.weekStart}</td>
                   <td className="py-2 pr-4">{row.signups}</td>
                   <td className="py-2 pr-4">{row.week0}</td>
                   <td className="py-2 pr-4">{row.week1}</td>

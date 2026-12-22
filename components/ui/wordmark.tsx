@@ -33,22 +33,23 @@ interface WordmarkProps {
 }
 
 /**
- * The Remedi lockup: a two-cell dispensing label. An ink cell holding the
- * prescription sign, then the name in the label's own ink. The accessible
- * name is the word alone, so a link around it reads "Remedi".
+ * The Remedi lockup: a two-cell dispensing label. A bottle-amber cell holding
+ * the prescription sign, then the name on white label stock. It is printed
+ * matter, so it looks the same on every surface and in both themes. The
+ * accessible name is the word alone, so a link around it reads "Remedi".
  */
 export function Wordmark({ className }: WordmarkProps) {
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-stretch overflow-hidden rounded-sm border-[1.5px] border-foreground text-foreground",
+        "inline-flex h-8 items-stretch overflow-hidden rounded-sm bg-label-stock text-label-ink",
         className,
       )}
     >
-      <span className="flex w-7 items-center justify-center bg-foreground text-background">
+      <span className="flex w-8 items-center justify-center bg-[var(--bottle-shade)] text-white">
         <RxGlyph className="h-4 w-4" />
       </span>
-      <span className="flex items-center px-2 text-[15px] font-bold leading-none tracking-[-0.01em]">
+      <span className="flex items-center condensed px-2.5 pt-0.5 text-xl font-extrabold leading-none">
         Remedi
       </span>
     </span>

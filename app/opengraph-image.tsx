@@ -5,125 +5,153 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const runtime = "edge";
 
-export default function OGImage(): ImageResponse {
+const INK = "#10231b";
+const STICKERS = [
+  { label: "Similar use", fill: "#f7c92e" },
+  { label: "Complementary", fill: "#8cc7f0" },
+  { label: "Supportive", fill: "#d9c3f2" },
+];
+
+/** The home page's bottle, with the three labels a remedy can carry. */
+export default async function OGImage(): Promise<ImageResponse> {
+  // Satori reads TTF, not WOFF2, so the headline weight has its own file.
+  const anek = await fetch(
+    new URL("./fonts/AnekLatin-CondensedExtraBold.ttf", import.meta.url),
+  ).then((response) => response.arrayBuffer());
+
   return new ImageResponse(
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "linear-gradient(135deg, #1e6b38, #2d8a4e)",
-        fontFamily: "system-ui, sans-serif",
-        position: "relative",
-        overflow: "hidden",
+        background: "#e4f2ea",
+        color: INK,
+        fontFamily: "Anek",
       }}
     >
-      {/* Subtle decorative circle */}
       <div
         style={{
-          position: "absolute",
-          top: "-80px",
-          right: "-80px",
-          width: "400px",
-          height: "400px",
-          borderRadius: "50%",
-          background: "rgba(255, 255, 255, 0.06)",
           display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: 740,
+          padding: "64px 0 56px 72px",
         }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: "-120px",
-          left: "-60px",
-          width: "350px",
-          height: "350px",
-          borderRadius: "50%",
-          background: "rgba(255, 255, 255, 0.04)",
-          display: "flex",
-        }}
-      />
+      >
+        <div style={{ fontSize: 112, lineHeight: 0.95, display: "flex" }}>
+          Search a drug. See what honestly relates to it.
+        </div>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              width: 64,
+              height: 64,
+              alignItems: "center",
+              justifyContent: "center",
+              background: "#a84e08",
+            }}
+          >
+            <svg
+              width="44"
+              height="44"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.2"
+              strokeLinecap="square"
+            >
+              <path d="M5 17V3h5.25a3.5 3.5 0 0 1 0 7H5" />
+              <path d="M9 10l7 7" />
+              <path d="M11.5 17l5-5" />
+            </svg>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              height: 64,
+              alignItems: "center",
+              padding: "6px 22px 0",
+              background: "#ffffff",
+              fontSize: 46,
+            }}
+          >
+            Remedi
+          </div>
+        </div>
+      </div>
 
-      {/* Leaf icon */}
       <div
         style={{
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          marginBottom: "24px",
+          width: 340,
+          marginLeft: 48,
+          paddingTop: 72,
         }}
       >
-        <svg
-          aria-hidden="true"
-          width="72"
-          height="72"
-          viewBox="0 0 72 72"
-          fill="none"
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            width: 296,
+            height: 76,
+            padding: "18px 12px 0",
+            background: "#ffffff",
+            borderRadius: "10px 10px 4px 4px",
+          }}
         >
-          <path
-            d="M36 8C36 8 56 16 56 36C56 56 36 64 36 64C36 64 16 56 16 36C16 16 36 8 36 8Z"
-            fill="rgba(255,255,255,0.2)"
-            stroke="rgba(255,255,255,0.9)"
-            strokeWidth="2"
-          />
-          <path d="M36 18V54" stroke="rgba(255,255,255,0.7)" strokeWidth="2" />
-          <path
-            d="M36 30C30 26 24 28 24 28"
-            stroke="rgba(255,255,255,0.5)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M36 38C42 34 48 36 48 36"
-            stroke="rgba(255,255,255,0.5)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
+          {Array.from({ length: 20 }, (_, i) => (
+            <div key={i} style={{ width: 4, background: "#cfdcd5" }} />
+          ))}
+        </div>
+        <div style={{ width: 268, height: 18, background: "#a84e08" }} />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            width: 340,
+            height: 560,
+            paddingTop: 32,
+            background: "#c8640f",
+            borderRadius: "32px 32px 0 0",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              padding: "22px 24px 14px",
+              background: "#ffffff",
+              fontSize: 72,
+              lineHeight: 1,
+            }}
+          >
+            Ibuprofen
+          </div>
+          {STICKERS.map(({ label, fill }) => (
+            <div
+              key={label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                height: 92,
+                padding: "8px 24px 0",
+                borderBottom: "6px solid #ffffff",
+                background: fill,
+                fontSize: 44,
+              }}
+            >
+              {label}
+            </div>
+          ))}
+        </div>
       </div>
-
-      {/* App name */}
-      <div
-        style={{
-          fontSize: "72px",
-          fontWeight: 700,
-          color: "#ffffff",
-          letterSpacing: "-1px",
-          marginBottom: "12px",
-          display: "flex",
-        }}
-      >
-        Remedi
-      </div>
-
-      {/* Tagline */}
-      <div
-        style={{
-          fontSize: "28px",
-          fontWeight: 400,
-          color: "rgba(255, 255, 255, 0.85)",
-          display: "flex",
-        }}
-      >
-        What honestly relates to your medication
-      </div>
-
-      {/* Bottom accent line */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: "0",
-          left: "0",
-          right: "0",
-          height: "4px",
-          background: "rgba(255, 255, 255, 0.2)",
-          display: "flex",
-        }}
-      />
     </div>,
-    { ...size },
+    {
+      ...size,
+      fonts: [{ name: "Anek", data: anek, weight: 800, style: "normal" }],
+    },
   );
 }

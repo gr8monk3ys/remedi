@@ -32,8 +32,10 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl px-4 pt-32 pb-20 md:px-8">
-        <h1 className="text-4xl font-semibold">Privacy Policy</h1>
-        <p className="mt-3 mb-12 font-mono text-xs text-muted-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">
+          Privacy Policy
+        </h1>
+        <p className="mt-3 mb-12 tabular text-xs text-muted-foreground">
           Last updated:{" "}
           {new Date(`${LAST_UPDATED}T00:00:00Z`).toLocaleDateString("en-US", {
             month: "long",
@@ -45,7 +47,9 @@ export default function PrivacyPolicyPage() {
 
         <div className="max-w-none">
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">1. Introduction</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              1. Introduction
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               Welcome to Remedi. We respect your privacy and are committed to
               protecting your personal data. This privacy policy explains how we
@@ -55,7 +59,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               2. Information We Collect
             </h2>
             <h3 className="text-xl font-medium mb-3">
@@ -97,8 +101,8 @@ export default function PrivacyPolicyPage() {
                 your request
               </li>
             </ul>
-            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
-              <p className="leading-relaxed text-amber-900 dark:text-amber-200">
+            <div className="mb-4 rounded-lg border border-transparent bg-severity-mild p-4">
+              <p className="leading-relaxed text-warning">
                 <strong>This is special category data.</strong> Under UK and EU
                 GDPR (Article 9), information about your health receives extra
                 protection. We process it only on the basis of your explicit
@@ -123,7 +127,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               3. How We Use Your Information
             </h2>
             <ul className="mb-4 list-disc space-y-1 pl-6 leading-relaxed text-muted-foreground">
@@ -136,7 +140,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">4. Data Sharing</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              4. Data Sharing
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We do not sell your personal data. We may share information with:
             </p>
@@ -151,7 +157,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">5. Data Security</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              5. Data Security
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We implement appropriate security measures to protect your data,
               including:
@@ -165,7 +173,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">6. Your Rights</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              6. Your Rights
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               Depending on your location, you may have the right to:
             </p>
@@ -179,7 +189,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">7. Cookies</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              7. Cookies
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We use essential cookies for authentication and session
               management. These are required for the service to work and cannot
@@ -206,7 +218,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               8. Children&rsquo;s Privacy
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -218,7 +230,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               9. Changes to This Policy
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -229,7 +241,9 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">10. Contact Us</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              10. Contact Us
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               If you have questions about this privacy policy or your data,
               please contact us at:

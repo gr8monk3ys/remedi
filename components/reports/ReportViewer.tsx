@@ -8,17 +8,9 @@ import {
   Printer,
   Star,
 } from "lucide-react";
-import { getEvidenceMeta, UNCLASSIFIED_EVIDENCE } from "@/lib/evidence-levels";
+import { EvidenceBadge } from "@/components/remedy/EvidenceBadge";
+import { cn } from "@/lib/utils";
 import { severityPresentation } from "@/components/interactions/interaction.types";
-
-/**
- * Evidence colours come from the shared config so a "Moderate" remedy does not
- * appear in one colour here and another on its detail page.
- */
-function evidenceClasses(level?: string | null): string {
-  const meta = getEvidenceMeta(level) ?? UNCLASSIFIED_EVIDENCE;
-  return `${meta.bgClassName} ${meta.textClassName}`;
-}
 
 /**
  * The shape `lib/ai/report-generator.ts` stores. Keep the two in step: a field
@@ -70,7 +62,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
         <span className="mx-auto mb-4 flex w-fit shrink-0 animate-spin">
           <Loader2 className="w-8 h-8 text-primary" />
         </span>
-        <h3 className="text-lg font-semibold mb-2">Generating Your Report</h3>
+        <h3 className="text-xl font-bold leading-tight mb-2">Generating Your Report</h3>
         <p className="text-sm text-muted-foreground">
           This may take a minute. Refresh the page to check for updates.
         </p>
@@ -82,7 +74,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
     return (
       <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-8 text-center">
         <AlertTriangle className="mx-auto mb-4 h-8 w-8 text-destructive" />
-        <h3 className="text-lg font-semibold mb-2">Report Generation Failed</h3>
+        <h3 className="text-xl font-bold leading-tight mb-2">Report Generation Failed</h3>
         <p className="text-sm text-muted-foreground">
           We were unable to generate this report. Please try again.
         </p>
@@ -108,8 +100,8 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
 
       {/* Summary */}
       {content.summary && (
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="text-lg font-semibold mb-3">Summary</h3>
+        <div className="rounded-lg bg-card p-6">
+          <h3 className="text-xl font-bold leading-tight mb-3">Summary</h3>
           <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
             {content.summary}
           </p>
@@ -127,7 +119,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
               aria-hidden="true"
               className="h-5 w-5 text-warning"
             />
-            <h3 className="text-lg font-semibold text-foreground">
+            <h3 className="text-xl font-bold leading-tight text-foreground">
               Interactions Not Checked
             </h3>
           </div>
@@ -141,8 +133,8 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
 
       {content.interactionCheck === "checked" &&
         (content.interactionWarnings?.length ?? 0) === 0 && (
-          <div className="rounded-lg border border-border bg-card p-6">
-            <h3 className="text-lg font-semibold mb-2">Interaction Warnings</h3>
+          <div className="rounded-lg bg-card p-6">
+            <h3 className="text-xl font-bold leading-tight mb-2">Interaction Warnings</h3>
             <p className="text-sm text-muted-foreground">
               No known interactions were found between the medications in your
               cabinet in our database. This does not guarantee the absence of
@@ -159,7 +151,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
                 aria-hidden="true"
                 className="h-5 w-5 text-warning"
               />
-              <h3 className="text-lg font-semibold text-foreground">
+              <h3 className="text-xl font-bold leading-tight text-foreground">
                 Interaction Warnings
               </h3>
             </div>
@@ -169,28 +161,31 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
                 return (
                   <div
                     key={i}
-                    className={`rounded-lg border p-4 ${severity.borderColor} ${severity.bgColor}`}
+                    className="overflow-hidden rounded-sm border-2 border-border"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-medium text-sm">
+                    <div
+                      className={cn(
+                        "flex items-center gap-2 p-3 font-bold",
+                        severity.stickerClassName,
+                      )}
+                    >
+                      <severity.icon
+                        aria-hidden="true"
+                        className="h-5 w-5 shrink-0"
+                      />
+                      <span className="flex-1">
                         {warning.substanceA} + {warning.substanceB}
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 text-xs font-medium ${severity.color}`}
-                      >
-                        <severity.icon
-                          aria-hidden="true"
-                          className="h-3.5 w-3.5"
-                        />
-                        {severity.label}
-                      </span>
+                      <span className="text-sm">{severity.label}</span>
                     </div>
+                    <div className="p-3">
                     <p className="text-sm text-muted-foreground">
                       {warning.description}
                     </p>
                     {warning.recommendation && (
                       <p className="text-sm mt-2">{warning.recommendation}</p>
                     )}
+                    </div>
                   </div>
                 );
               })}
@@ -200,8 +195,8 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
 
       {/* Recommendations */}
       {content.recommendations && content.recommendations.length > 0 && (
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="text-lg font-semibold mb-4">Recommendations</h3>
+        <div className="rounded-lg bg-card p-6">
+          <h3 className="text-xl font-bold leading-tight mb-4">Recommendations</h3>
           <div className="space-y-4">
             {content.recommendations.map((rec, i) => (
               <div key={i} className="rounded-lg border p-4">
@@ -211,11 +206,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
                     <h4 className="font-semibold">{rec.name}</h4>
                   </div>
                   {rec.evidenceLevel && (
-                    <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${evidenceClasses(rec.evidenceLevel)}`}
-                    >
-                      {rec.evidenceLevel}
-                    </span>
+                    <EvidenceBadge level={rec.evidenceLevel} />
                   )}
                 </div>
                 {rec.reasoning && (
@@ -246,8 +237,8 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
 
       {/* Sources */}
       {content.sources && content.sources.length > 0 && (
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="text-lg font-semibold mb-3">Sources</h3>
+        <div className="rounded-lg bg-card p-6">
+          <h3 className="text-xl font-bold leading-tight mb-3">Sources</h3>
           <ul className="space-y-2">
             {content.sources.map((entry, i) => {
               const source =
@@ -283,7 +274,7 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
       )}
 
       {/* Disclaimer */}
-      <div className="rounded-xl border bg-muted/50 p-4">
+      <div className="rounded-lg border bg-muted/50 p-4">
         <p className="text-xs text-muted-foreground text-center">
           This report is for informational purposes only and should not replace
           professional medical advice. Always consult a healthcare provider

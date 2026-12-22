@@ -117,9 +117,11 @@ export function MedicationCabinetList({
   const activeMeds = medications.filter((m) => m.isActive);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-6 space-y-6">
+    <div className="rounded-lg bg-card p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Medication Cabinet</h2>
+        <h2 className="text-2xl font-extrabold leading-tight">
+          Medication Cabinet
+        </h2>
         <button
           type="button"
           onClick={() => setShowForm(true)}
@@ -151,15 +153,15 @@ export function MedicationCabinetList({
 
       {interactionOutcome?.kind === "known" &&
         interactionOutcome.data.length > 0 && (
-          <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-red-800 dark:text-red-300">
+          <div className="rounded-lg border border-transparent bg-severity-severe p-4 space-y-3">
+            <div className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="w-5 h-5" />
               <span className="font-semibold">Interaction Alerts</span>
             </div>
             {interactionOutcome.data.map((interaction) => (
               <div
                 key={interaction.id}
-                className="text-sm text-red-700 dark:text-red-400 pl-7"
+                className="text-sm text-destructive pl-7"
               >
                 <span className="font-medium">
                   {interaction.substanceA} + {interaction.substanceB}
@@ -203,28 +205,31 @@ export function MedicationCabinetList({
               <div
                 key={med.id}
                 className={cn(
-                  "flex items-center gap-4 p-4 rounded-lg border",
+                  "flex items-center gap-4 p-4 rounded-lg bg-card",
                   !med.isActive && "opacity-60",
                 )}
               >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-5 h-5 text-primary" />
-                </div>
+                <Icon
+                  aria-hidden="true"
+                  className="w-5 h-5 flex-shrink-0 text-muted-foreground"
+                />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium truncate">{med.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    <span className="condensed text-xl font-bold leading-none truncate">
+                      {med.name}
+                    </span>
+                    <span className="text-xs px-2 py-0.5 rounded-sm bg-muted text-muted-foreground">
                       {TYPE_LABELS[med.type] ?? med.type}
                     </span>
                     {!med.isActive && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                      <span className="text-xs px-2 py-0.5 rounded-sm bg-muted text-muted-foreground">
                         Inactive
                       </span>
                     )}
                   </div>
                   <div className="text-sm text-muted-foreground mt-0.5">
                     {med.dosage && <span>{med.dosage}</span>}
-                    {med.dosage && med.frequency && <span> &middot; </span>}
+                    {med.dosage && med.frequency && <span>, </span>}
                     {med.frequency && (
                       <span>{FREQ_LABELS[med.frequency] ?? med.frequency}</span>
                     )}
@@ -235,7 +240,7 @@ export function MedicationCabinetList({
                   onClick={() => handleDelete(med.id)}
                   disabled={deletingId === med.id}
                   aria-label={`Remove ${med.name}`}
-                  className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-muted-foreground hover:text-red-600 transition-colors"
+                  className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-destructive transition-colors"
                 >
                   {deletingId === med.id ? (
                     <span className="inline-flex shrink-0 animate-spin">

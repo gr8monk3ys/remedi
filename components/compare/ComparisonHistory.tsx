@@ -140,7 +140,7 @@ export function ComparisonHistory({
           <span className="font-medium text-foreground">
             Recent Comparisons
           </span>
-          <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-full">
+          <span className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded-sm">
             {history.length}
           </span>
         </div>
@@ -189,7 +189,7 @@ export function ComparisonHistory({
                         e.stopPropagation();
                         deleteEntry(entry.id);
                       }}
-                      className="absolute right-12 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-red-50 dark:hover:bg-red-900/20"
+                      className="absolute right-12 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-muted"
                       aria-label={`Delete comparison: ${entry.remedyNames.join(" vs ")}`}
                     >
                       <X className="w-4 h-4" />
@@ -202,7 +202,7 @@ export function ComparisonHistory({
               <div className="px-4 py-3 border-t border-border bg-muted">
                 <button
                   onClick={clearAllHistory}
-                  className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+                  className="flex items-center gap-2 text-sm text-destructive hover:text-destructive transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                   Clear History

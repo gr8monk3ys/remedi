@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useEffect } from "react";
-import { Search as SearchIcon, X as XIcon, Sparkles } from "lucide-react";
+import { Search as SearchIcon, X as XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -93,7 +93,7 @@ export function SearchInput({
       {/* Search Input */}
       <div className="relative">
         <SearchIcon
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 sm:left-5 sm:h-6 sm:w-6 -translate-y-1/2 text-foreground"
           aria-hidden="true"
         />
         <Input
@@ -102,7 +102,7 @@ export function SearchInput({
           type="search"
           aria-label="Search for pharmaceuticals or natural remedies"
           data-search-input
-          className="h-12 pl-10 pr-28 text-base md:text-[15px]"
+          className="h-16 rounded-lg border-foreground pl-12 pr-28 text-base placeholder:text-muted-foreground sm:pl-14 sm:pr-36 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
           placeholder={
             useAiSearch
               ? "Describe your needs naturally…"
@@ -117,7 +117,7 @@ export function SearchInput({
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="absolute right-[5.75rem] top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground transition-colors hover:text-foreground"
+            className="absolute right-[5.5rem] sm:right-[6.75rem] top-1/2 -translate-y-1/2 rounded-sm p-1.5 text-muted-foreground transition-colors hover:text-foreground"
             aria-label="Clear search"
           >
             <XIcon className="h-4 w-4" />
@@ -126,14 +126,13 @@ export function SearchInput({
         <Button
           type="button"
           data-search-button
-          size="sm"
           onClick={() => {
             if (debounceTimeoutRef.current) {
               clearTimeout(debounceTimeoutRef.current);
             }
             onSearch();
           }}
-          className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 px-4"
+          className="absolute right-2 top-1/2 h-12 -translate-y-1/2 px-4 text-base sm:px-5 sm:text-lg"
         >
           Search
         </Button>
@@ -142,7 +141,7 @@ export function SearchInput({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Suggestions */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-muted-foreground">Try</span>
+          <span className="mr-1 text-sm font-semibold">Try</span>
           {suggestions.map((suggestion) => {
             const isActive = query === suggestion;
             return (
@@ -150,10 +149,10 @@ export function SearchInput({
                 type="button"
                 key={suggestion}
                 className={cn(
-                  "rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "rounded-sm border px-2.5 py-1 text-sm font-semibold transition-colors",
                   isActive
                     ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
+                    : "border-border-strong bg-card text-foreground hover:border-foreground",
                 )}
                 aria-pressed={isActive}
                 onClick={() => handleSuggestionClick(suggestion)}
@@ -176,13 +175,9 @@ export function SearchInput({
             <button
               type="button"
               onClick={() => setUseAiSearch(!useAiSearch)}
-              className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm font-semibold transition-colors hover:text-primary"
               aria-pressed={useAiSearch}
             >
-              <Sparkles
-                className={cn("h-3.5 w-3.5", useAiSearch && "text-primary")}
-                aria-hidden="true"
-              />
               {useAiSearch ? "AI Search On" : "AI Search"}
             </button>
           </div>

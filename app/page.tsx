@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({ path: "/" });
 const LABELS = [
   {
     type: "Alternative",
-    body: "Studied or traditionally used for a similar purpose. Not a replacement for the drug. The strongest label, and the rarest — most medications never carry it.",
+    body: "Studied or traditionally used for a similar purpose. Not a replacement for the drug. The strongest label, and the rarest: most medications never carry it.",
   },
   {
     type: "Complementary",
@@ -40,14 +40,6 @@ const STEPS = [
   },
 ] as const;
 
-/**
- * Below the hero the page reads like a package insert: each section's
- * heading sits in a left column beside its content, ruled off from the next.
- */
-const SECTION =
-  "reveal-on-scroll grid gap-4 border-t border-border-strong py-10 md:grid-cols-[13rem_1fr] md:gap-12 md:py-14";
-const SIDE_HEADING = "text-base font-bold leading-snug tracking-[-0.01em]";
-
 export default function Home() {
   return (
     <main className="px-4 pt-14 md:px-8">
@@ -57,68 +49,71 @@ export default function Home() {
           __html: JSON.stringify(generateWebApplicationSchema()),
         }}
       />
-      <div className="mx-auto max-w-6xl">
-        {/* Hero: the search, then an example of what it returns. */}
-        <section className="pt-10 pb-12 md:pt-16 md:pb-16">
-          <p className="mb-4 text-sm font-semibold">
-            Remedi is a natural remedy reference for people who take medication
-          </p>
-          <h1 className="max-w-3xl text-[2.25rem] font-bold leading-[1.04] tracking-[-0.035em] sm:text-5xl md:text-[3.5rem]">
+
+      {/* Hero: the search, beside a bottle labelled with an example answer.
+          globals.css puts the bottle away once a real search is running. */}
+      <section className="home-hero mx-auto grid max-w-6xl items-start gap-x-16 gap-y-12 pt-10 pb-16 md:pt-16 md:pb-24">
+        <div className="min-w-0">
+          <h1 className="max-w-[12ch] text-[3.25rem] font-extrabold leading-[0.9] sm:text-7xl lg:text-[5.75rem]">
             Search a drug. See what honestly relates to it.
           </h1>
-          <p className="mt-5 max-w-[62ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+          <div className="mt-8 md:mt-10">
+            <SearchSection />
+          </div>
+          <p className="mt-8 text-lg font-bold md:text-xl">
+            Remedi is a natural remedy reference for people who take medication
+          </p>
+          <p className="mt-2 max-w-[58ch] text-base leading-relaxed md:text-lg">
             Every mapping is labelled Similar use, Complementary or Supportive,
             so you can see what it is actually claiming. None of them is a
             replacement for a prescribed medication. Some medications carry no
-            mappings at all — that is a decision, not a gap.
+            mappings at all: that is a decision, not a gap.
           </p>
-
-          <div className="mt-8 max-w-3xl">
-            {/* globals.css hides the example once real results show here. */}
-            <div className="home-search">
-              <SearchSection />
-            </div>
-            <ExampleResult className="home-example mt-4" />
-          </div>
-        </section>
-
-        <div className="max-w-3xl pb-12 empty:hidden">
-          <FavoritesSection />
         </div>
+        <ExampleResult className="home-example mx-auto w-full max-w-sm" />
+      </section>
 
-        <section aria-labelledby="labels-heading" className={SECTION}>
-          <h2 id="labels-heading" className={SIDE_HEADING}>
-            What a label is allowed to claim
-          </h2>
-          <dl className="divide-y divide-border border-y border-border">
-            {LABELS.map(({ type, body }) => {
-              const meta = REPLACEMENT_TYPE_META[type];
-              return (
-                <div
-                  key={type}
-                  className="grid gap-2 py-4 sm:grid-cols-[9.5rem_1fr] sm:gap-6"
-                >
-                  <dt>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-sm border px-2 py-0.5 text-sm font-semibold",
-                        meta.badgeClassName,
-                      )}
-                    >
-                      {meta.label}
-                    </span>
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-muted-foreground">
-                    {body}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
+      <div className="mx-auto max-w-6xl pb-16 empty:hidden">
+        <FavoritesSection />
+      </div>
 
-        <section aria-labelledby="demo-heading" className={SECTION}>
-          <h2 id="demo-heading" className={SIDE_HEADING}>
+      <section
+        aria-labelledby="labels-heading"
+        className="mx-auto max-w-6xl pb-20 md:pb-28"
+      >
+        <h2
+          id="labels-heading"
+          className="text-4xl font-extrabold leading-none sm:text-5xl"
+        >
+          What a label is allowed to claim
+        </h2>
+        <dl className="mt-8 grid gap-2 md:grid-cols-3">
+          {LABELS.map(({ type, body }) => {
+            const meta = REPLACEMENT_TYPE_META[type];
+            return (
+              <div
+                key={type}
+                className={cn("rounded-sm p-5 md:p-6", meta.badgeClassName)}
+              >
+                <dt className="condensed text-3xl font-extrabold leading-none">
+                  {meta.label}
+                </dt>
+                <dd className="mt-3 text-base leading-relaxed">{body}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+
+      <section
+        aria-labelledby="demo-heading"
+        className="fascia -mx-4 px-4 py-14 md:-mx-8 md:px-8 md:py-20"
+      >
+        <div className="mx-auto grid max-w-6xl items-end gap-8 lg:grid-cols-[1fr_44rem] lg:gap-12">
+          <h2
+            id="demo-heading"
+            className="text-4xl font-extrabold leading-none sm:text-5xl"
+          >
             Every feature, in under two minutes
           </h2>
           <video
@@ -127,7 +122,7 @@ export default function Home() {
             preload="none"
             poster="/videos/remedi-demo-poster.jpg"
             aria-label="Remedi demo, narrated with captions"
-            className="aspect-[16/10] w-full max-w-3xl rounded-lg border border-border-strong bg-card"
+            className="aspect-[16/10] w-full rounded-lg bg-black"
           >
             <source src="/videos/remedi-demo.mp4" type="video/mp4" />
             <track
@@ -138,60 +133,70 @@ export default function Home() {
               default
             />
           </video>
-        </section>
+        </div>
+      </section>
 
-        <section aria-labelledby="how-heading" className={SECTION}>
-          <div>
-            <h2 id="how-heading" className={SIDE_HEADING}>
-              How it works
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Three passes, from curated data to a scored mapping. The pipeline
-              prefers reviewed mappings and falls back to public data, never the
-              other way round.
-            </p>
+      <section
+        aria-labelledby="how-heading"
+        className="mx-auto grid max-w-6xl gap-10 py-20 md:py-28 lg:grid-cols-[1fr_1.4fr] lg:gap-16"
+      >
+        <div>
+          <h2
+            id="how-heading"
+            className="text-4xl font-extrabold leading-none sm:text-5xl"
+          >
+            How it works
+          </h2>
+          <p className="mt-4 max-w-[48ch] text-base leading-relaxed">
+            Three passes, from curated data to a scored mapping. The pipeline
+            prefers reviewed mappings and falls back to public data, never the
+            other way round.
+          </p>
+          <div className="mt-6">
+            <OnboardingWrapper />
           </div>
-          <div>
-            <ol className="divide-y divide-border border-y border-border">
-              {STEPS.map(({ title, body }, index) => (
-                <li
-                  key={title}
-                  className="grid grid-cols-[2rem_1fr] gap-x-3 py-4"
-                >
-                  <span className="tabular text-sm font-bold">
-                    {index + 1}.
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-semibold">{title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-5">
-              <OnboardingWrapper />
-            </div>
-          </div>
-        </section>
+        </div>
+        <ol className="rounded-lg bg-card">
+          {STEPS.map(({ title, body }, index) => (
+            <li
+              key={title}
+              className="grid grid-cols-[2.25rem_1fr] gap-x-2 border-t border-border p-5 first:border-t-0 md:p-6"
+            >
+              <span className="condensed tabular text-3xl font-extrabold leading-none">
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="text-2xl font-bold leading-none">{title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+                  {body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        {/* The disclaimer is set like a package insert's boxed warning. */}
-        <section aria-labelledby="disclaimer-heading" className="pb-16">
-          <div className="max-w-3xl border-2 border-foreground p-5 md:p-6">
-            <h2 id="disclaimer-heading" className="text-base font-bold">
-              Not medical advice
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed">
-              This application is for informational purposes only and is not a
-              substitute for professional medical advice. Always consult a
-              healthcare provider before making changes to your treatment plan.
-              Never stop or change a prescribed medication without talking to
-              your doctor or pharmacist.
-            </p>
-          </div>
-        </section>
-      </div>
+      {/* Set like the boxed warning on a package insert. */}
+      <section
+        aria-labelledby="disclaimer-heading"
+        className="mx-auto max-w-6xl pb-20 md:pb-28"
+      >
+        <div className="border-4 border-foreground bg-card p-6 md:grid md:grid-cols-[1fr_1.4fr] md:gap-16 md:p-8">
+          <h2
+            id="disclaimer-heading"
+            className="text-4xl font-extrabold leading-none"
+          >
+            Not medical advice
+          </h2>
+          <p className="mt-3 text-base leading-relaxed md:mt-0">
+            This application is for informational purposes only and is not a
+            substitute for professional medical advice. Always consult a
+            healthcare provider before making changes to your treatment plan.
+            Never stop or change a prescribed medication without talking to your
+            doctor or pharmacist.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

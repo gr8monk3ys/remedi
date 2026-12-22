@@ -24,7 +24,7 @@ export function FeaturesStep(_props: FeaturesStepProps): React.ReactNode {
             <Search className="h-4 w-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-xl font-bold leading-tight text-foreground">
               Smart Search
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -46,7 +46,7 @@ export function FeaturesStep(_props: FeaturesStepProps): React.ReactNode {
             <Sparkles className="h-4 w-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-xl font-bold leading-tight text-foreground">
               AI-Powered Matching
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -67,7 +67,7 @@ export function FeaturesStep(_props: FeaturesStepProps): React.ReactNode {
             <Heart className="h-4 w-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="text-xl font-bold leading-tight text-foreground">
               Save Favorites
             </h3>
             <p className="text-sm text-muted-foreground">

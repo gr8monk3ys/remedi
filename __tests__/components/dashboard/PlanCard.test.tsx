@@ -106,30 +106,10 @@ describe("PlanCard", () => {
     expect(currentPlanTexts.length).toBe(2);
   });
 
-  it('shows "Most Popular" badge when isPopular is true and not current plan', () => {
-    render(
-      <PlanCard
-        {...defaultProps}
-        plan="premium"
-        isPopular={true}
-        isCurrentPlan={false}
-      />,
-    );
+  it("never claims a plan is popular: there are no numbers behind it", () => {
+    render(<PlanCard {...defaultProps} plan="premium" isCurrentPlan={false} />);
 
-    expect(screen.getByText("Most Popular")).toBeInTheDocument();
-  });
-
-  it('does not show "Most Popular" badge when isCurrentPlan is true', () => {
-    render(
-      <PlanCard
-        {...defaultProps}
-        plan="premium"
-        isPopular={true}
-        isCurrentPlan={true}
-      />,
-    );
-
-    expect(screen.queryByText("Most Popular")).not.toBeInTheDocument();
+    expect(screen.queryByText(/popular/i)).not.toBeInTheDocument();
   });
 
   it("shows upgrade button for non-current paid plans", () => {

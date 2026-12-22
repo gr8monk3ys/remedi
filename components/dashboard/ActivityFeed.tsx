@@ -1,5 +1,4 @@
 import { formatDistanceToNow } from "date-fns";
-import { Search, Heart, Star, FileText, HeartOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/types/dashboard";
 
@@ -9,22 +8,6 @@ interface ActivityFeedProps {
   maxItems?: number;
   className?: string;
 }
-
-const activityIcons = {
-  search: Search,
-  favorite_add: Heart,
-  favorite_remove: HeartOff,
-  review: Star,
-  contribution: FileText,
-};
-
-const activityColors = {
-  search: "bg-primary/10 text-primary",
-  favorite_add: "bg-primary/10 text-primary",
-  favorite_remove: "bg-muted text-muted-foreground",
-  review: "bg-premium-surface text-premium",
-  contribution: "bg-primary/10 text-primary",
-};
 
 /**
  * Activity Feed Component
@@ -45,62 +28,49 @@ export function ActivityFeed({
 
   if (activities.length === 0) {
     return (
-      <div
-        className={cn("rounded-lg border border-border bg-card p-5", className)}
-      >
-        <h3 className="eyebrow eyebrow-muted mb-4">Recent Activity</h3>
-        <div className="text-center py-8">
-          <Search className="mx-auto mb-3 h-8 w-8 text-muted-foreground/60" />
-          <p className="text-muted-foreground">No recent activity</p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Start searching to see your activity here
-          </p>
-        </div>
+      <div className={cn("rounded-lg bg-card p-5", className)}>
+        <h2 className="mb-3 text-2xl font-extrabold leading-none">
+          Recent Activity
+        </h2>
+        <p>No recent activity</p>
+        <p className="text-sm text-muted-foreground">
+          Start searching to see your activity here
+        </p>
       </div>
     );
   }
 
   return (
-    <div
-      className={cn("rounded-lg border border-border bg-card p-5", className)}
-    >
-      <h3 className="eyebrow eyebrow-muted mb-4">Recent Activity</h3>
+    <div className={cn("rounded-lg bg-card p-5", className)}>
+      <h2 className="mb-3 text-2xl font-extrabold leading-none">
+        Recent Activity
+      </h2>
 
-      <div className="space-y-1">
-        {displayedActivities.map((activity) => {
-          const Icon = activityIcons[activity.type];
-          const colorClass = activityColors[activity.type];
-
-          return (
-            <div
-              key={activity.id}
-              className="flex items-start gap-3 rounded-md p-3 transition-colors hover:bg-muted/60"
-            >
-              <div className={cn("shrink-0 rounded-md p-2", colorClass)}>
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                  {activity.title}
+      <ul className="divide-y divide-border">
+        {displayedActivities.map((activity) => (
+          <li
+            key={activity.id}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold">
+                {activity.title}
+              </p>
+              {activity.description && (
+                <p className="truncate text-sm text-muted-foreground">
+                  {activity.description}
                 </p>
-                {activity.description && (
-                  <p className="text-sm text-muted-foreground truncate">
-                    {activity.description}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground mt-1">
-                  <time dateTime={activity.timestamp.toISOString()}>
-                    {formatDistanceToNow(activity.timestamp, {
-                      addSuffix: true,
-                    })}
-                  </time>
-                </p>
-              </div>
+              )}
             </div>
-          );
-        })}
-      </div>
+            <time
+              className="shrink-0 text-sm text-muted-foreground"
+              dateTime={activity.timestamp.toISOString()}
+            >
+              {formatDistanceToNow(activity.timestamp, { addSuffix: true })}
+            </time>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -116,9 +86,7 @@ export function ActivityFeedSkeleton({
   className?: string;
 }) {
   return (
-    <div
-      className={cn("rounded-lg border border-border bg-card p-5", className)}
-    >
+    <div className={cn("rounded-lg bg-card p-5", className)}>
       <div className="mb-4 h-3 w-32 animate-pulse rounded bg-muted" />
 
       <div className="space-y-1">

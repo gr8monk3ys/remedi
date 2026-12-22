@@ -40,8 +40,8 @@ export default function Error({
             aria-hidden="true"
           />
         </div>
-        <p className="eyebrow eyebrow-muted">Error</p>
-        <h2 className="mt-2 text-2xl font-semibold text-foreground">
+        <p className="kicker ">Error</p>
+        <h2 className="mt-2 text-3xl font-extrabold leading-none text-foreground">
           Something went wrong
         </h2>
         <p className="mt-3 text-muted-foreground">
@@ -55,7 +55,7 @@ export default function Error({
           </Button>
         </div>
         {error.digest && (
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
+          <p className="mt-6 tabular text-xs text-muted-foreground">
             Error ID: {error.digest}
           </p>
         )}

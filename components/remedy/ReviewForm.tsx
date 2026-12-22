@@ -89,7 +89,7 @@ export function ReviewForm({
   return (
     <form onSubmit={handleSubmit} className="bg-muted rounded-lg p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-foreground">
+        <h3 className="text-xl font-bold leading-tight text-foreground">
           Write a Review
         </h3>
         {onCancel && (
@@ -121,7 +121,7 @@ export function ReviewForm({
               <Star
                 className={`w-7 h-7 transition-colors ${
                   star <= (hoverRating || rating)
-                    ? "text-yellow-400 fill-yellow-400"
+                    ? "text-warning fill-warning"
                     : "text-muted-foreground/40"
                 }`}
               />
@@ -181,8 +181,8 @@ export function ReviewForm({
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        <div className="mb-4 p-3 bg-severity-severe border border-transparent rounded-lg">
+          <p className="text-sm text-destructive">{error}</p>
         </div>
       )}
 

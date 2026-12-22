@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, Zap, Sparkles, Loader2 } from "lucide-react";
+import { X, Check, Loader2 } from "lucide-react";
 import { PLANS, TRIAL_DAYS, type PlanType } from "@/lib/stripe-config";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { toast } from "sonner";
@@ -121,7 +121,7 @@ export function UpgradeModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-black/60"
             onClick={onClose}
           />
 
@@ -133,22 +133,19 @@ export function UpgradeModal({
             className="fixed inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:max-w-2xl md:w-full z-50 flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl"
           >
             {/* Header */}
-            <div className="premium-gradient-panel relative px-6 py-8 text-white">
+            <div className="fascia relative px-6 py-8 text-white">
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-full transition-colors"
+                className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-sm transition-colors"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="flex items-center gap-3 mb-3">
-                <div className="rounded-md border border-white/20 bg-white/10 p-2">
-                  <Zap className="w-6 h-6" />
-                </div>
-                <h2 className="text-2xl font-semibold">{message.title}</h2>
-              </div>
-              <p className="text-white/90">{message.description}</p>
+              <h2 className="text-3xl font-extrabold leading-none">
+                {message.title}
+              </h2>
+              <p className="mt-2 max-w-[52ch]">{message.description}</p>
 
               {/* Usage indicator if applicable */}
               {currentUsage !== undefined &&
@@ -180,12 +177,10 @@ export function UpgradeModal({
               {/* Upgrade cards */}
               <div className="grid md:grid-cols-2 gap-4">
                 {/* Basic Plan */}
-                <div className="rounded-lg border border-border p-4">
-                  <h4 className="font-semibold text-foreground mb-1">
-                    {PLANS.basic.name}
-                  </h4>
+                <div className="rounded-lg border-2 border-border p-4">
+                  <h4 className="mb-1 text-xl font-bold">{PLANS.basic.name}</h4>
                   <div className="mb-3">
-                    <span className="tabular text-2xl font-semibold tracking-tight text-foreground">
+                    <span className="condensed tabular text-4xl font-extrabold">
                       ${PLANS.basic.price}
                     </span>
                     <span className="text-muted-foreground">/month</span>
@@ -221,15 +216,12 @@ export function UpgradeModal({
                 </div>
 
                 {/* Premium Plan */}
-                <div className="relative rounded-lg border border-primary p-4 ring-1 ring-primary">
-                  <div className="absolute -top-2.5 left-4 rounded-sm bg-primary px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-primary-foreground">
-                    Most Popular
-                  </div>
-                  <h4 className="font-semibold text-foreground mb-1">
+                <div className="rounded-lg border-2 border-foreground p-4">
+                  <h4 className="mb-1 text-xl font-bold">
                     {PLANS.premium.name}
                   </h4>
                   <div className="mb-3">
-                    <span className="tabular text-2xl font-semibold tracking-tight text-foreground">
+                    <span className="condensed tabular text-4xl font-extrabold">
                       ${PLANS.premium.price}
                     </span>
                     <span className="text-muted-foreground">/month</span>
@@ -280,9 +272,7 @@ export function UpgradeModal({
                       <span className="inline-flex shrink-0 animate-spin">
                         <Loader2 className="w-4 h-4" />
                       </span>
-                    ) : (
-                      <Sparkles className="w-4 h-4" />
-                    )}
+                    ) : null}
                     Start {TRIAL_DAYS}-day free trial
                   </button>
                 )}

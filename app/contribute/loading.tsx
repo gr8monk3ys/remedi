@@ -8,7 +8,7 @@ export default function ContributeLoading() {
         <div className="mb-8">
           <Skeleton className="h-4 w-28 mb-4" />
           <div className="flex items-center gap-3 mb-4">
-            <Skeleton className="h-14 w-14 rounded-xl" />
+            <Skeleton className="h-14 w-14 rounded-lg" />
             <div>
               <Skeleton className="h-8 w-56" />
               <Skeleton className="mt-1 h-4 w-72" />
@@ -19,7 +19,7 @@ export default function ContributeLoading() {
         </div>
 
         {/* Form Card */}
-        <div className="rounded-lg border border-border bg-card p-6 md:p-8">
+        <div className="rounded-lg bg-card p-6 md:p-8">
           <div className="space-y-6">
             {[1, 2, 3, 4].map((i) => (
               <div key={i}>

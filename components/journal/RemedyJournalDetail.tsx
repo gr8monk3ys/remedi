@@ -44,12 +44,12 @@ const TREND_CONFIG = {
   improving: {
     icon: TrendingUp,
     label: "Improving",
-    color: "text-green-600 dark:text-green-400",
+    color: "text-success",
   },
   declining: {
     icon: TrendingDown,
     label: "Declining",
-    color: "text-red-600 dark:text-red-400",
+    color: "text-destructive",
   },
   stable: {
     icon: Minus,
@@ -100,15 +100,15 @@ export function RemedyJournalDetail({
       </div>
 
       {/* Chart */}
-      <div className="rounded-lg border border-border bg-card p-6">
+      <div className="rounded-lg bg-card p-6">
         <EffectivenessChart data={insights.ratingHistory} />
       </div>
 
       {/* Symptom & Side Effect Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {insights.topSymptoms.length > 0 && (
-          <div className="rounded-lg border border-border bg-card p-6">
-            <h3 className="text-sm font-semibold mb-3">
+          <div className="rounded-lg bg-card p-6">
+            <h3 className="text-xl font-bold leading-tight mb-3">
               Most Reported Symptoms
             </h3>
             <div className="space-y-2">
@@ -121,7 +121,7 @@ export function RemedyJournalDetail({
                     </div>
                     <div className="h-1.5 rounded-full bg-muted mt-1">
                       <div
-                        className="h-full rounded-full bg-blue-500"
+                        className="h-full rounded-full bg-secondary"
                         style={{
                           width: `${(count / insights.totalEntries) * 100}%`,
                         }}
@@ -135,8 +135,8 @@ export function RemedyJournalDetail({
         )}
 
         {insights.topSideEffects.length > 0 && (
-          <div className="rounded-lg border border-border bg-card p-6">
-            <h3 className="text-sm font-semibold mb-3">
+          <div className="rounded-lg bg-card p-6">
+            <h3 className="text-xl font-bold leading-tight mb-3">
               Most Reported Side Effects
             </h3>
             <div className="space-y-2">
@@ -149,7 +149,7 @@ export function RemedyJournalDetail({
                     </div>
                     <div className="h-1.5 rounded-full bg-muted mt-1">
                       <div
-                        className="h-full rounded-full bg-red-500"
+                        className="h-full rounded-full bg-severity-severe"
                         style={{
                           width: `${(count / insights.totalEntries) * 100}%`,
                         }}
@@ -164,8 +164,8 @@ export function RemedyJournalDetail({
       </div>
 
       {/* Entries List */}
-      <div className="rounded-lg border border-border bg-card p-6">
-        <h3 className="text-lg font-semibold mb-4">All Entries</h3>
+      <div className="rounded-lg bg-card p-6">
+        <h3 className="text-xl font-bold leading-tight mb-4">All Entries</h3>
         <div className="space-y-3">
           {entries.map((entry) => (
             <JournalEntryCard key={entry.id} entry={entry} />

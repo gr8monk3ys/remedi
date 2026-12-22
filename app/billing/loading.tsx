@@ -11,7 +11,7 @@ export default function BillingLoading() {
         </div>
 
         {/* Current Plan Banner */}
-        <div className="mb-8 p-6 bg-card rounded-xl shadow-md">
+        <div className="mb-8 p-6 bg-card rounded-lg">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <Skeleton className="h-4 w-24" />
@@ -24,7 +24,7 @@ export default function BillingLoading() {
         {/* Plan Cards */}
         <div className="grid md:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-xl p-6 shadow-md">
+            <div key={i} className="bg-card rounded-lg p-6">
               <Skeleton className="h-6 w-20 mb-2" />
               <Skeleton className="h-10 w-28 mb-4" />
               <div className="space-y-3">

@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   EVIDENCE_LABELS,
   severityPresentation,
   type Interaction,
 } from "./interaction.types";
-import { SeverityBadge } from "./SeverityBadge";
 
+/**
+ * One interaction, printed like the auxiliary label a pharmacist sticks on
+ * the box: the severity sticker first and full width, the pair on it, the
+ * explanation on white below.
+ */
 export function InteractionCard({
   interaction,
 }: {
@@ -21,89 +24,79 @@ export function InteractionCard({
   const config = severityPresentation(interaction.severity);
 
   return (
-    <Card className={config.borderColor}>
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <config.icon
-                aria-hidden="true"
-                className={`h-4 w-4 shrink-0 ${config.color}`}
-              />
-              <span>
-                {interaction.substanceA} + {interaction.substanceB}
-              </span>
-            </CardTitle>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <SeverityBadge severity={interaction.severity} />
-              {interaction.evidence && (
-                <Badge variant="outline" className="text-xs">
-                  {EVIDENCE_LABELS[interaction.evidence] ||
-                    interaction.evidence}
-                </Badge>
-              )}
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setExpanded(!expanded)}
-            aria-expanded={expanded}
-            aria-label={expanded ? "Collapse details" : "Expand details"}
-          >
-            {expanded ? (
-              <ChevronUp className="h-4 w-4" />
-            ) : (
-              <ChevronDown className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <article className="overflow-hidden rounded-lg bg-card">
+      <div className={cn("p-4 sm:px-5", config.stickerClassName)}>
+        <p className="flex items-center gap-2 text-base font-bold">
+          <config.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+          {config.label}
+        </p>
+        <h3 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">
+          {interaction.substanceA} + {interaction.substanceB}
+        </h3>
+      </div>
+
+      <div className="p-4 sm:p-5">
         {!config.known && (
-          <p className="mb-3 text-sm font-medium text-slate-700 dark:text-slate-300">
+          <p className="mb-3 text-sm font-semibold">
             We hold a record of this interaction but not a severity we
             recognise, so we cannot tell you how serious it is. Treat it as
             unassessed and ask a pharmacist or prescriber before combining
             these.
           </p>
         )}
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        <p className="max-w-[68ch] leading-relaxed">
           {interaction.description}
         </p>
 
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
+            aria-label={expanded ? "Collapse details" : "Expand details"}
+          >
+            {expanded ? "Hide details" : "Why, and what to do"}
+            {expanded ? <ChevronUp /> : <ChevronDown />}
+          </Button>
+          {interaction.evidence && (
+            <span className="text-sm text-muted-foreground">
+              Basis:{" "}
+              <span className="font-semibold text-foreground">
+                {EVIDENCE_LABELS[interaction.evidence] || interaction.evidence}
+              </span>
+            </span>
+          )}
+        </div>
+
         {expanded && (
-          <div className="mt-4 space-y-4">
-            {interaction.mechanism && (
+          <div className="mt-5 max-w-[68ch] space-y-4 border-t border-border pt-4">
+            {interaction.recommendation && (
               <div>
-                <h4 className="text-sm font-medium mb-1">Mechanism</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {interaction.mechanism}
+                <h4 className="text-lg font-bold">Recommendation</h4>
+                <p className="mt-0.5 leading-relaxed">
+                  {interaction.recommendation}
                 </p>
               </div>
             )}
 
-            {interaction.recommendation && (
-              <div
-                className={`rounded-lg p-3 ${config.bgColor} ${config.borderColor} border`}
-              >
-                <h4 className={`text-sm font-medium mb-1 ${config.color}`}>
-                  Recommendation
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {interaction.recommendation}
+            {interaction.mechanism && (
+              <div>
+                <h4 className="text-lg font-bold">Mechanism</h4>
+                <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                  {interaction.mechanism}
                 </p>
               </div>
             )}
 
             {interaction.sources.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium mb-1">Sources</h4>
-                <ul className="space-y-1">
+                <h4 className="text-lg font-bold">Sources</h4>
+                <ul className="mt-0.5 space-y-1">
                   {interaction.sources.map((source, index) => (
                     <li
                       key={index}
-                      className="text-xs text-muted-foreground leading-relaxed"
+                      className="text-sm leading-relaxed text-muted-foreground"
                     >
                       {source}
                     </li>
@@ -113,7 +106,7 @@ export function InteractionCard({
             )}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }

@@ -67,9 +67,9 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case "admin":
-        return <Crown className="w-4 h-4 text-yellow-500" />;
+        return <Crown className="w-4 h-4 text-warning" />;
       case "moderator":
-        return <Shield className="w-4 h-4 text-blue-500" />;
+        return <Shield className="w-4 h-4 text-info" />;
       default:
         return <UserIcon className="w-4 h-4 text-muted-foreground" />;
     }
@@ -77,10 +77,8 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
 
   const getRoleBadge = (role: string) => {
     const colors = {
-      admin:
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-      moderator:
-        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+      admin: "bg-severity-mild text-label-ink",
+      moderator: "bg-secondary text-secondary-foreground",
       user: "bg-muted text-foreground",
     };
     return colors[role as keyof typeof colors] || colors.user;
@@ -89,12 +87,9 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
   const getPlanBadge = (plan: string | undefined) => {
     if (!plan || plan === "free") return null;
     const colors = {
-      basic:
-        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      premium:
-        "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-      enterprise:
-        "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
+      basic: "bg-secondary text-secondary-foreground",
+      premium: "bg-secondary text-secondary-foreground",
+      enterprise: "bg-secondary text-secondary-foreground",
     };
     return colors[plan as keyof typeof colors] || null;
   };
@@ -105,22 +100,22 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
         <table className="w-full">
           <thead className="bg-muted">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 User
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Role
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Plan
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Activity
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Joined
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-sm font-bold text-foreground">
                 Actions
               </th>
             </tr>
@@ -160,7 +155,7 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
                   <div className="flex items-center gap-2">
                     {getRoleIcon(user.role)}
                     <span
-                      className={`px-2 py-1 text-xs rounded-full capitalize ${getRoleBadge(
+                      className={`px-2 py-1 text-xs rounded-sm capitalize ${getRoleBadge(
                         user.role,
                       )}`}
                     >
@@ -171,7 +166,7 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
                 <td className="px-6 py-4 whitespace-nowrap">
                   {user.subscription ? (
                     <span
-                      className={`px-2 py-1 text-xs rounded-full capitalize ${
+                      className={`px-2 py-1 text-xs rounded-sm capitalize ${
                         getPlanBadge(user.subscription.plan) ||
                         "bg-muted text-foreground"
                       }`}
@@ -232,7 +227,7 @@ export function UserTable({ users, currentPage, totalPages }: UserTableProps) {
                             Set as Admin
                           </button>
                           <hr className="my-1 border-border" />
-                          <button className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2">
+                          <button className="w-full px-4 py-2 text-left text-sm text-destructive hover:bg-muted flex items-center gap-2">
                             <Trash2 className="w-4 h-4" />
                             Delete User
                           </button>

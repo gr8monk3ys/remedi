@@ -9,8 +9,12 @@
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Loader2, CreditCard, Sparkles } from "lucide-react";
-import { PLANS, type PlanType } from "@/lib/stripe-config";
+import { Check, Loader2, CreditCard } from "lucide-react";
+import {
+  PLANS,
+  type PlanType,
+  YEARLY_DISCOUNT_PERCENT,
+} from "@/lib/stripe-config";
 import { createLogger } from "@/lib/logger";
 import { formatPrice } from "@/lib/utils";
 
@@ -107,8 +111,8 @@ export function BillingClient({
             }`}
           >
             Yearly
-            <span className="ml-1 font-mono text-[11px] font-medium text-primary">
-              Save 17%
+            <span className="ml-1 tabular text-xs font-semibold">
+              Save {YEARLY_DISCOUNT_PERCENT}%
             </span>
           </button>
         </div>
@@ -221,24 +225,13 @@ function PlanCard({
   highlighted,
 }: PlanCardProps) {
   return (
-    <div
-      className={`relative overflow-hidden rounded-lg border bg-card ${
-        highlighted ? "border-primary ring-1 ring-primary" : "border-border"
-      }`}
-    >
-      {highlighted && (
-        <div className="premium-gradient-band absolute top-0 left-0 right-0 py-1 text-center text-sm font-medium text-white">
-          <Sparkles className="w-4 h-4 inline mr-1" />
-          Most Popular
-        </div>
-      )}
-
-      <div className={`p-6 ${highlighted ? "pt-10" : ""}`}>
+    <div className={`rounded-lg bg-card ${highlighted ? "fascia" : ""}`}>
+      <div className="p-6">
         <h3 className="text-xl font-semibold text-foreground mb-2">{name}</h3>
         <p className="text-muted-foreground text-sm mb-4">{description}</p>
 
         <div className="mb-6">
-          <span className="tabular text-4xl font-semibold tracking-tight text-foreground">
+          <span className="condensed tabular text-6xl font-extrabold leading-none">
             {formatPrice(price)}
           </span>
           <span className="text-muted-foreground">/month</span>

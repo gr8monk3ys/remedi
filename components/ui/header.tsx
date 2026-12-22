@@ -107,6 +107,11 @@ const NAV_LINKS = [
  */
 const APP_CHROME_PREFIXES = ["/dashboard", "/admin"];
 
+/** The active page is underlined on the fascia, not only a brighter white. */
+const NAV_LINK =
+  "inline-flex h-14 items-center border-y-4 border-transparent px-3 text-[1.0625rem] font-semibold transition-colors hover:text-foreground";
+const NAV_LINK_ACTIVE = "border-b-label-similar text-foreground";
+
 function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -125,8 +130,8 @@ export function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full border-b border-border-strong bg-background">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
+    <header className="fixed top-0 left-0 z-50 w-full fascia px-4 md:px-8">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center rounded-sm">
           <Wordmark />
@@ -142,9 +147,9 @@ export function Header() {
                 isActivePath(pathname, link.href) ? "page" : undefined
               }
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm transition-colors hover:text-foreground",
+                NAV_LINK,
                 isActivePath(pathname, link.href)
-                  ? "text-foreground"
+                  ? NAV_LINK_ACTIVE
                   : "text-muted-foreground",
               )}
             >
@@ -156,14 +161,14 @@ export function Header() {
           <Link
             href={getCompareUrl()}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors hover:text-foreground",
+              NAV_LINK,
+              "gap-1.5",
               isActivePath(pathname, "/compare")
-                ? "text-foreground"
+                ? NAV_LINK_ACTIVE
                 : "text-muted-foreground",
             )}
             aria-label={`Compare remedies${items.length > 0 ? ` (${items.length} selected)` : ""}`}
           >
-            <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
             Compare
             {items.length > 0 && (
               <Badge className="h-5 px-1.5">{items.length}</Badge>

@@ -8,7 +8,6 @@
 
 import Link from "next/link";
 import { AlertTriangle, Lock, LogIn, Timer } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import type { UnknownReason } from "@/lib/interactions/read";
 
 interface InteractionUnavailableProps {
@@ -66,23 +65,20 @@ export function InteractionUnavailable({
   }[reason];
 
   return (
-    <Card className="border-amber-300 dark:border-amber-800">
-      <CardContent className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-        <Icon
-          className="h-8 w-8 text-amber-600 dark:text-amber-500"
-          aria-hidden="true"
-        />
-        <h3 className="text-base font-medium">{title}</h3>
-        <p className="max-w-md text-sm text-muted-foreground">{body}</p>
+    <div className="flex gap-3 rounded-lg border-2 border-foreground bg-card p-4 sm:p-5">
+      <Icon className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
+      <div>
+        <h3 className="text-xl font-bold leading-tight">{title}</h3>
+        <p className="mt-1 max-w-[62ch]">{body}</p>
         {action && (
           <Link
             href={action.href}
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="mt-2 inline-block font-bold text-primary underline underline-offset-4"
           >
             {action.label}
           </Link>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

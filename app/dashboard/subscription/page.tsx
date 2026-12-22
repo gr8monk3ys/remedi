@@ -115,7 +115,9 @@ export default async function SubscriptionPage(): Promise<React.JSX.Element | nu
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Subscription</h1>
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
+          Subscription
+        </h1>
         <p className="text-muted-foreground mt-1">
           Manage your plan, view usage, and explore available upgrades.
         </p>

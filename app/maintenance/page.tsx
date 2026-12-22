@@ -27,8 +27,8 @@ export default function MaintenancePage(): React.ReactElement {
           <Wrench className="h-5 w-5 text-warning" aria-hidden="true" />
         </div>
 
-        <p className="eyebrow eyebrow-muted">Status</p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">
+        <p className="kicker ">Status</p>
+        <h1 className="mt-2 text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
           Under Maintenance
         </h1>
 
@@ -38,8 +38,8 @@ export default function MaintenancePage(): React.ReactElement {
         </p>
 
         {/* Estimated Time */}
-        <div className="mt-8 rounded-lg border border-border bg-card p-5">
-          <p className="eyebrow eyebrow-muted">Estimated downtime</p>
+        <div className="mt-8 rounded-lg bg-card p-5">
+          <p className="kicker ">Estimated downtime</p>
           <p className="mt-2 text-xl font-semibold text-foreground">
             Less than 30 minutes
           </p>

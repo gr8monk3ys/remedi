@@ -7,7 +7,6 @@ import {
   resolveRelatedRemedies,
   toDetailedRemedy,
 } from "@/lib/db";
-import { Separator } from "@/components/ui/separator";
 import { BackButton } from "@/components/remedy/BackButton";
 import { logger } from "@/lib/logger";
 import { isUuid } from "@/lib/utils";
@@ -164,7 +163,7 @@ export default async function RemedyDetailPage({ params }: RemedyPageProps) {
 
   return (
     <div className="min-h-screen px-4 pt-24 pb-16 md:px-8">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         {/* Navigation */}
         <div className="mb-6">
           <BackButton />
@@ -175,12 +174,9 @@ export default async function RemedyDetailPage({ params }: RemedyPageProps) {
           name={remedy.name}
           description={remedy.description}
           category={remedy.category}
-          similarityScore={remedy.similarityScore}
           matchingNutrients={remedy.matchingNutrients}
           evidenceLevel={remedy.evidenceLevel}
         />
-
-        <Separator className="mb-8" />
 
         <RemedyContent
           id={id}

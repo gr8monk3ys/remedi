@@ -303,7 +303,7 @@ export function ModerationQueue({
                           key={i}
                           className={
                             i < review.rating
-                              ? "text-yellow-400"
+                              ? "text-warning"
                               : "text-muted-foreground/40"
                           }
                         >
