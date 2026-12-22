@@ -197,8 +197,8 @@ export function CompareClient({
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <p className="eyebrow">Compare</p>
-            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
+            <p className="kicker">Compare</p>
+            <h1 className="mt-1 text-4xl font-extrabold leading-none sm:text-5xl">
               Compare Remedies
             </h1>
           </div>
@@ -278,7 +278,7 @@ export function CompareClient({
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-lg border border-border bg-card">
             <Plus className="h-7 w-7 text-muted-foreground" />
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">
+          <h2 className="text-3xl font-extrabold leading-none text-foreground mb-2">
             No remedies to compare
           </h2>
           <p className="text-muted-foreground mb-6 max-w-md mx-auto">
@@ -360,7 +360,7 @@ export function CompareClient({
                           {remedy.name}
                         </h2>
                         {remedy.category && (
-                          <span className="mt-1 inline-block rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                          <span className="mt-1 inline-block rounded-sm bg-muted px-1.5 py-0.5 tabular text-xs font-medium text-muted-foreground">
                             {remedy.category}
                           </span>
                         )}

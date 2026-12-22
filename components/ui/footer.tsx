@@ -32,8 +32,8 @@ const FOOTER_COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border-strong bg-card">
-      <div className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <footer className="fascia px-4 md:px-8">
+      <div className="mx-auto max-w-6xl py-12">
         <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="max-w-xs">
             <Link href="/" className="inline-flex rounded-sm">
@@ -47,10 +47,8 @@ export function Footer() {
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.heading} aria-label={column.heading}>
-              <p className="border-b border-border pb-2 text-sm font-semibold">
-                {column.heading}
-              </p>
-              <ul className="mt-3 space-y-2.5">
+              <p className="condensed text-lg font-bold">{column.heading}</p>
+              <ul className="mt-2 space-y-2">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link

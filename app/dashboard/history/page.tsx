@@ -39,7 +39,7 @@ export default async function HistoryPage({ searchParams }: PageProps) {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">
+          <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
             Search History
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -47,7 +47,7 @@ export default async function HistoryPage({ searchParams }: PageProps) {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6">
+        <div className="rounded-lg bg-card p-6">
           <p className="text-foreground">
             Upgrade to unlock your full search history and export tools.
           </p>
@@ -78,7 +78,7 @@ export default async function HistoryPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
           Search History
         </h1>
         <p className="text-muted-foreground mt-1">

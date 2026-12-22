@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Sparkles, Zap, Crown } from "lucide-react";
 import { cn, formatPrice } from "@/lib/utils";
 import type { PlanType } from "@/lib/stripe-config";
 
@@ -12,7 +11,6 @@ interface PlanCardProps {
   yearlyPrice?: number;
   features: string[];
   isCurrentPlan?: boolean;
-  isPopular?: boolean;
   interval?: "monthly" | "yearly";
   onSelect?: () => void;
   onManage?: () => void;
@@ -20,18 +18,6 @@ interface PlanCardProps {
   isLoading?: boolean;
   className?: string;
 }
-
-const planIcons: Record<PlanType, typeof Sparkles> = {
-  free: Sparkles,
-  basic: Zap,
-  premium: Crown,
-};
-
-const planIconColors: Record<PlanType, string> = {
-  free: "text-muted-foreground",
-  basic: "text-primary",
-  premium: "accent-text",
-};
 
 /**
  * Plan Card Component
@@ -46,7 +32,6 @@ export function PlanCard({
   yearlyPrice,
   features,
   isCurrentPlan = false,
-  isPopular = false,
   interval = "monthly",
   onSelect,
   onManage,
@@ -54,7 +39,6 @@ export function PlanCard({
   isLoading = false,
   className,
 }: PlanCardProps) {
-  const Icon = planIcons[plan] || Sparkles;
   const monthlyEquivalent =
     interval === "yearly" && yearlyPrice ? yearlyPrice / 12 : price;
 
@@ -62,60 +46,39 @@ export function PlanCard({
     return <PlanCardSkeleton className={className} />;
   }
 
-  const highlighted = isPopular && !isCurrentPlan;
-
   return (
     <div
       className={cn(
-        "relative flex flex-col rounded-lg border bg-card p-6",
-        isCurrentPlan
-          ? "border-primary ring-1 ring-primary"
-          : highlighted
-            ? "plan-premium-border"
-            : "border-border",
+        "flex flex-col rounded-lg border-2 bg-card p-6",
+        isCurrentPlan ? "border-foreground" : "border-card",
         className,
       )}
     >
-      {highlighted && (
-        <span className="absolute -top-2.5 left-6 inline-flex items-center rounded-sm bg-primary px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-primary-foreground">
-          Most Popular
-        </span>
-      )}
-
-      {isCurrentPlan && (
-        <span className="absolute -top-2.5 left-6 inline-flex items-center rounded-sm border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-primary">
-          Current Plan
-        </span>
-      )}
-
-      <div className="flex items-center gap-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background">
-          <Icon
-            className={cn("h-4 w-4", planIconColors[plan])}
-            aria-hidden="true"
-          />
-        </span>
-        <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-3xl font-extrabold leading-none">{name}</h3>
+        {isCurrentPlan && (
+          <span className="rounded-sm bg-foreground px-2 py-0.5 text-xs font-bold leading-5 text-background">
+            Current Plan
+          </span>
+        )}
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        {description}
-      </p>
+      <p className="mt-2 text-sm">{description}</p>
 
       <div className="mt-5 mb-6">
         {price === 0 ? (
-          <p className="tabular text-3xl font-semibold tracking-tight text-foreground">
+          <p className="condensed tabular text-5xl font-extrabold leading-none">
             Free
           </p>
         ) : (
           <>
-            <p className="tabular text-3xl font-semibold tracking-tight text-foreground">
+            <p className="condensed tabular text-5xl font-extrabold leading-none">
               {formatPrice(monthlyEquivalent)}
               <span className="ml-1 text-sm font-normal text-muted-foreground">
                 /mo
               </span>
             </p>
             {interval === "yearly" && yearlyPrice && (
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
+              <p className="mt-1 tabular text-xs text-muted-foreground">
                 {formatPrice(yearlyPrice)} billed annually
               </p>
             )}
@@ -123,14 +86,13 @@ export function PlanCard({
         )}
       </div>
 
-      <ul className="mb-6 space-y-2.5" role="list">
-        {features.map((feature, index) => (
-          <li key={index} className="flex items-start gap-2.5">
-            <Check
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <span className="text-sm text-muted-foreground">{feature}</span>
+      <ul
+        className="mb-6 divide-y divide-border border-t border-border text-sm"
+        role="list"
+      >
+        {features.map((feature) => (
+          <li key={feature} className="py-1.5">
+            {feature}
           </li>
         ))}
       </ul>
@@ -155,7 +117,7 @@ export function PlanCard({
             disabled={!onSelect}
             className={cn(
               "w-full rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              plan === "free"
+              plan === "free" || actionLabel === "Downgrade"
                 ? "border border-border bg-card text-foreground hover:bg-muted"
                 : "bg-primary text-primary-foreground hover:bg-primary/90",
               !onSelect && "cursor-not-allowed opacity-50",
@@ -174,12 +136,7 @@ export function PlanCard({
  */
 export function PlanCardSkeleton({ className }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "animate-pulse rounded-lg border border-border bg-card p-6",
-        className,
-      )}
-    >
+    <div className={cn("animate-pulse rounded-lg bg-card p-6", className)}>
       <div className="mb-4 h-8 w-8 rounded-md bg-muted" />
       <div className="mb-2 h-6 w-24 rounded bg-muted" />
       <div className="mb-4 h-4 w-32 rounded bg-muted" />

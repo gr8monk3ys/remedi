@@ -27,8 +27,10 @@ export default function TermsOfServicePage() {
   return (
     <>
       <div className="mx-auto max-w-3xl px-4 pt-32 pb-20 md:px-8">
-        <h1 className="text-4xl font-semibold">Terms of Service</h1>
-        <p className="mt-3 mb-12 font-mono text-xs text-muted-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">
+          Terms of Service
+        </h1>
+        <p className="mt-3 mb-12 tabular text-xs text-muted-foreground">
           Last updated:{" "}
           {new Date(`${LAST_UPDATED}T00:00:00Z`).toLocaleDateString("en-US", {
             month: "long",
@@ -40,7 +42,7 @@ export default function TermsOfServicePage() {
 
         <div className="max-w-none">
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               1. Acceptance of Terms
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -51,7 +53,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               2. Description of Service
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -64,7 +66,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               3. Medical Disclaimer
             </h2>
             <div className="mb-4 rounded-md border border-warning/30 bg-warning/5 p-4">
@@ -95,7 +97,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">4. User Accounts</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              4. User Accounts
+            </h2>
             <ul className="mb-4 list-disc space-y-1 pl-6 leading-relaxed text-muted-foreground">
               <li>
                 You are responsible for maintaining the security of your account
@@ -112,7 +116,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">5. Acceptable Use</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              5. Acceptable Use
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               You agree not to:
             </p>
@@ -129,7 +135,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               6. Intellectual Property
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -140,7 +146,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               7. Third-Party Services
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -158,7 +164,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               8. Limitation of Liability
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -174,7 +180,7 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               9. Disclaimer of Warranties
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
@@ -187,7 +193,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">10. Changes to Terms</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              10. Changes to Terms
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We reserve the right to modify these terms at any time. We will
               notify users of significant changes. Continued use of the service
@@ -196,7 +204,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">11. Termination</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              11. Termination
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We may terminate or suspend your access to the service at any
               time, with or without cause, with or without notice. Upon
@@ -205,7 +215,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">12. Governing Law</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              12. Governing Law
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               These terms shall be governed by and construed in accordance with
               the laws of the jurisdiction in which Remedi operates, without
@@ -214,7 +226,9 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">13. Contact</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              13. Contact
+            </h2>
             <p className="text-foreground">
               For questions about these terms, please contact us at:
               {SUPPORT_EMAIL}

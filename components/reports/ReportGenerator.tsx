@@ -54,11 +54,11 @@ export function ReportGenerator({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg mx-4 p-6">
+      <div className="bg-card rounded-lg border shadow-lg w-full max-w-lg mx-4 p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
-            <h3 className="text-lg font-semibold">Generate AI Report</h3>
+            <h3 className="text-xl font-bold leading-tight">Generate AI Report</h3>
           </div>
           <button
             type="button"
@@ -175,7 +175,7 @@ export function ReportGenerator({
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p className="text-sm text-destructive">{error}</p>
           )}
 
           <div className="flex gap-3 pt-2">

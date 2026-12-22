@@ -216,7 +216,7 @@ describe("Email Config", () => {
     expect(EMAIL_BRAND.tagline).toBe(
       "Natural Remedies, Evidence and Interactions",
     );
-    expect(EMAIL_BRAND.primaryColor).toBe("#10B981");
+    expect(EMAIL_BRAND.primaryColor).toBe("#0b4a33");
   });
 
   it("should define all required email subjects", async () => {

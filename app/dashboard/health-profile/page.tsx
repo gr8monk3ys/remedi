@@ -21,7 +21,9 @@ export default async function HealthProfilePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Health Profile</h1>
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">
+          Health Profile
+        </h1>
         <p className="text-muted-foreground mt-1">
           Manage your health preferences and medication cabinet
         </p>

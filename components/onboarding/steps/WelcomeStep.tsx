@@ -14,7 +14,7 @@ export function WelcomeStep(_props: WelcomeStepProps): React.ReactNode {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-md border border-border bg-background p-4">
           <Shield className="mb-3 h-5 w-5 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="text-xl font-bold leading-tight text-foreground">
             Evidence Levels
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -23,7 +23,7 @@ export function WelcomeStep(_props: WelcomeStepProps): React.ReactNode {
         </div>
         <div className="rounded-md border border-border bg-background p-4">
           <CircleSlash className="mb-3 h-5 w-5 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="text-xl font-bold leading-tight text-foreground">
             Deliberate Gaps
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -32,14 +32,16 @@ export function WelcomeStep(_props: WelcomeStepProps): React.ReactNode {
         </div>
         <div className="rounded-md border border-border bg-background p-4">
           <Users className="mb-3 h-5 w-5 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">Community</h3>
+          <h3 className="text-xl font-bold leading-tight text-foreground">
+            Community
+          </h3>
           <p className="text-sm text-muted-foreground">
             Share reviews and submit remedies
           </p>
         </div>
         <div className="rounded-md border border-border bg-background p-4">
           <Zap className="mb-3 h-5 w-5 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="text-xl font-bold leading-tight text-foreground">
             Instant Results
           </h3>
           <p className="text-sm text-muted-foreground">

@@ -43,9 +43,9 @@ export function MedicationForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-card rounded-xl border shadow-lg w-full max-w-md mx-4 p-6">
+      <div className="bg-card rounded-lg border shadow-lg w-full max-w-md mx-4 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Add Medication</h3>
+          <h3 className="text-xl font-bold leading-tight">Add Medication</h3>
           <button
             type="button"
             onClick={onClose}
@@ -156,9 +156,7 @@ export function MedicationForm({
             />
           </div>
 
-          {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div className="flex gap-3 pt-2">
             <button

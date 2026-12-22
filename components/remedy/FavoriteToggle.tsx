@@ -32,7 +32,7 @@ export function FavoriteToggle({ remedyId, remedyName }: FavoriteToggleProps) {
 
   return (
     <Button
-      variant={favorited ? "destructive" : "outline"}
+      variant={favorited ? "default" : "outline"}
       size="sm"
       onClick={handleToggle}
       disabled={isLoading}

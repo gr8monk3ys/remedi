@@ -98,7 +98,7 @@ export function HistoryTable({
               Search Query
             </th>
             <th
-              className="text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer group"
+              className="hidden sm:table-cell text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer group"
               onClick={() => handleSort("results")}
             >
               <span className="flex items-center gap-1">
@@ -107,7 +107,7 @@ export function HistoryTable({
               </span>
             </th>
             <th
-              className="text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer group"
+              className="hidden sm:table-cell text-left py-3 px-4 font-medium text-muted-foreground cursor-pointer group"
               onClick={() => handleSort("date")}
             >
               <span className="flex items-center gap-1">
@@ -130,12 +130,19 @@ export function HistoryTable({
                     {item.query}
                   </span>
                 </div>
+                <p className="mt-1 pl-6 text-sm text-muted-foreground sm:hidden">
+                  {item.resultsCount}{" "}
+                  {item.resultsCount === 1 ? "result" : "results"},{" "}
+                  <time dateTime={item.createdAt.toISOString()}>
+                    {formatDate(item.createdAt, "mediumWithTime")}
+                  </time>
+                </p>
               </td>
-              <td className="py-3 px-4 text-muted-foreground">
+              <td className="hidden py-3 px-4 text-muted-foreground sm:table-cell">
                 {item.resultsCount}{" "}
                 {item.resultsCount === 1 ? "result" : "results"}
               </td>
-              <td className="py-3 px-4 text-muted-foreground">
+              <td className="hidden py-3 px-4 text-muted-foreground sm:table-cell">
                 <time dateTime={item.createdAt.toISOString()}>
                   {formatDate(item.createdAt, "mediumWithTime")}
                 </time>
@@ -155,7 +162,7 @@ export function HistoryTable({
                   {onDelete && (
                     <button
                       onClick={() => onDelete(item.id)}
-                      className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-red-500"
+                      className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-destructive"
                       aria-label={`Delete search "${item.query}"`}
                       title="Delete"
                     >

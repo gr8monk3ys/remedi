@@ -46,9 +46,7 @@ export function ProductionCheckButton() {
           {loading ? "Running…" : "Run checks"}
         </button>
       </div>
-      {error && (
-        <p className="mt-2 text-xs text-red-600 dark:text-red-300">{error}</p>
-      )}
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
       {result && (
         <div className="mt-2 text-xs text-muted-foreground space-y-1">
           <p>DB: {result.dbOk ? "OK" : "Failed"}</p>

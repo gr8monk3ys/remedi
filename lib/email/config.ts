@@ -26,11 +26,11 @@ export const EMAIL_BRAND = {
   name: "Remedi",
   tagline: "Natural Remedies, Evidence and Interactions",
   logoUrl: "https://remedi.com/logo.png",
-  primaryColor: "#10B981", // Emerald green
-  secondaryColor: "#059669",
-  textColor: "#1F2937",
-  backgroundColor: "#F9FAFB",
-  footerColor: "#6B7280",
+  primaryColor: "#0b4a33", // Counter green, the site's header
+  secondaryColor: "#a84e08",
+  textColor: "#10231b",
+  backgroundColor: "#e4f2ea",
+  footerColor: "#4a5d54",
 } as const;
 
 /**

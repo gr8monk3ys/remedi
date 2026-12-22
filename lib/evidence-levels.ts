@@ -7,6 +7,10 @@
  * page each carried their own palette, and "Moderate" rendered in the colour
  * another screen used for "Limited". Every surface now reads from here.
  *
+ * Strength is a count, not a hue: zero to three filled bars in ink. Colour on
+ * a remedy already means its Replacement Type, and a green "Strong evidence"
+ * chip read as a second, louder "go" beside it.
+ *
  * Lookups are case-insensitive: stored values are TitleCase ("Strong") but
  * user-contributed and AI-generated values are not guaranteed to be.
  */
@@ -24,12 +28,8 @@ export interface EvidenceLevelMeta {
   shortLabel: string;
   /** Plain-language explanation, used as tooltip and accessible description. */
   description: string;
-  /** Tailwind classes for a bordered badge (border + background + text). */
-  badgeClassName: string;
-  /** Text colour only, for compact surfaces. */
-  textClassName: string;
-  /** Background colour only, for compact surfaces. */
-  bgClassName: string;
+  /** Filled bars out of three. Traditional use has none: no trials. */
+  bars: 0 | 1 | 2 | 3;
 }
 
 export const EVIDENCE_LEVELS: Record<EvidenceLevelKey, EvidenceLevelMeta> = {
@@ -38,40 +38,28 @@ export const EVIDENCE_LEVELS: Record<EvidenceLevelKey, EvidenceLevelMeta> = {
     shortLabel: "Strong",
     description:
       "Supported by multiple high-quality human studies or systematic reviews.",
-    badgeClassName:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300",
-    textClassName: "text-emerald-700 dark:text-emerald-300",
-    bgClassName: "bg-emerald-50 dark:bg-emerald-950",
+    bars: 3,
   },
   moderate: {
     label: "Moderate evidence",
     shortLabel: "Moderate",
     description:
       "Some supporting human studies, but more research is needed to confirm.",
-    badgeClassName:
-      "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300",
-    textClassName: "text-sky-700 dark:text-sky-300",
-    bgClassName: "bg-sky-50 dark:bg-sky-950",
+    bars: 2,
   },
   limited: {
     label: "Limited evidence",
     shortLabel: "Limited",
     description:
       "Preliminary or limited evidence only — interpret with caution.",
-    badgeClassName:
-      "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
-    textClassName: "text-amber-800 dark:text-amber-300",
-    bgClassName: "bg-amber-50 dark:bg-amber-950",
+    bars: 1,
   },
   traditional: {
     label: "Traditional use",
     shortLabel: "Traditional",
     description:
       "Based on traditional or historical use rather than clinical trials.",
-    badgeClassName:
-      "border-stone-200 bg-stone-50 text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300",
-    textClassName: "text-stone-700 dark:text-stone-300",
-    bgClassName: "bg-stone-50 dark:bg-stone-900",
+    bars: 0,
   },
 };
 
@@ -81,9 +69,7 @@ export const UNCLASSIFIED_EVIDENCE: EvidenceLevelMeta = {
   shortLabel: "Unclassified",
   description:
     "Evidence strength for this remedy has not been classified. Talk to a healthcare professional before relying on it.",
-  badgeClassName: "border-border bg-muted text-muted-foreground",
-  textClassName: "text-muted-foreground",
-  bgClassName: "bg-muted",
+  bars: 0,
 };
 
 /**

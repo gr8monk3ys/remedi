@@ -103,7 +103,7 @@ export function HistoryPageClient({
     <div className="space-y-4">
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400">
+        <div className="flex items-center gap-2 p-4 bg-severity-severe border border-transparent rounded-lg text-white">
           <AlertCircle className="h-5 w-5 flex-shrink-0" />
           <p>{error}</p>
           <button
@@ -150,7 +150,7 @@ export function HistoryPageClient({
           {/* Clear History Button */}
           <button
             onClick={() => setShowClearConfirm(true)}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 bg-card border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-destructive bg-card border border-destructive rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
             disabled={totalCount === 0}
           >
             <Trash2 className="h-4 w-4" />
@@ -162,8 +162,8 @@ export function HistoryPageClient({
       {/* Clear Confirmation Dialog */}
       {showClearConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-card rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-foreground mb-2">
+          <div className="bg-card rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 className="text-xl font-bold leading-tight text-foreground mb-2">
               Clear Search History?
             </h3>
             <p className="text-muted-foreground mb-4">
@@ -180,7 +180,7 @@ export function HistoryPageClient({
               </button>
               <button
                 onClick={handleClearHistory}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-destructive hover:bg-destructive rounded-lg transition-colors disabled:opacity-50"
                 disabled={isClearing}
               >
                 {isClearing ? "Clearing…" : "Clear History"}

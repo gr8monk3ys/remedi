@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Heart,
-  MoreVertical,
-  Trash2,
-  Edit2,
-  Share2,
-  FolderPlus,
-} from "lucide-react";
+import { MoreVertical, Trash2, Edit2, Share2, FolderPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { FavoriteItem } from "@/types/dashboard";
@@ -51,29 +44,22 @@ export function FavoriteCard({
     return (
       <div
         className={cn(
-          "flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong",
+          "flex items-center gap-4 rounded-lg bg-card p-4",
           className,
         )}
       >
-        <div className="rounded-md bg-primary/10 p-2">
-          <Heart className="h-4 w-4 text-primary" fill="currentColor" />
-        </div>
-
         <div className="flex-1 min-w-0">
           <Link
             href={`/remedy/${favorite.remedyId}`}
-            className="text-base font-medium text-foreground hover:text-primary transition-colors truncate block"
+            className="condensed text-xl font-bold leading-tight underline-offset-4 hover:underline truncate block"
           >
             {favorite.remedyName}
           </Link>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             {favorite.collectionName && (
-              <>
-                <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px]">
-                  {favorite.collectionName}
-                </span>
-                <span aria-hidden="true">-</span>
-              </>
+              <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">
+                {favorite.collectionName}
+              </span>
             )}
             <time dateTime={favorite.createdAt.toISOString()}>
               {formatDistanceToNow(favorite.createdAt, { addSuffix: true })}
@@ -115,16 +101,14 @@ export function FavoriteCard({
 
   // Grid view
   return (
-    <div
-      className={cn(
-        "surface-hover rounded-lg border border-border bg-card p-4",
-        className,
-      )}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div className="rounded-md bg-primary/10 p-2">
-          <Heart className="h-4 w-4 text-primary" fill="currentColor" />
-        </div>
+    <div className={cn("rounded-lg bg-card p-4", className)}>
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <Link
+          href={`/remedy/${favorite.remedyId}`}
+          className="condensed min-w-0 text-2xl font-extrabold leading-tight underline-offset-4 hover:underline"
+        >
+          {favorite.remedyName}
+        </Link>
 
         <div className="relative">
           <button
@@ -150,15 +134,8 @@ export function FavoriteCard({
         </div>
       </div>
 
-      <Link
-        href={`/remedy/${favorite.remedyId}`}
-        className="block text-lg font-semibold text-foreground hover:text-primary transition-colors truncate mb-2"
-      >
-        {favorite.remedyName}
-      </Link>
-
       {favorite.collectionName && (
-        <span className="mb-2 inline-block rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+        <span className="mb-2 inline-block rounded-sm bg-muted px-1.5 py-0.5 tabular text-xs text-muted-foreground">
           {favorite.collectionName}
         </span>
       )}
@@ -232,7 +209,7 @@ function FavoriteActionsMenu({
         <hr className="my-1 border-border" />
         <button
           onClick={onDelete}
-          className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-muted"
+          className="flex items-center gap-2 w-full px-4 py-2 text-sm text-destructive hover:bg-muted"
           role="menuitem"
         >
           <Trash2 className="h-4 w-4" />
@@ -253,7 +230,7 @@ export function FavoriteCardSkeleton({
 }) {
   if (viewMode === "list") {
     return (
-      <div className="flex items-center gap-4 p-4 bg-card rounded-lg border border-border animate-pulse">
+      <div className="flex items-center gap-4 p-4 bg-card rounded-lg animate-pulse">
         <div className="h-9 w-9 bg-muted rounded-lg" />
         <div className="flex-1 space-y-2">
           <div className="h-4 w-40 bg-muted rounded" />
@@ -265,8 +242,8 @@ export function FavoriteCardSkeleton({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 animate-pulse">
-      <div className="flex items-start justify-between mb-3">
+    <div className="rounded-lg bg-card p-4 animate-pulse">
+      <div className="mb-2 flex items-start justify-between gap-3">
         <div className="h-9 w-9 bg-muted rounded-lg" />
         <div className="h-6 w-6 bg-muted rounded" />
       </div>

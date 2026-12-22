@@ -25,13 +25,16 @@ export interface ReplacementTypeMeta {
   /** Plain-language meaning. Must reach the user, not only a mouse tooltip. */
   description: string;
   /**
+   * The limit in a few words, printed on the sticker itself so nobody needs a
+   * tooltip to learn what the label does not say.
+   */
+  limit: string;
+  /**
    * The sticker: the label's own fill, printed in ink. These three fills are
    * the only hues the design spends on Remedy Mappings, so a chip, a result
-   * card's band and the home page example all read from here.
+   * card and the home page example all read from here.
    */
   badgeClassName: string;
-  /** The same fill as a solid band, for the edge of a result card. */
-  bandClassName: string;
 }
 
 export const REPLACEMENT_TYPE_META: Record<
@@ -42,22 +45,22 @@ export const REPLACEMENT_TYPE_META: Record<
     label: "Similar use",
     description:
       "Studied or traditionally used for a similar purpose. Not a replacement for this medication. Never stop or change a prescribed medication without talking to your doctor or pharmacist.",
-    badgeClassName: "border-label-edge bg-label-similar text-label-ink",
-    bandClassName: "bg-label-similar",
+    limit: "Not a replacement for your medication",
+    badgeClassName: "bg-label-similar text-label-ink",
   },
   Complementary: {
     label: "Complementary",
     description:
       "Sometimes used alongside conventional treatment, never instead of it. Ask your doctor or pharmacist about interactions first.",
-    badgeClassName: "border-label-edge bg-label-complementary text-label-ink",
-    bandClassName: "bg-label-complementary",
+    limit: "Alongside your medication, never instead of it",
+    badgeClassName: "bg-label-complementary text-label-ink",
   },
   Supportive: {
     label: "Supportive",
     description:
       "General supportive use only — not a substitute for this medication.",
-    badgeClassName: "border-label-edge bg-label-supportive text-label-ink",
-    bandClassName: "bg-label-supportive",
+    limit: "General support only",
+    badgeClassName: "bg-label-supportive text-label-ink",
   },
 };
 

@@ -40,7 +40,7 @@ export function ContributionForm({ onSuccess }: ContributionFormProps) {
 
   if (!isSignedIn) {
     return (
-      <div className="bg-muted rounded-lg p-8 text-center">
+      <div className="bg-card rounded-lg p-8">
         <p className="text-muted-foreground mb-4">
           Sign in to contribute a new natural remedy to our database.
         </p>
@@ -48,7 +48,7 @@ export function ContributionForm({ onSuccess }: ContributionFormProps) {
           href="/sign-in"
           className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
         >
-          Sign In to Contribute
+          Sign in to contribute
         </Link>
       </div>
     );
@@ -56,32 +56,16 @@ export function ContributionForm({ onSuccess }: ContributionFormProps) {
 
   if (state.success) {
     return (
-      <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-8 text-center">
-        <div className="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
-          <svg
-            aria-hidden="true"
-            className="w-8 h-8 text-green-600 dark:text-green-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        </div>
-        <h3 className="text-xl font-semibold text-green-800 dark:text-green-300 mb-2">
-          Thank You for Your Contribution!
+      <div className="bg-card rounded-lg p-8">
+        <h3 className="text-xl font-semibold text-success mb-2">
+          Thank you. Your remedy is in the queue.
         </h3>
-        <p className="text-green-700 dark:text-green-400 mb-4">
+        <p className="text-success mb-4">
           Your remedy has been submitted and is pending review by our moderation
           team. You&rsquo;ll be notified once it&rsquo;s approved.
         </p>
         <button onClick={reset} className="text-primary hover:underline">
-          Submit Another Remedy
+          Submit another remedy
         </button>
       </div>
     );
@@ -273,10 +257,10 @@ export function ContributionForm({ onSuccess }: ContributionFormProps) {
       />
 
       {/* Disclaimer */}
-      <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4">
+      <div className="bg-severity-mild rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-amber-700 dark:text-amber-400">
+          <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-warning">
             <p className="font-medium mb-1">Submission Guidelines</p>
             <ul className="list-disc list-inside space-y-1">
               <li>
@@ -297,10 +281,8 @@ export function ContributionForm({ onSuccess }: ContributionFormProps) {
       </div>
 
       {state.error && (
-        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-          <p className="text-sm text-red-600 dark:text-red-400">
-            {state.error}
-          </p>
+        <div className="p-3 bg-severity-severe border border-transparent rounded-lg">
+          <p className="text-sm text-destructive">{state.error}</p>
         </div>
       )}
 

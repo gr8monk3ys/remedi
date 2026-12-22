@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
-/** The wordmark's ink cell: the prescription sign on label ink. */
+/** The wordmark's amber cell: the prescription sign on bottle plastic. */
 export default function Icon(): ImageResponse {
   return new ImageResponse(
     <div
@@ -13,7 +13,7 @@ export default function Icon(): ImageResponse {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#16191d",
+        background: "#a84e08",
         borderRadius: "4px",
       }}
     >

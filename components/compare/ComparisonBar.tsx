@@ -66,7 +66,7 @@ export function ComparisonBar({ className = "" }: ComparisonBarProps) {
             <div className="flex items-center justify-between gap-4">
               {/* Selected items display */}
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <span className="eyebrow eyebrow-muted whitespace-nowrap">
+                <span className="kicker whitespace-nowrap">
                   Compare ({items.length}/{maxItems})
                 </span>
 
@@ -95,7 +95,7 @@ export function ComparisonBar({ className = "" }: ComparisonBarProps) {
                             sizes="48px"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center font-mono text-xs text-muted-foreground">
+                          <div className="flex h-full w-full items-center justify-center tabular text-xs text-muted-foreground">
                             {item.name.charAt(0)}
                           </div>
                         )}
@@ -127,7 +127,7 @@ export function ComparisonBar({ className = "" }: ComparisonBarProps) {
                             key={index}
                             className="flex h-11 w-11 items-center justify-center rounded-md border border-dashed border-border-strong"
                           >
-                            <span className="font-mono text-xs text-muted-foreground">
+                            <span className="tabular text-xs text-muted-foreground">
                               +
                             </span>
                           </div>

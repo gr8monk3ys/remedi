@@ -27,7 +27,7 @@ function RatingStars({ rating }: { rating: number }): React.JSX.Element {
           key={i}
           className={`w-4 h-4 ${
             i <= rating
-              ? "fill-amber-400 text-amber-400"
+              ? "fill-warning text-warning"
               : "text-muted-foreground/30"
           }`}
         />
@@ -46,7 +46,7 @@ function ScaleIndicator({
   value: number;
 }): React.JSX.Element {
   return (
-    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
       <Icon className="w-3.5 h-3.5" />
       <span>
         {label}: {value}/5
@@ -65,19 +65,17 @@ export function JournalEntryCard({
   });
 
   return (
-    <div className="p-4 rounded-lg border">
+    <div className="border-t border-border py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 mb-1">
-            <span className="font-medium truncate">{entry.remedyName}</span>
+          <div className="mb-1 flex flex-wrap items-center gap-x-3">
+            <span className="text-lg font-bold">{entry.remedyName}</span>
             <RatingStars rating={entry.rating} />
           </div>
-          <p className="text-xs text-muted-foreground">{dateStr}</p>
+          <p className="text-sm text-muted-foreground">{dateStr}</p>
         </div>
         {entry.dosageTaken && (
-          <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground whitespace-nowrap">
-            {entry.dosageTaken}
-          </span>
+          <span className="text-sm whitespace-nowrap">{entry.dosageTaken}</span>
         )}
       </div>
 
@@ -87,7 +85,7 @@ export function JournalEntryCard({
           {entry.symptoms.map((s) => (
             <span
               key={s}
-              className="text-xs px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+              className="text-xs px-2 py-0.5 rounded-sm bg-secondary text-secondary-foreground"
             >
               {s}
             </span>
@@ -95,7 +93,7 @@ export function JournalEntryCard({
           {entry.sideEffects.map((s) => (
             <span
               key={s}
-              className="text-xs px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+              className="text-xs px-2 py-0.5 rounded-sm bg-severity-mild text-label-ink"
             >
               {s}
             </span>
@@ -127,9 +125,7 @@ export function JournalEntryCard({
       )}
 
       {entry.notes && (
-        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-          {entry.notes}
-        </p>
+        <p className="mt-2 text-base line-clamp-2">{entry.notes}</p>
       )}
     </div>
   );

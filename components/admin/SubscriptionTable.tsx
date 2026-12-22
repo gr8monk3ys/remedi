@@ -62,12 +62,10 @@ export function SubscriptionTable({ subscriptions }: SubscriptionTableProps) {
 
   const getStatusBadge = (status: string) => {
     const colors = {
-      active:
-        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+      active: "bg-secondary text-secondary-foreground",
       cancelled: "bg-muted text-foreground",
-      expired: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-      suspended:
-        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+      expired: "bg-severity-severe text-white",
+      suspended: "bg-severity-mild text-label-ink",
     };
     return colors[status as keyof typeof colors] || colors.cancelled;
   };
@@ -75,12 +73,9 @@ export function SubscriptionTable({ subscriptions }: SubscriptionTableProps) {
   const getPlanBadge = (plan: string) => {
     const colors = {
       free: "bg-muted text-foreground",
-      basic:
-        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-      premium:
-        "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-      enterprise:
-        "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
+      basic: "bg-secondary text-secondary-foreground",
+      premium: "bg-secondary text-secondary-foreground",
+      enterprise: "bg-secondary text-secondary-foreground",
     };
     return colors[plan as keyof typeof colors] || colors.free;
   };
@@ -91,22 +86,22 @@ export function SubscriptionTable({ subscriptions }: SubscriptionTableProps) {
         <table className="w-full">
           <thead className="bg-muted">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 User
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Plan
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Billing
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-sm font-bold text-foreground">
                 Expires
               </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-sm font-bold text-foreground">
                 Actions
               </th>
             </tr>
@@ -154,7 +149,7 @@ export function SubscriptionTable({ subscriptions }: SubscriptionTableProps) {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
-                      className={`px-2 py-1 text-xs rounded-full capitalize ${getPlanBadge(
+                      className={`px-2 py-1 text-xs rounded-sm capitalize ${getPlanBadge(
                         sub.plan,
                       )}`}
                     >
@@ -163,7 +158,7 @@ export function SubscriptionTable({ subscriptions }: SubscriptionTableProps) {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
-                      className={`px-2 py-1 text-xs rounded-full capitalize ${getStatusBadge(
+                      className={`px-2 py-1 text-xs rounded-sm capitalize ${getStatusBadge(
                         sub.status,
                       )}`}
                     >

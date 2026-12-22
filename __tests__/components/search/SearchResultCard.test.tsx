@@ -90,17 +90,40 @@ describe("SearchResultCard", () => {
     expect(img).toHaveAttribute("src", "https://example.com/turmeric.jpg");
   });
 
-  // Almost no remedy has a photo yet, so "No Image" printed on every card
-  // read as broken. A quiet leaf stands in instead.
-  it("shows a leaf placeholder, not the words No Image, when imageUrl is missing", () => {
+  // Almost no remedy has a photo yet. The card used to hold the space open,
+  // first with "No Image" and then with the same leaf on every result.
+  it("shows no picture and no stand-in for one when imageUrl is missing", () => {
     const resultWithoutImage: SearchResult = {
       ...mockResult,
       imageUrl: undefined,
     };
     render(<SearchResultCard {...defaultProps} result={resultWithoutImage} />);
     expect(screen.queryByText("No Image")).not.toBeInTheDocument();
-    expect(screen.getByTestId("remedy-image-placeholder")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
+
+  // The caveat used to be a tooltip, which a phone never shows.
+  it.each([
+    ["Alternative", "Similar use", "Not a replacement for your medication"],
+    [
+      "Complementary",
+      "Complementary",
+      "Alongside your medication, never instead of it",
+    ],
+    ["Supportive", "Supportive", "General support only"],
+  ])(
+    "prints the limit of a %s label in plain sight",
+    (replacementType, label, limit) => {
+      render(
+        <SearchResultCard
+          {...defaultProps}
+          result={{ ...mockResult, replacementType }}
+        />,
+      );
+      expect(screen.getByText(label)).toBeVisible();
+      expect(screen.getByText(limit)).toBeVisible();
+    },
+  );
 
   it("renders Add to favorites label when not favorited", () => {
     render(<SearchResultCard {...defaultProps} />);

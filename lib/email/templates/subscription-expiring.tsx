@@ -134,7 +134,7 @@ const styles = {
     margin: "0 0 16px 0",
   },
   featuresSection: {
-    backgroundColor: "#f9fafb",
+    backgroundColor: "#eef7f2",
     borderRadius: "8px",
     margin: "24px 0",
     padding: "20px",
@@ -169,14 +169,14 @@ const styles = {
     textDecoration: "none",
   },
   noteSection: {
-    backgroundColor: "#fef3c7",
-    border: "1px solid #f59e0b",
+    backgroundColor: "#fdeeb5",
+    border: "1px solid #d9ab0c",
     borderRadius: "8px",
     margin: "24px 0",
     padding: "16px",
   },
   noteText: {
-    color: "#92400e",
+    color: "#4d3a00",
     fontSize: "13px",
     lineHeight: "20px",
     margin: "0",
@@ -194,8 +194,8 @@ const styles = {
  */
 function daysLeftColor(daysLeft: number): string {
   if (daysLeft <= 1) return "#dc2626"; // Red
-  if (daysLeft <= 3) return "#f59e0b"; // Amber
-  return "#3b82f6"; // Blue
+  if (daysLeft <= 3) return "#d9ab0c"; // Amber
+  return "#5fa9dc"; // Blue
 }
 
 export default SubscriptionExpiringEmail;

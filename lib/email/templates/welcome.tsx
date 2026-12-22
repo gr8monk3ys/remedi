@@ -117,7 +117,7 @@ const styles = {
     margin: "0 0 16px 0",
   },
   featuresSection: {
-    backgroundColor: "#f9fafb",
+    backgroundColor: "#eef7f2",
     borderRadius: "8px",
     margin: "24px 0",
     padding: "20px",
@@ -158,7 +158,7 @@ const styles = {
     margin: "24px 0 0 0",
   },
   disclaimerSection: {
-    borderTop: "1px solid #e5e7eb",
+    borderTop: "1px solid #c5dace",
     marginTop: "24px",
     paddingTop: "24px",
   },

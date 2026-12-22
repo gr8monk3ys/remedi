@@ -103,9 +103,9 @@ export function JournalEntryForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 overflow-y-auto">
-      <div className="bg-card rounded-xl border shadow-lg w-full max-w-lg mx-4 my-8 p-6">
+      <div className="bg-card rounded-lg border shadow-lg w-full max-w-lg mx-4 my-8 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">New Journal Entry</h3>
+          <h3 className="text-xl font-bold leading-tight">New Journal Entry</h3>
           <button
             type="button"
             onClick={onClose}
@@ -174,8 +174,8 @@ export function JournalEntryForm({
                   <Star
                     className={`w-6 h-6 transition-colors ${
                       i <= rating
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-muted-foreground/30 hover:text-amber-300"
+                        ? "fill-warning text-warning"
+                        : "text-muted-foreground/30 hover:text-warning"
                     }`}
                   />
                 </button>
@@ -211,7 +211,7 @@ export function JournalEntryForm({
               {symptoms.map((s) => (
                 <span
                   key={s}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-secondary text-secondary-foreground text-xs"
                 >
                   {s}
                   <button
@@ -269,7 +269,7 @@ export function JournalEntryForm({
               {sideEffects.map((s) => (
                 <span
                   key={s}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-severity-severe text-white text-xs"
                 >
                   {s}
                   <button
@@ -351,9 +351,7 @@ export function JournalEntryForm({
             />
           </div>
 
-          {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <div className="flex gap-3 pt-2">
             <button

@@ -57,7 +57,7 @@ export function ReportsOverview({
       {reports.length === 0 ? (
         <div className="rounded-lg border border-border bg-card p-12 text-center">
           <FileText className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No Reports Yet</h3>
+          <h3 className="text-xl font-bold leading-tight mb-2">No Reports Yet</h3>
           <p className="text-sm text-muted-foreground mb-4">
             Generate your first AI-powered remedy report to get personalized
             recommendations.

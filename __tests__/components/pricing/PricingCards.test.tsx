@@ -3,7 +3,7 @@
  *
  * Tests for the pricing cards grid including:
  * - Rendering all three pricing tiers (Free, Basic, Premium)
- * - Highlighting the recommended (Most Popular) plan
+ * - No popularity claims
  * - Displaying correct prices for monthly and yearly billing
  * - Trial CTA visibility for eligible users
  * - Plan selection and checkout callbacks
@@ -87,10 +87,10 @@ describe("PricingCards", () => {
     expect(screen.getByText(PLANS.premium.description)).toBeInTheDocument();
   });
 
-  it("highlights the recommended plan with Most Popular badge", () => {
+  it("never claims a plan is popular: there are no numbers behind it", () => {
     render(<PricingCards {...defaultProps} />);
 
-    expect(screen.getByText("Most Popular")).toBeInTheDocument();
+    expect(screen.queryByText(/popular/i)).not.toBeInTheDocument();
   });
 
   it("shows correct monthly prices", () => {

@@ -213,7 +213,7 @@ export function FeatureGate({
       <div className={`relative ${className}`}>
         <div
           role="status"
-          className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card p-6 text-center"
+          className="flex flex-col items-center gap-3 rounded-lg bg-card p-6 text-center"
         >
           <p className="text-sm text-foreground">
             We could not check your plan just now, so this is not showing.
@@ -266,7 +266,7 @@ export function FeatureGate({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-background/85 backdrop-blur-[2px]"
+            className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-background/85"
           >
             <div className="text-center p-6 max-w-sm">
               {/* Lock icon */}
@@ -275,13 +275,13 @@ export function FeatureGate({
               </div>
 
               {/* Message */}
-              <h3 className="text-lg font-semibold text-foreground mb-2">
+              <h3 className="text-xl font-bold leading-tight text-foreground mb-2">
                 {featureNames[feature]}
               </h3>
               <p className="text-sm text-muted-foreground mb-4">
                 {featureDescriptions[feature]}
               </p>
-              <p className="mb-4 font-mono text-xs text-muted-foreground">
+              <p className="mb-4 tabular text-xs text-muted-foreground">
                 {message}
               </p>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import { AlertTriangle, Plus, X, Search, Shield } from "lucide-react";
+import { AlertTriangle, Plus, X } from "lucide-react";
 import {
   checkInteractionsBetween,
   type InteractionOutcome,
@@ -90,10 +90,7 @@ export function InteractionChecker(): React.ReactElement {
       {/* Input Section */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
-            Your substances
-          </CardTitle>
+          <CardTitle>Your substances</CardTitle>
           <p className="text-sm text-muted-foreground">
             Enter the medications, supplements, and natural remedies you
             currently take to check for potential interactions.
@@ -130,16 +127,16 @@ export function InteractionChecker(): React.ReactElement {
               {substances.map((substance, index) => (
                 <span
                   key={`${substance}-${index}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background py-1 pl-3 pr-1 text-sm"
+                  className="inline-flex items-center gap-1 rounded-sm bg-secondary py-1 pl-3 pr-1 text-lg font-bold"
                 >
                   {substance}
                   <button
                     type="button"
                     onClick={() => removeSubstance(index)}
-                    className="ml-0.5 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="ml-0.5 rounded-sm p-1.5 transition-colors hover:bg-card"
                     aria-label={`Remove ${substance}`}
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-4 w-4" />
                   </button>
                 </span>
               ))}
@@ -158,9 +155,9 @@ export function InteractionChecker(): React.ReactElement {
           <Button
             onClick={checkInteractions}
             disabled={substances.length < 2 || loading}
+            size="lg"
             className="w-full sm:w-auto"
           >
-            <Search className="h-4 w-4" />
             {loading ? "Checking…" : "Check Interactions"}
           </Button>
         </CardContent>

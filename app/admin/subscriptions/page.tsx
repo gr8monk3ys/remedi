@@ -54,7 +54,7 @@ export default async function SubscriptionsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-semibold text-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
           Subscription Management
         </h1>
         <p className="text-muted-foreground mt-1">
@@ -67,16 +67,16 @@ export default async function SubscriptionsPage() {
         {plans.map((plan) => {
           const data = planCounts[plan] || { total: 0, active: 0 };
           const colors = {
-            free: "bg-gray-500",
-            basic: "bg-green-500",
-            premium: "bg-purple-500",
-            enterprise: "bg-indigo-500",
+            free: "bg-secondary",
+            basic: "bg-secondary",
+            premium: "bg-secondary",
+            enterprise: "bg-secondary",
           };
 
           return (
             <div
               key={plan}
-              className="bg-card rounded-xl p-6 shadow-sm border border-border"
+              className="bg-card rounded-lg p-6 border border-border"
             >
               <div className="flex items-center justify-between">
                 <div>

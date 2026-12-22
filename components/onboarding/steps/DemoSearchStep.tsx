@@ -50,14 +50,14 @@ export function DemoSearchStep({
       </div>
 
       <div className="space-y-3">
-        <h3 className="eyebrow eyebrow-muted">Popular searches</h3>
+        <h3 className="kicker ">Popular searches</h3>
         <div className="flex flex-wrap gap-2">
           {SAMPLE_SEARCHES.map((search) => (
             <button
               key={search}
               onClick={() => handleDemoSearch(search)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                "rounded-sm border px-3.5 py-1.5 text-sm font-medium transition-colors",
                 demoQuery === search
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border text-foreground hover:border-border-strong hover:bg-muted",

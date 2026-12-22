@@ -28,8 +28,10 @@ export default function DisclaimerPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl px-4 pt-32 pb-20 md:px-8">
-        <h1 className="text-4xl font-semibold">Medical Disclaimer</h1>
-        <p className="mt-3 mb-12 font-mono text-xs text-muted-foreground">
+        <h1 className="text-4xl font-extrabold leading-none sm:text-5xl">
+          Medical Disclaimer
+        </h1>
+        <p className="mt-3 mb-12 tabular text-xs text-muted-foreground">
           Last updated:{" "}
           {new Date(`${LAST_UPDATED}T00:00:00Z`).toLocaleDateString("en-US", {
             month: "long",
@@ -40,7 +42,7 @@ export default function DisclaimerPage() {
         </p>
 
         <div className="mb-8 rounded-lg border border-destructive/30 bg-destructive/5 p-6">
-          <h2 className="mb-3 text-lg font-semibold text-destructive">
+          <h2 className="mb-3 text-2xl font-extrabold leading-tight text-destructive">
             IMPORTANT: READ THIS BEFORE USING REMEDI
           </h2>
           <p className="text-sm leading-relaxed text-foreground">
@@ -52,7 +54,9 @@ export default function DisclaimerPage() {
 
         <div className="max-w-none">
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Not Medical Advice</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Not Medical Advice
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               The information provided on Remedi is for educational and
               informational purposes only. It is not intended to:
@@ -68,7 +72,7 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
               Consult Your Healthcare Provider
             </h2>
             <div className="mb-4 rounded-md border border-info/30 bg-info/5 p-4">
@@ -90,7 +94,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Drug Interactions</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Drug Interactions
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               Natural remedies and supplements can interact with prescription
               medications, over-the-counter drugs, and other supplements. These
@@ -110,7 +116,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Information Accuracy</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Information Accuracy
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               While we strive to provide accurate and up-to-date information:
             </p>
@@ -129,7 +137,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Evidence Levels</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Evidence Levels
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We categorize remedies by evidence level, but please understand:
             </p>
@@ -154,7 +164,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Emergency Situations</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Emergency Situations
+            </h2>
             <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 p-4">
               <p className="text-sm font-semibold text-destructive">
                 If you are experiencing a medical emergency, call emergency
@@ -169,7 +181,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">No Liability</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              No Liability
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               Remedi, its owners, employees, and affiliates shall not be liable
               for any:
@@ -187,7 +201,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Your Responsibility</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Your Responsibility
+            </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               By using Remedi, you acknowledge that:
             </p>
@@ -206,7 +222,9 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="mb-10 border-t border-border pt-8">
-            <h2 className="mb-3 text-xl font-semibold">Questions?</h2>
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              Questions?
+            </h2>
             <p className="text-foreground">
               If you have questions about this disclaimer, please contact us at:
               {SUPPORT_EMAIL}

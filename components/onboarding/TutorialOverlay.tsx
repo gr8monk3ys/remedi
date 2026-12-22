@@ -174,7 +174,7 @@ export function TutorialOverlay({ onComplete, onSkip }: TutorialOverlayProps) {
 
       {/* Tooltip */}
       <div
-        className="absolute w-80 bg-card rounded-xl shadow-2xl p-6"
+        className="absolute w-80 bg-card rounded-lg shadow-2xl p-6"
         style={getTooltipPosition()}
       >
         {/* Close button */}
@@ -203,7 +203,7 @@ export function TutorialOverlay({ onComplete, onSkip }: TutorialOverlayProps) {
         </div>
 
         {/* Content */}
-        <h3 className="text-lg font-semibold text-foreground mb-2">
+        <h3 className="text-xl font-bold leading-tight text-foreground mb-2">
           {step.title}
         </h3>
         <p className="text-sm text-muted-foreground mb-6">{step.description}</p>

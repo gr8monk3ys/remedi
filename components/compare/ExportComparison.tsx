@@ -190,7 +190,7 @@ export function ExportComparison({
                         <Loader2 className="w-5 h-5 text-primary" />
                       </span>
                     ) : isSuccess ? (
-                      <Check className="w-5 h-5 text-green-500" />
+                      <Check className="w-5 h-5 text-success" />
                     ) : (
                       <Icon className="w-5 h-5 text-muted-foreground" />
                     )}

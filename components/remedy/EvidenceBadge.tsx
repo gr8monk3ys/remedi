@@ -1,4 +1,3 @@
-import { ShieldCheck, FlaskConical, Leaf, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEvidenceMeta, UNCLASSIFIED_EVIDENCE } from "@/lib/evidence-levels";
 
@@ -10,19 +9,28 @@ interface EvidenceBadgeProps {
   showDescription?: boolean;
 }
 
-/**
- * Icon per level. Colours and copy come from lib/evidence-levels so every
- * surface communicates evidence strength identically.
- */
-const EVIDENCE_ICONS: Record<string, typeof ShieldCheck> = {
-  "Strong evidence": ShieldCheck,
-  "Moderate evidence": FlaskConical,
-  "Limited evidence": FlaskConical,
-  "Traditional use": Leaf,
-};
+/** Zero to three filled bars. Decorative: the label beside it says the same. */
+export function EvidenceBars({ bars }: { bars: number }): React.ReactElement {
+  return (
+    <span aria-hidden="true" className="inline-flex items-end gap-0.5">
+      {[1, 2, 3].map((step) => (
+        <span
+          key={step}
+          className={cn(
+            "w-1.5 rounded-[1px] border border-current",
+            step === 1 && "h-1.5",
+            step === 2 && "h-2.5",
+            step === 3 && "h-3.5",
+            step <= bars && "bg-current",
+          )}
+        />
+      ))}
+    </span>
+  );
+}
 
 /**
- * Maps a stored evidence level to a labelled, colour-coded badge with a plain
+ * Maps a stored evidence level to a labelled strength meter with a plain
  * explanation. Surfacing this prominently lets users judge how well-supported a
  * remedy is rather than treating every suggestion as equally proven.
  */
@@ -37,8 +45,6 @@ export function EvidenceBadge({
     return null;
   }
 
-  const Icon = EVIDENCE_ICONS[meta.label] ?? HelpCircle;
-
   // For a level we don't recognise, show what the data actually says rather
   // than a generic "Unclassified" — the raw value is more informative.
   const isRecognised = meta !== UNCLASSIFIED_EVIDENCE;
@@ -47,14 +53,13 @@ export function EvidenceBadge({
   const badge = (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-        meta.badgeClassName,
+        "evidence-badge inline-flex items-center gap-1.5 text-sm font-semibold",
         className,
       )}
       title={meta.description}
       aria-label={`Evidence level: ${displayLabel}. ${meta.description}`}
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      <EvidenceBars bars={meta.bars} />
       {displayLabel}
     </span>
   );

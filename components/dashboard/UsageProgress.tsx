@@ -34,7 +34,7 @@ export function UsageProgress({
   }[size];
 
   const getBarColor = (): string => {
-    // A full ink bar reads as "used up"; unlimited is a quiet tint instead.
+    // A full amber bar reads as "used up"; unlimited is a quiet tint instead.
     if (isUnlimited) return "bg-success/30";
     if (isAtLimit) return "bg-destructive";
     if (isNearLimit) return "bg-warning";
@@ -44,10 +44,10 @@ export function UsageProgress({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium text-foreground">{label}</span>
-        <span className="tabular font-mono text-xs text-muted-foreground">
+        <span className="font-semibold">{label}</span>
+        <span className="tabular text-sm">
           {isUnlimited ? (
-            <span className="text-primary font-medium">Unlimited</span>
+            "Unlimited"
           ) : (
             <>
               {formatNumber(current)} / {formatNumber(limit)}
@@ -63,10 +63,7 @@ export function UsageProgress({
       </div>
 
       <div
-        className={cn(
-          "w-full bg-muted rounded-full overflow-hidden",
-          barHeight,
-        )}
+        className={cn("w-full bg-muted rounded-sm overflow-hidden", barHeight)}
         role="progressbar"
         aria-valuenow={isUnlimited ? 100 : current}
         aria-valuemin={0}
@@ -75,7 +72,7 @@ export function UsageProgress({
       >
         <div
           className={cn(
-            "h-full w-full origin-left rounded-full transition-transform duration-500 ease-out",
+            "h-full w-full origin-left rounded-sm transition-transform duration-500 ease-out",
             getBarColor(),
           )}
           style={{ transform: `scaleX(${percentage / 100})` }}
@@ -106,10 +103,10 @@ export function UsageProgressList({
   className,
 }: UsageProgressListProps) {
   return (
-    <div
-      className={cn("rounded-lg border border-border bg-card p-5", className)}
-    >
-      {title && <h3 className="eyebrow eyebrow-muted mb-4">{title}</h3>}
+    <div className={cn("rounded-lg bg-card p-5", className)}>
+      {title && (
+        <h2 className="mb-4 text-2xl font-extrabold leading-none">{title}</h2>
+      )}
       <div className="space-y-4">
         {usages.map((usage, index) => (
           <UsageProgress key={index} usage={usage} />
@@ -129,7 +126,7 @@ export function UsageProgressSkeleton() {
         <div className="h-4 w-24 bg-muted rounded" />
         <div className="h-4 w-16 bg-muted rounded" />
       </div>
-      <div className="h-2 w-full bg-muted rounded-full" />
+      <div className="h-2 w-full bg-muted rounded-sm" />
     </div>
   );
 }

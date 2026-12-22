@@ -34,7 +34,7 @@ function CellValue({ value }: { value: string }) {
 export function PlanComparisonTable() {
   return (
     <div className="mb-6">
-      <h3 className="text-lg font-semibold text-foreground mb-4">
+      <h3 className="text-xl font-bold leading-tight text-foreground mb-4">
         Compare Plans
       </h3>
       <div className="overflow-x-auto">

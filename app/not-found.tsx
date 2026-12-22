@@ -12,8 +12,8 @@ export default function NotFound() {
             aria-hidden="true"
           />
         </div>
-        <p className="eyebrow eyebrow-muted">404</p>
-        <h2 className="mt-2 text-2xl font-semibold text-foreground">
+        <p className="kicker ">404</p>
+        <h2 className="mt-2 text-3xl font-extrabold leading-none text-foreground">
           Page Not Found
         </h2>
         <p className="mt-3 text-muted-foreground">

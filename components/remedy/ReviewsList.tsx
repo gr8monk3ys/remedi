@@ -101,7 +101,7 @@ export function ReviewsList({ remedyId, refreshTrigger }: ReviewsListProps) {
 
   if (error) {
     return (
-      <div className="text-center py-8 text-red-500 dark:text-red-400">
+      <div className="text-center py-8 text-destructive">
         <p>{error}</p>
         <button
           onClick={fetchReviews}
@@ -132,7 +132,7 @@ export function ReviewsList({ remedyId, refreshTrigger }: ReviewsListProps) {
           key={star}
           className={`w-4 h-4 ${
             star <= rating
-              ? "text-yellow-400 fill-yellow-400"
+              ? "text-warning fill-warning"
               : "text-muted-foreground/40"
           }`}
         />
@@ -188,7 +188,7 @@ export function ReviewsList({ remedyId, refreshTrigger }: ReviewsListProps) {
                     {review.user.name || "Anonymous"}
                   </span>
                   {review.verified && (
-                    <span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
+                    <span className="px-2 py-0.5 text-xs bg-secondary text-secondary-foreground rounded-sm">
                       Verified
                     </span>
                   )}

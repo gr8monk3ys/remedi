@@ -103,14 +103,14 @@ export function HealthProfileForm({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-6 space-y-6">
-      <h2 className="text-lg font-semibold">Health Interests</h2>
+    <div className="rounded-lg bg-card p-6 space-y-6">
+      <h2 className="text-2xl font-extrabold leading-tight">
+        Health Interests
+      </h2>
 
       {/* Categories */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted-foreground">
-          Health Categories
-        </h3>
+        <h3 className="text-xl font-bold leading-tight">Health Categories</h3>
         <div className="flex flex-wrap gap-2">
           {HEALTH_CATEGORIES.map((cat) => (
             <button
@@ -118,10 +118,10 @@ export function HealthProfileForm({
               type="button"
               onClick={() => setCategories(toggleItem(categories, cat))}
               className={cn(
-                "px-3 py-1.5 rounded-full text-sm font-medium transition-colors",
+                "px-3 py-1.5 rounded-sm text-base font-semibold transition-colors",
                 categories.includes(cat)
                   ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80",
+                  : "bg-secondary text-secondary-foreground hover:bg-accent",
               )}
             >
               {categories.includes(cat) && (
@@ -135,9 +135,7 @@ export function HealthProfileForm({
 
       {/* Goals */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted-foreground">
-          Your Goals
-        </h3>
+        <h3 className="text-xl font-bold leading-tight">Your Goals</h3>
         <div className="space-y-2">
           {HEALTH_GOALS.map(({ value, label }) => (
             <button
@@ -145,10 +143,10 @@ export function HealthProfileForm({
               type="button"
               onClick={() => setGoals(toggleItem(goals, value))}
               className={cn(
-                "w-full flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-colors text-left",
+                "flex w-full max-w-md items-center justify-between rounded-sm px-4 py-2.5 text-base font-semibold transition-colors text-left",
                 goals.includes(value)
                   ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80",
+                  : "bg-secondary text-secondary-foreground hover:bg-accent",
               )}
             >
               {label}
@@ -160,18 +158,18 @@ export function HealthProfileForm({
 
       {/* Allergies */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted-foreground">Allergies</h3>
+        <h3 className="text-xl font-bold leading-tight">Allergies</h3>
         <div className="flex flex-wrap gap-2">
           {allergies.map((a) => (
             <span
               key={a}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 text-sm"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-severity-mild text-label-ink text-sm"
             >
               {a}
               <button
                 type="button"
                 onClick={() => setAllergies(allergies.filter((i) => i !== a))}
-                className="hover:text-red-600"
+                className="hover:text-destructive"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -209,20 +207,18 @@ export function HealthProfileForm({
 
       {/* Conditions */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted-foreground">
-          Health Conditions
-        </h3>
+        <h3 className="text-xl font-bold leading-tight">Health Conditions</h3>
         <div className="flex flex-wrap gap-2">
           {conditions.map((c) => (
             <span
               key={c}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 text-sm"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-severity-mild text-label-ink text-sm"
             >
               {c}
               <button
                 type="button"
                 onClick={() => setConditions(conditions.filter((i) => i !== c))}
-                className="hover:text-amber-600"
+                className="hover:text-warning"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -270,14 +266,12 @@ export function HealthProfileForm({
 
       {/* Dietary Preferences */}
       <div className="space-y-3">
-        <h3 className="text-sm font-medium text-muted-foreground">
-          Dietary Preferences
-        </h3>
+        <h3 className="text-xl font-bold leading-tight">Dietary Preferences</h3>
         <div className="flex flex-wrap gap-2">
           {dietaryPrefs.map((p) => (
             <span
               key={p}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-secondary text-secondary-foreground text-sm"
             >
               {p}
               <button
@@ -285,7 +279,7 @@ export function HealthProfileForm({
                 onClick={() =>
                   setDietaryPrefs(dietaryPrefs.filter((i) => i !== p))
                 }
-                className="hover:text-green-600"
+                className="hover:text-success"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -336,11 +330,7 @@ export function HealthProfileForm({
           ) : null}
           {saving ? "Saving…" : "Save Profile"}
         </button>
-        {saved && (
-          <span className="text-sm text-green-600 dark:text-green-400">
-            Profile saved!
-          </span>
-        )}
+        {saved && <span className="text-sm text-success">Profile saved!</span>}
       </div>
     </div>
   );

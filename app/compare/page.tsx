@@ -45,7 +45,7 @@ export default async function ComparePage({
       <div className="min-h-screen">
         <div className="pt-24 pb-12 px-4 md:px-8">
           <div className="mx-auto max-w-3xl">
-            <h1 className="text-3xl font-semibold text-foreground">
+            <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
               Compare Remedies
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -79,7 +79,7 @@ export default async function ComparePage({
       <div className="min-h-screen">
         <div className="pt-24 pb-12 px-4 md:px-8">
           <div className="mx-auto max-w-3xl">
-            <h1 className="text-3xl font-semibold text-foreground">
+            <h1 className="text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
               Compare Remedies
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -128,8 +128,8 @@ export default async function ComparePage({
           </Suspense>
 
           {/* Disclaimer - server rendered, always visible */}
-          <div className="mt-8 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg print:mt-4">
-            <p className="text-sm text-amber-800 dark:text-amber-200">
+          <div className="mt-8 p-4 bg-severity-mild border border-transparent rounded-lg print:mt-4">
+            <p className="text-sm text-warning">
               <strong>Disclaimer:</strong> This comparison is for informational
               purposes only and should not be considered medical advice. Always
               consult with a qualified healthcare professional before making

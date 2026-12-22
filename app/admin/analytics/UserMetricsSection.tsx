@@ -4,7 +4,7 @@ import { StatCard } from "./StatCard";
 export function UserMetricsSection({ users }: { users: Analytics["users"] }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-foreground mb-4">
+      <h2 className="text-3xl font-extrabold leading-none text-foreground mb-4">
         User Metrics
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">

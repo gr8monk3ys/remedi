@@ -100,7 +100,7 @@ export function MobileComparisonSwiper({
       <button
         onClick={goToPrevious}
         disabled={currentIndex === 0}
-        className={`absolute left-2 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-card/80 shadow-md backdrop-blur-sm transition-opacity ${
+        className={`absolute left-2 top-1/2 -translate-y-1/2 z-10 p-2 rounded-sm border border-border-strong bg-card transition-opacity ${
           currentIndex === 0 ? "opacity-50 cursor-not-allowed" : "hover:bg-card"
         }`}
         aria-label="Previous remedy"
@@ -111,7 +111,7 @@ export function MobileComparisonSwiper({
       <button
         onClick={goToNext}
         disabled={currentIndex === remedies.length - 1}
-        className={`absolute right-2 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-card/80 shadow-md backdrop-blur-sm transition-opacity ${
+        className={`absolute right-2 top-1/2 -translate-y-1/2 z-10 p-2 rounded-sm border border-border-strong bg-card transition-opacity ${
           currentIndex === remedies.length - 1
             ? "opacity-50 cursor-not-allowed"
             : "hover:bg-card"
@@ -122,7 +122,7 @@ export function MobileComparisonSwiper({
       </button>
 
       {/* Swipeable content */}
-      <div ref={containerRef} className="overflow-hidden rounded-xl">
+      <div ref={containerRef} className="overflow-hidden rounded-lg">
         <motion.div
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
@@ -137,12 +137,12 @@ export function MobileComparisonSwiper({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -50 }}
               transition={{ duration: 0.2 }}
-              className="bg-card rounded-xl shadow-sm overflow-hidden"
+              className="bg-card rounded-lg overflow-hidden"
             >
               {/* Remove button */}
               <button
                 onClick={() => onRemoveRemedy(currentRemedy.id)}
-                className="absolute top-3 right-3 z-10 p-1.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors"
+                className="absolute top-3 right-3 z-10 p-1.5 bg-severity-severe text-white rounded-full hover:opacity-90 transition-colors"
                 aria-label={`Remove ${currentRemedy.name} from comparison`}
               >
                 <X className="w-4 h-4" />
@@ -238,7 +238,7 @@ export function MobileComparisonSwiper({
                   <span className="text-xs font-medium text-muted-foreground block mb-1">
                     Precautions
                   </span>
-                  <p className="text-sm text-amber-700 dark:text-amber-400 line-clamp-3">
+                  <p className="text-sm text-warning line-clamp-3">
                     {currentRemedy.precautions ||
                       "Precaution information not available"}
                   </p>

@@ -51,13 +51,16 @@ test.describe("Remedy Detail Page", () => {
     await expect(page.getByText(/anti-inflammatory properties/i)).toBeVisible();
   });
 
-  test("should display relevance score", async ({ page }) => {
+  test("shows no relevance figure, because this page has no drug", async ({
+    page,
+  }) => {
     await page.goto("/remedy/103");
 
-    // Relevance label and percentage (informational similarity, not a
-    // medical-effectiveness measure)
-    await expect(page.getByText("Relevance")).toBeVisible();
-    await expect(page.getByText("85%")).toBeVisible();
+    // Relevance belongs to a drug and a remedy together. Without the drug it
+    // was a bare percentage with no Replacement Type label beside it, and
+    // every catalogue remedy read "100%".
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/relevance/i)).toHaveCount(0);
   });
 
   test("should display matching nutrients", async ({ page }) => {

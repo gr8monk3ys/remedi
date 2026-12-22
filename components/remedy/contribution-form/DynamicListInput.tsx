@@ -48,7 +48,7 @@ export function DynamicListInput({
             <button
               type="button"
               onClick={() => onRemove(index)}
-              className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
+              className="p-2 text-destructive hover:bg-muted rounded-lg"
               aria-label={`Remove ${label.toLowerCase()} ${index + 1}`}
             >
               <X className="w-5 h-5" />

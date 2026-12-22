@@ -31,8 +31,8 @@ export default function GlobalError({
       <body>
         <div className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
           <div className="max-w-md text-center">
-            <p className="eyebrow eyebrow-muted">Error</p>
-            <h1 className="mt-2 text-3xl font-semibold text-foreground">
+            <p className="kicker ">Error</p>
+            <h1 className="mt-2 text-4xl font-extrabold leading-none sm:text-5xl text-foreground">
               Something went wrong
             </h1>
             <p className="mt-3 text-muted-foreground">
@@ -46,7 +46,7 @@ export default function GlobalError({
               Try Again
             </button>
             {error.digest && (
-              <p className="mt-6 font-mono text-xs text-muted-foreground">
+              <p className="mt-6 tabular text-xs text-muted-foreground">
                 Error ID: {error.digest}
               </p>
             )}

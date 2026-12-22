@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquare, PenSquare } from "lucide-react";
 import { ReviewForm } from "@/components/remedy/ReviewForm";
 import { ReviewsList } from "@/components/remedy/ReviewsList";
 import { Button } from "@/components/ui/button";
@@ -19,17 +18,14 @@ export function ReviewsSection({ remedyId, remedyName }: ReviewsSectionProps) {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <MessageSquare className="h-5 w-5" />
-          Reviews
-        </CardTitle>
+        <CardTitle className="text-2xl font-extrabold">Reviews</CardTitle>
         {!showReviewForm && (
           <Button
             size="sm"
+            variant="outline"
             onClick={() => setShowReviewForm(true)}
             className="gap-1.5"
           >
-            <PenSquare className="h-4 w-4" />
             Write a Review
           </Button>
         )}
