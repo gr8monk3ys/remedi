@@ -20,7 +20,11 @@ them every time, not only when one happens to trigger:
   `/impeccable critique` or `/impeccable audit` on it before you're done.
 - **Ponytail** is always on: the simplest code that works, no unrequested
   abstractions or dependencies. Run `ponytail-review` on the diff before
-  opening a PR and cut what the task didn't need.
+  opening a PR and cut what the task didn't need. Simplest correct fix at the
+  root cause, not the smallest diff.
+- **Corrections become checks:** a mistake corrected twice becomes a lint,
+  type or test whose error names the fix; delete the prose once it lands.
+  `scripts/agent_ratchet.py` fails any new suppression or uncited TODO.
 - **Tests:** `./scripts/verify` is the fast gate (format, lint, types, unit
   tests; no database). A hook runs it before a session can finish and won't
   let it end while it fails. Still run `bun run verify` before a PR, as
@@ -38,7 +42,7 @@ them every time, not only when one happens to trigger:
 Run `bun run verify` before opening a PR (needs the local Postgres, migrated and
 seeded). It is what CI runs, stage by stage:
 
-    bun run verify:check   # job test: db:verify, db:integrity, format, lint, type-check (+ tests), knip, unit + integration tests
+    bun run verify:check   # job test: db:verify, db:integrity, format, lint, type-check (+ tests), lint:boundaries, knip, unit + integration tests
     bun run verify:build   # job build: next build + Tailwind-in-CSS check
     bun run verify:e2e     # job e2e: playwright, e2e/
     bun run prod:check     # job readiness
@@ -48,7 +52,8 @@ Paste the evidence lines into the PR body under "Evidence":
 `integration`, and `e2e reports/e2e.json`). CI writes the same `VERIFY stage=...`
 lines to its job summaries and uploads Playwright screenshots + traces as the
 `ui-evidence` artifact. The Lighthouse job (`bun run lighthouse:ci` against a
-running build) is not part of `verify`.
+running build) is not part of `verify`, nor is `scripts/agent_ratchet.py` (run
+by `./scripts/verify` and job test).
 
 ## Where things live
 
@@ -58,28 +63,20 @@ running build) is not part of `verify`.
   mappings are enforced by `__tests__/seed-data/mappings.test.ts`: no
   "Alternative" label for rescue/opioid/seizure/antibiotic/incretin/contraceptive
   drugs, anticoagulants deliberately unmapped, no magnesium beside ciprofloxacin.
-- `lib/db/` — all Prisma access. `lib/validations/` — Zod schemas for route input.
-- `lib/api/response.ts` — every route returns `{ success, data | error }`.
+- `lib/db/` — Prisma client and query helpers. `lib/validations/` — Zod schemas for route input.
+- `lib/api/response.ts` — the `{ success, data | error }` envelope for API routes.
 - `proxy.ts` — Next middleware: CSP, CORS, auth-protected paths.
 - `components/interactions/` — interaction checker; an API failure must render
   as an error, never as "no known interactions".
 
 ## Gotchas
 
-- `type-check` and `knip` need a `DATABASE_URL` only to run `prisma generate`; the scripts default one.
 - `release-please` publishes from `main`; CHANGELOG.md is generated, don't hand-edit.
-- Husky pre-commit runs lint-staged and `type-check`.
 - **`.env.local` points `DATABASE_URL` at the production Neon database.** So
   `bun run init` — which runs `prisma migrate dev` — offers to reset production
   when it finds migration drift. Export the local URL before any
   Prisma command that writes:
   `export DATABASE_URL="postgresql://remedi:remedi_dev@localhost:5433/remedi?schema=public"`
-- **Re-run `format:write` on a release PR immediately before merging it, not
-  when it opens.** release-please rewrites CHANGELOG.md whenever another PR
-  merges while the release PR is open, which silently discards an earlier
-  formatting fix. `format:check` globs root `*.md`, so the regenerated file
-  fails main's own gate and blocks every PR behind it. Fixed three times now: #76,
-  then twice for 1.2.0.
 
 ## Agent skills
 
