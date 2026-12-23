@@ -540,10 +540,7 @@ function getSubscriptionIdFromInvoice(invoice: Stripe.Invoice): string | null {
   ).parent?.subscription_details;
 
   const subscription = subscriptionDetails?.subscription as
-    | string
-    | { id?: string }
-    | null
-    | undefined;
+    string | { id?: string } | null | undefined;
 
   if (typeof subscription === "string") {
     return subscription;

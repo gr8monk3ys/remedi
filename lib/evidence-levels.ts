@@ -16,10 +16,7 @@
  */
 
 export type EvidenceLevelKey =
-  | "strong"
-  | "moderate"
-  | "limited"
-  | "traditional";
+  "strong" | "moderate" | "limited" | "traditional";
 
 export interface EvidenceLevelMeta {
   /** Human label, e.g. "Strong evidence". */
