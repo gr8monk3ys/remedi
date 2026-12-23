@@ -1,19 +1,29 @@
 # Dependabot retune 2026-09-10: this repo is deployed, so version updates stay on,
 # but monthly with a small PR cap. Security updates are a repo setting and unaffected.
+# 2026-12-23: bun, not npm. The lockfile is bun.lock, which the npm ecosystem cannot
+# update, so every version-update run failed before it opened a pull request.
+# Minor and patch bumps come as one PR for the app's packages and one for the dev
+# tools, and at most 2 are open, because every PR costs a CI run.
 version: 2
 updates:
-- package-ecosystem: npm
+- package-ecosystem: bun
   directory: /
   schedule:
     interval: monthly
-  open-pull-requests-limit: 3
+  open-pull-requests-limit: 2
   cooldown:
     default-days: 7
   groups:
     development-dependencies:
       dependency-type: development
+      update-types:
+      - minor
+      - patch
     production-dependencies:
       dependency-type: production
+      update-types:
+      - minor
+      - patch
   ignore:
   # TypeScript 7 is the native port; typescript-eslint 8 and Next 16 cannot load
   # it (#144 failed lint and build on it). Re-enable when they can.
