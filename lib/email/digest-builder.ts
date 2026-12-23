@@ -13,6 +13,7 @@ import { createLogger } from "@/lib/logger";
 import { getBaseUrl } from "@/lib/url";
 import type { PlanType } from "@/lib/stripe-config";
 import type { WeeklyDigestData } from "./types";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 const log = createLogger("digest-builder");
 
@@ -217,8 +218,9 @@ export async function buildDigestData(
         const client = getOpenAIClient();
         if (client && data.journalSummary) {
           const completion = await client.chat.completions.create({
-            model: "gpt-4o-mini",
-            max_tokens: 150,
+            model: OPENAI_MODEL,
+            reasoning_effort: "none",
+            max_completion_tokens: 150,
             messages: [
               {
                 role: "system",

@@ -11,6 +11,7 @@ import { buildInteractionPrompt, INTERACTION_SYSTEM_PROMPT } from "./prompts";
 import type { DrugInteractionResult } from "./types";
 import { known, unknown, type Outcome } from "@/lib/outcome";
 import { createLogger } from "@/lib/logger";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 /** Why an AI interaction check produced no verdict. */
 export type InteractionCheckRefusal = "unavailable";
@@ -69,13 +70,14 @@ export async function checkDrugInteractions(
 
     const completion = await openaiCircuitBreaker.call(() =>
       client.chat.completions.create({
-        model: "gpt-4-turbo-preview",
+        model: OPENAI_MODEL,
         messages: [
           { role: "system", content: INTERACTION_SYSTEM_PROMPT },
           { role: "user", content: prompt },
         ],
-        temperature: 0.3,
-        max_tokens: 800,
+        // Drug-safety output: let it think, and leave room for the answer too.
+        reasoning_effort: "medium",
+        max_completion_tokens: 4000,
         response_format: { type: "json_object" },
       }),
     );

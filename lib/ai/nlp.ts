@@ -10,6 +10,7 @@ import { CircuitBreakerOpenError } from "@/lib/circuit-breaker";
 import { buildNLPPrompt } from "./prompts";
 import type { NLPQueryResult } from "./types";
 import { createLogger } from "@/lib/logger";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 /** Expected shape of the model's query analysis. */
 const nlpResultSchema = z.object({
@@ -40,10 +41,10 @@ export async function processNaturalLanguageQuery(
 
     const completion = await openaiCircuitBreaker.call(() =>
       client.chat.completions.create({
-        model: "gpt-4-turbo-preview",
+        model: OPENAI_MODEL,
         messages: [{ role: "user", content: prompt }],
-        temperature: 0.5,
-        max_tokens: 300,
+        reasoning_effort: "none",
+        max_completion_tokens: 300,
         response_format: { type: "json_object" },
       }),
     );

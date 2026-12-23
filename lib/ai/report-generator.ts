@@ -11,6 +11,7 @@
 
 import { getOpenAIClient, isAIEnabled } from "./client";
 import { createLogger } from "@/lib/logger";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 const logger = createLogger("report-generator");
 
@@ -221,13 +222,13 @@ export async function generateRemedyReport(
     }
 
     const response = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: OPENAI_MODEL,
       messages: [
         { role: "system", content: REPORT_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
       ],
-      temperature: 0.3,
-      max_tokens: 2000,
+      reasoning_effort: "none",
+      max_completion_tokens: 2000,
       response_format: { type: "json_object" },
     });
 

@@ -24,6 +24,7 @@ import { Redis } from "@upstash/redis";
 import { NextRequest, NextResponse } from "next/server";
 import { hasUpstashRedis, getUpstashRedisCredentials } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 const logger = createLogger("rate-limit");
 
@@ -263,7 +264,7 @@ function inferAIContext(identifier: string): {
   if (identifier === RATE_LIMITS.aiSearch.identifier) {
     return {
       provider: "openai",
-      model: "gpt-4-turbo-preview",
+      model: OPENAI_MODEL,
     };
   }
 
