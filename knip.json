@@ -5,6 +5,7 @@
     "vitest.setup.ts",
     "public/sw.js",
     "scripts/create-stripe-products.ts",
+    "scripts/goal-paid-path.ts",
     "scripts/data-quality-report.ts",
     "integration/**",
     "lib/e2e/**",
