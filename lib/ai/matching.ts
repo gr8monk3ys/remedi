@@ -21,6 +21,7 @@ import {
 } from "@/lib/remedy-matcher";
 import { forbiddenRemedyTermsForDrug } from "@/lib/db/interactions";
 import { known, unknown, type Outcome } from "@/lib/outcome";
+import { OPENAI_MODEL } from "@/lib/ai/models";
 
 const logger = createLogger("ai-matching");
 import type {
@@ -293,13 +294,13 @@ export async function enhanceRemedyMatching(
 
     const completion = await openaiCircuitBreaker.call(() =>
       client.chat.completions.create({
-        model: "gpt-4-turbo-preview",
+        model: OPENAI_MODEL,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: prompt },
         ],
-        temperature: 0.7,
-        max_tokens: 1500,
+        reasoning_effort: "low",
+        max_completion_tokens: 4000,
         // Without JSON mode the model often wraps output in ```json fences,
         // which fails JSON.parse and silently produced "no results".
         response_format: { type: "json_object" },
