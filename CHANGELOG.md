@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.10.0](https://github.com/gr8monk3ys/remedi/compare/v1.9.1...v1.10.0) (2026-12-23)
+
+
+### Features
+
+* **design:** redesign Remedi as a pharmacy counter ([#238](https://github.com/gr8monk3ys/remedi/issues/238)) ([6673db0](https://github.com/gr8monk3ys/remedi/commit/6673db0e857260814e4282d3dc46a60287e70d8e))
+* founder note and Customers sheet row on a first paid subscription, landed on top of [#233](https://github.com/gr8monk3ys/remedi/issues/233) ([#234](https://github.com/gr8monk3ys/remedi/issues/234), [#235](https://github.com/gr8monk3ys/remedi/issues/235)) ([180d9ff](https://github.com/gr8monk3ys/remedi/commit/180d9ffdb0629f8b5beeb7759f915c9e9bd2f006))
+* re-record the homepage demo on the pharmacy-counter design ([#241](https://github.com/gr8monk3ys/remedi/issues/241)) ([1e97e54](https://github.com/gr8monk3ys/remedi/commit/1e97e546c5fe5637b2244818c9a14f96abad3c15))
+
+
+### Bug Fixes
+
+* **deploy:** build a redeploy of the commit already deployed ([#237](https://github.com/gr8monk3ys/remedi/issues/237)) ([8b2871b](https://github.com/gr8monk3ys/remedi/commit/8b2871b855657b4019380adee2643faa0d296321))
+
 ## [1.9.1](https://github.com/gr8monk3ys/remedi/compare/v1.9.0...v1.9.1) (2026-12-16)
 
 
