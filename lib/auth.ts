@@ -122,8 +122,8 @@ const clerkAuth = createClerkAuth<AuthUser>({
  * repeating it. Outside a React server render (route handlers, tests) the
  * wrapper is a pass-through.
  */
-export const getCurrentUser = cache(
-  async (): Promise<AuthUser | null> => clerkAuth.getUserOrNull(),
+export const getCurrentUser = cache(async (): Promise<AuthUser | null> =>
+  clerkAuth.getUserOrNull(),
 );
 
 /**

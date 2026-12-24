@@ -386,31 +386,29 @@ const stripeSubscription = (user: (typeof USERS)[number]) =>
       trialStart: fc.option(unix, { nil: null }),
       trialEnd: fc.option(unix, { nil: null }),
     })
-    .map(
-      (s): StripeSub => ({
-        id: SUB_FOR[user],
-        object: "subscription",
-        customer: `cus_${user}`,
-        status: s.status,
-        metadata: { userId: user },
-        start_date: s.periodStart,
-        trial_start: s.trialStart,
-        trial_end: s.trialEnd,
-        cancel_at_period_end: s.cancelAtPeriodEnd,
-        cancel_at: s.cancelAt,
-        canceled_at: s.canceledAt,
-        // API 2025-03-31 onward: the billing period lives on the item.
-        items: {
-          data: [
-            {
-              price: { id: s.priceId, recurring: { interval: s.interval } },
-              current_period_start: s.periodStart,
-              current_period_end: s.periodStart + s.periodLength,
-            },
-          ],
-        },
-      }),
-    );
+    .map((s): StripeSub => ({
+      id: SUB_FOR[user],
+      object: "subscription",
+      customer: `cus_${user}`,
+      status: s.status,
+      metadata: { userId: user },
+      start_date: s.periodStart,
+      trial_start: s.trialStart,
+      trial_end: s.trialEnd,
+      cancel_at_period_end: s.cancelAtPeriodEnd,
+      cancel_at: s.cancelAt,
+      canceled_at: s.canceledAt,
+      // API 2025-03-31 onward: the billing period lives on the item.
+      items: {
+        data: [
+          {
+            price: { id: s.priceId, recurring: { interval: s.interval } },
+            current_period_start: s.periodStart,
+            current_period_end: s.periodStart + s.periodLength,
+          },
+        ],
+      },
+    }));
 
 type User = (typeof USERS)[number];
 

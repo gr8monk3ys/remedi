@@ -60,7 +60,7 @@ export function normalizeSearchQuery(query: string): string {
 
   const replacedTokens: string[] = [];
 
-  for (let index = 0; index < normalizedTokens.length; ) {
+  for (let index = 0; index < normalizedTokens.length;) {
     const variant = findVariantMatch(normalizedTokens, index);
 
     if (variant) {

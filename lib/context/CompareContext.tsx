@@ -99,8 +99,7 @@ export function CompareProvider({
     if (!planData) return;
 
     const limits = planData.limits as
-      | { canCompare?: boolean; maxCompareItems?: unknown }
-      | undefined;
+      { canCompare?: boolean; maxCompareItems?: unknown } | undefined;
     const canCompare = Boolean(limits?.canCompare);
     const maxCompareItems = limits?.maxCompareItems;
 
