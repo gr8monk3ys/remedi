@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PLANS, parsePlanType } from "@/lib/stripe";
+import { PLANS } from "@/lib/stripe";
+import { getEffectivePlanLimits } from "@/lib/trial";
 import {
   ActivityFeed,
   ActivityFeedSkeleton,
@@ -205,12 +206,7 @@ async function RecentActivity({ userId }: { userId: string }) {
  */
 async function UsageStats({ userId }: { userId: string }) {
   // Get subscription and usage data
-  const subscription = await prisma.subscription.findUnique({
-    where: { userId },
-    select: { plan: true },
-  });
-
-  const currentPlan = parsePlanType(subscription?.plan);
+  const { plan: currentPlan } = await getEffectivePlanLimits(userId);
   const planDetails = PLANS[currentPlan];
 
   // Get current usage

@@ -23,11 +23,14 @@ const logger = createLogger("billing");
 interface BillingClientProps {
   currentPlan: PlanType;
   hasActiveSubscription: boolean;
+  /** On the free trial: nothing is bought, but Free is not what they are on. */
+  onFreeTrial?: boolean;
 }
 
 export function BillingClient({
   currentPlan,
   hasActiveSubscription,
+  onFreeTrial = false,
 }: BillingClientProps) {
   const [isYearly, setIsYearly] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
@@ -127,7 +130,7 @@ export function BillingClient({
           description={PLANS.free.description}
           price={0}
           features={PLANS.free.features}
-          isCurrentPlan={currentPlan === "free"}
+          isCurrentPlan={currentPlan === "free" && !onFreeTrial}
           onSelect={() => {}}
           loading={false}
           disabled
