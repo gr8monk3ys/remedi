@@ -2,6 +2,7 @@
 
 import { Component, useState, type ReactNode } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
+import { clerkLocalization } from "@/lib/clerk-localization";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CompareProvider, useCompare } from "@/lib/context/CompareContext";
 import { OnboardingProvider } from "@/lib/context/OnboardingContext";
@@ -117,7 +118,7 @@ export function Providers({ children, nonce }: ProvidersProps) {
     <ClerkErrorBoundary
       fallback={<AppProviders nonce={nonce}>{children}</AppProviders>}
     >
-      <ClerkProvider>
+      <ClerkProvider localization={clerkLocalization}>
         <AppProviders nonce={nonce}>{children}</AppProviders>
       </ClerkProvider>
     </ClerkErrorBoundary>
