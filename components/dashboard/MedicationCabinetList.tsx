@@ -17,6 +17,7 @@ import {
   type InteractionOutcome,
 } from "@/lib/interactions/read";
 import type { CabinetCheck } from "@/components/interactions/interaction.types";
+import { InteractionCard } from "@/components/interactions/InteractionCard";
 import { InteractionUnavailable } from "@/components/interactions/InteractionUnavailable";
 import { UnrecognizedSubstances } from "@/components/interactions/UnrecognizedSubstances";
 import { cn } from "@/lib/utils";
@@ -158,18 +159,12 @@ export function MedicationCabinetList({
         )}
 
       {check && check.interactions.length > 0 && (
-        <div className="rounded-lg border border-transparent bg-severity-severe p-4 space-y-3">
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertTriangle className="w-5 h-5" />
-            <span className="font-semibold">Interaction Alerts</span>
-          </div>
+        <div className="space-y-3">
+          <h3 className="text-xl font-bold leading-tight">
+            Interaction Alerts
+          </h3>
           {check.interactions.map((interaction) => (
-            <div key={interaction.id} className="text-sm text-destructive pl-7">
-              <span className="font-medium">
-                {interaction.substanceA} + {interaction.substanceB}
-              </span>{" "}
-              ({interaction.severity}): {interaction.description}
-            </div>
+            <InteractionCard key={interaction.id} interaction={interaction} />
           ))}
         </div>
       )}

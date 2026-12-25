@@ -202,5 +202,11 @@ describe("MedicationCabinetList interaction check", () => {
     expect(
       screen.getByText(/Reduces anticoagulant effect/i),
     ).toBeInTheDocument();
+    // The alert was red text on the severity red, so nobody could read it.
+    const pair = screen.getByRole("heading", {
+      name: "Warfarin + St. John's Wort",
+    });
+    expect(pair.closest(".text-destructive")).toBeNull();
+    expect(pair.closest(".bg-severity-severe")).toHaveClass("text-white");
   });
 });
