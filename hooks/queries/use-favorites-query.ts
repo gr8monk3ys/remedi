@@ -60,10 +60,13 @@ export function useToggleFavorite() {
       remedyId,
       remedyName,
       action,
+      favoriteId,
     }: {
       remedyId: string;
       remedyName: string;
       action: "add" | "remove";
+      /** Needed to remove. onMutate has already taken it out of the cache. */
+      favoriteId?: string;
     }) => {
       if (action === "add") {
         const body: Record<string, string> = { remedyId, remedyName };
@@ -71,14 +74,11 @@ export function useToggleFavorite() {
         else if (sessionId) body.sessionId = sessionId;
         return apiClient.post<{ favorite: Favorite }>("/api/favorites", body);
       }
-      // For remove, we need the favorite's id from cache
-      const cached = queryClient.getQueryData<Favorite[]>(FAVORITES_KEY) ?? [];
-      const fav = cached.find((f) => f.remedyId === remedyId);
-      if (!fav) throw new Error("Favorite not found");
+      if (!favoriteId) throw new Error("Favorite not found");
       // Session-owned (anonymous) favorites can only be deleted when the
       // request proves ownership of that session, so the id alone is not
       // enough — without this, signed-out users can add but never remove.
-      const deleteParams = new URLSearchParams({ id: fav.id });
+      const deleteParams = new URLSearchParams({ id: favoriteId });
       if (dbUserId) deleteParams.set("userId", dbUserId);
       else if (sessionId) deleteParams.set("sessionId", sessionId);
       return apiClient.delete(`/api/favorites?${deleteParams.toString()}`);
