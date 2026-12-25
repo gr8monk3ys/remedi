@@ -20,6 +20,8 @@ interface PricingCardsProps {
   onStartTrial: () => void;
   /** Opens the billing portal so a paid user can move back to Free. */
   onDowngrade: () => void;
+  /** Set for visitors without an account, who are not on any plan yet. */
+  onCreateAccount?: () => void;
   basicDisplayPrice: string;
   basicYearlyBilled: string;
   premiumDisplayPrice: string;
@@ -34,6 +36,7 @@ export function PricingCards({
   onCheckout,
   onStartTrial,
   onDowngrade,
+  onCreateAccount,
   basicDisplayPrice,
   basicYearlyBilled,
   premiumDisplayPrice,
@@ -50,14 +53,24 @@ export function PricingCards({
         price="$0"
         features={PLANS.free.features}
         action={
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={currentPlan === "free" ? undefined : onDowngrade}
-            disabled={currentPlan === "free" || loading === "free"}
-          >
-            {currentPlan === "free" ? "Current Plan" : "Downgrade"}
-          </Button>
+          onCreateAccount ? (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={onCreateAccount}
+            >
+              Create Free Account
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={currentPlan === "free" ? undefined : onDowngrade}
+              disabled={currentPlan === "free" || loading === "free"}
+            >
+              {currentPlan === "free" ? "Current Plan" : "Downgrade"}
+            </Button>
+          )
         }
       />
 

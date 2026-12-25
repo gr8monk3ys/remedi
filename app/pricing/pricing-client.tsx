@@ -88,7 +88,7 @@ export function PricingClient({
 
   const handleStartTrial = async () => {
     if (!isAuthenticated) {
-      router.push("/sign-in?redirect_url=/pricing");
+      router.push("/sign-up?redirect_url=/pricing");
       return;
     }
 
@@ -126,7 +126,7 @@ export function PricingClient({
    */
   const handleDowngrade = async () => {
     if (!isAuthenticated) {
-      router.push(`/sign-in?redirect_url=/pricing`);
+      router.push("/sign-up?redirect_url=/pricing");
       return;
     }
 
@@ -149,7 +149,7 @@ export function PricingClient({
 
   const handleCheckout = async (plan: PlanType) => {
     if (!isAuthenticated) {
-      router.push(`/sign-in?redirect_url=/pricing`);
+      router.push("/sign-up?redirect_url=/pricing");
       return;
     }
 
@@ -262,6 +262,11 @@ export function PricingClient({
         onCheckout={handleCheckout}
         onStartTrial={handleStartTrial}
         onDowngrade={handleDowngrade}
+        onCreateAccount={
+          isAuthenticated
+            ? undefined
+            : () => router.push("/sign-up?redirect_url=/dashboard")
+        }
         basicDisplayPrice={basicDisplayPrice}
         basicYearlyBilled={formatPrice(basicYearlyPrice)}
         premiumDisplayPrice={premiumDisplayPrice}

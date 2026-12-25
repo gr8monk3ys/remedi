@@ -30,7 +30,8 @@ export default async function PricingPage() {
   const user = await getCurrentUser();
 
   let currentPlan: PlanType = "free";
-  let trialEligible = false;
+  // Every new account gets the trial, so a visitor without one is offered it.
+  let trialEligible = !user;
   let hasActiveSubscription = false;
 
   if (user) {
