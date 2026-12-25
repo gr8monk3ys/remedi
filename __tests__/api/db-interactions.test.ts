@@ -1,319 +1,135 @@
 /**
  * Tests for lib/db/interactions.ts
  *
- * Tests database operations for drug-supplement interactions:
- * - findInteractionsBySubstance
- * - checkPairInteraction
- * - checkMultipleInteractions
- * - getInteractionsForRemedy
+ * What a caller is told about a list of typed names: the interactions found,
+ * and which names were never checked. How a name reaches a recorded row is
+ * covered in __tests__/lib/interaction-identity.test.ts.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Mock server-only module
 vi.mock("server-only", () => ({}));
 
-// Mock Prisma client
-const mockFindMany = vi.fn();
-const mockFindFirst = vi.fn();
+const mockInteractions = vi.fn();
+const mockPharmaceuticals = vi.fn();
+const mockRemedies = vi.fn();
 
 vi.mock("@/lib/db/client", () => ({
   prisma: {
-    drugInteraction: {
-      findMany: (...args: unknown[]) => mockFindMany(...args),
-      findFirst: (...args: unknown[]) => mockFindFirst(...args),
-    },
+    drugInteraction: { findMany: () => mockInteractions() },
+    pharmaceutical: { findMany: () => mockPharmaceuticals() },
+    naturalRemedy: { findMany: () => mockRemedies() },
   },
 }));
 
 import {
   findInteractionsBySubstance,
-  checkPairInteraction,
   checkMultipleInteractions,
-  getInteractionsForRemedy,
 } from "@/lib/db/interactions";
 
-// Shared mock data
-const mockSevereInteraction = {
-  id: "int-1",
-  substanceA: "Warfarin",
-  substanceAType: "pharmaceutical",
-  substanceB: "St. John's Wort",
-  substanceBType: "supplement",
-  severity: "severe",
-  description: "Reduces Warfarin effectiveness",
-  mechanism: "CYP3A4 induction",
-  recommendation: "Avoid combination",
-  evidence: "Strong",
-  sources: [],
-  createdAt: new Date("2024-01-01"),
-  updatedAt: new Date("2024-01-01"),
-};
+function row(
+  id: string,
+  remedy: string,
+  drug: string,
+  severity: string,
+): Record<string, unknown> {
+  return {
+    id,
+    substanceA: remedy,
+    substanceAType: "natural_remedy",
+    substanceB: drug,
+    substanceBType: "pharmaceutical",
+    severity,
+  };
+}
 
-const mockMildInteraction = {
-  id: "int-2",
-  substanceA: "Aspirin",
-  substanceAType: "pharmaceutical",
-  substanceB: "Ginger",
-  substanceBType: "supplement",
-  severity: "mild",
-  description: "Possible additive blood-thinning",
-  mechanism: "Antiplatelet effect",
-  recommendation: "Monitor",
-  evidence: "Limited",
-  sources: [],
-  createdAt: new Date("2024-01-01"),
-  updatedAt: new Date("2024-01-01"),
-};
-
-const mockContraindicatedInteraction = {
-  id: "int-3",
-  substanceA: "MAOIs",
-  substanceAType: "pharmaceutical",
-  substanceB: "St. John's Wort",
-  substanceBType: "supplement",
-  severity: "contraindicated",
-  description: "Risk of serotonin syndrome",
-  mechanism: "MAO inhibition",
-  recommendation: "Never combine",
-  evidence: "Strong",
-  sources: [],
-  createdAt: new Date("2024-01-01"),
-  updatedAt: new Date("2024-01-01"),
-};
+const ids = (rows: { id: string }[] | null | undefined) =>
+  rows?.map(({ id }) => id);
 
 describe("lib/db/interactions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe("findInteractionsBySubstance", () => {
-    it("should query for substance in both substanceA and substanceB fields", async () => {
-      mockFindMany.mockResolvedValue([mockSevereInteraction]);
-
-      await findInteractionsBySubstance("St. John's Wort");
-
-      expect(mockFindMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            OR: [
-              {
-                substanceA: {
-                  contains: "St. John's Wort",
-                  mode: "insensitive",
-                },
-              },
-              {
-                substanceB: {
-                  contains: "St. John's Wort",
-                  mode: "insensitive",
-                },
-              },
-            ],
-          },
-        }),
-      );
-    });
-
-    it("should sort results by severity (most severe first)", async () => {
-      mockFindMany.mockResolvedValue([
-        mockMildInteraction,
-        mockContraindicatedInteraction,
-        mockSevereInteraction,
-      ]);
-
-      const results = await findInteractionsBySubstance("Test");
-
-      expect(results[0]?.severity).toBe("contraindicated");
-      expect(results[1]?.severity).toBe("severe");
-      expect(results[2]?.severity).toBe("mild");
-    });
-
-    it("should return empty array when no interactions found", async () => {
-      mockFindMany.mockResolvedValue([]);
-
-      const results = await findInteractionsBySubstance("Water");
-
-      expect(results).toEqual([]);
-    });
-
-    it("should handle unknown severity values by putting them last", async () => {
-      const unknownSeverity = {
-        ...mockMildInteraction,
-        id: "int-unknown",
-        severity: "unknown_severity",
-      };
-      mockFindMany.mockResolvedValue([unknownSeverity, mockSevereInteraction]);
-
-      const results = await findInteractionsBySubstance("Test");
-
-      // Severe (rank 1) should come before unknown (rank 99)
-      expect(results[0]?.severity).toBe("severe");
-      expect(results[1]?.severity).toBe("unknown_severity");
-    });
-  });
-
-  describe("checkPairInteraction", () => {
-    it("should check both orderings of the substance pair", async () => {
-      mockFindFirst.mockResolvedValue(mockSevereInteraction);
-
-      await checkPairInteraction("Warfarin", "St. John's Wort");
-
-      expect(mockFindFirst).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            OR: [
-              {
-                AND: [
-                  {
-                    substanceA: {
-                      contains: "Warfarin",
-                      mode: "insensitive",
-                    },
-                  },
-                  {
-                    substanceB: {
-                      contains: "St. John's Wort",
-                      mode: "insensitive",
-                    },
-                  },
-                ],
-              },
-              {
-                AND: [
-                  {
-                    substanceA: {
-                      contains: "St. John's Wort",
-                      mode: "insensitive",
-                    },
-                  },
-                  {
-                    substanceB: {
-                      contains: "Warfarin",
-                      mode: "insensitive",
-                    },
-                  },
-                ],
-              },
-            ],
-          },
-        }),
-      );
-    });
-
-    it("should return the interaction when found", async () => {
-      mockFindFirst.mockResolvedValue(mockSevereInteraction);
-
-      const result = await checkPairInteraction("Warfarin", "St. John's Wort");
-
-      expect(result).toBeDefined();
-      expect(result?.severity).toBe("severe");
-      expect(result?.substanceA).toBe("Warfarin");
-    });
-
-    it("should return null when no interaction is found", async () => {
-      mockFindFirst.mockResolvedValue(null);
-
-      const result = await checkPairInteraction("Vitamin C", "Vitamin D");
-
-      expect(result).toBeNull();
-    });
+    mockInteractions.mockResolvedValue([
+      row("mild", "Ginger", "Warfarin", "mild"),
+      row("odd", "Garlic", "Warfarin", "unheard_of"),
+      row("contra", "St. John's Wort", "Warfarin", "contraindicated"),
+      row("severe", "St. John's Wort", "SSRIs", "severe"),
+    ]);
+    mockPharmaceuticals.mockResolvedValue([
+      {
+        name: "Sertraline",
+        genericName: null,
+        category: "Antidepressant (SSRI)",
+        ingredients: ["Sertraline hydrochloride"],
+        description: "SSRI for depression. Brand name Zoloft.",
+      },
+    ]);
+    mockRemedies.mockResolvedValue([{ name: "Vitamin C" }]);
   });
 
   describe("checkMultipleInteractions", () => {
-    it("should return empty array when fewer than 2 substances are provided", async () => {
-      const result = await checkMultipleInteractions(["OnlyOne"]);
-
-      expect(result).toEqual([]);
-      expect(mockFindMany).not.toHaveBeenCalled();
-    });
-
-    it("should return empty array when empty array is provided", async () => {
-      const result = await checkMultipleInteractions([]);
-
-      expect(result).toEqual([]);
-      expect(mockFindMany).not.toHaveBeenCalled();
-    });
-
-    it("should check all pairwise combinations for 2 substances", async () => {
-      mockFindMany.mockResolvedValue([mockSevereInteraction]);
-
-      await checkMultipleInteractions(["Warfarin", "St. John's Wort"]);
-
-      // Should generate OR conditions for both orderings of the single pair
-      expect(mockFindMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            OR: expect.arrayContaining([
-              expect.objectContaining({
-                AND: expect.arrayContaining([
-                  expect.objectContaining({
-                    substanceA: expect.objectContaining({
-                      contains: "Warfarin",
-                    }),
-                  }),
-                ]),
-              }),
-            ]),
-          },
-        }),
-      );
-    });
-
-    it("should check all pairwise combinations for 3 substances", async () => {
-      mockFindMany.mockResolvedValue([
-        mockSevereInteraction,
-        mockMildInteraction,
+    it("finds a class interaction for a brand name", async () => {
+      const result = await checkMultipleInteractions([
+        "Zoloft",
+        "St Johns Wort",
       ]);
 
-      await checkMultipleInteractions([
+      expect(ids(result.interactions)).toEqual(["severe"]);
+      expect(result.unrecognized).toEqual([]);
+    });
+
+    it("checks every pair and puts the most severe first, unknown last", async () => {
+      const result = await checkMultipleInteractions([
+        "Garlic",
+        "Ginger",
         "Warfarin",
         "St. John's Wort",
-        "Ginger",
       ]);
 
-      // For 3 substances, there are C(3,2)=3 pairs, each checked in both orderings = 6 OR conditions
-      const callArgs = mockFindMany.mock.calls[0]?.[0];
-      expect(callArgs.where.OR).toHaveLength(6);
+      expect(ids(result.interactions)).toEqual(["contra", "mild", "odd"]);
     });
 
-    it("should sort results by severity (most severe first)", async () => {
-      mockFindMany.mockResolvedValue([
-        mockMildInteraction,
-        mockContraindicatedInteraction,
-        mockSevereInteraction,
-      ]);
+    it("answers none for two substances it knows", async () => {
+      expect(
+        await checkMultipleInteractions(["Vitamin C", "Warfarin"]),
+      ).toEqual({
+        interactions: [],
+        checked: ["Vitamin C", "Warfarin"],
+        unrecognized: [],
+      });
+    });
 
-      const results = await checkMultipleInteractions(["A", "B", "C"]);
+    it("names what it could not identify instead of counting it as clear", async () => {
+      expect(await checkMultipleInteractions(["Warfarin", "asdf"])).toEqual({
+        interactions: [],
+        checked: ["Warfarin"],
+        unrecognized: ["asdf"],
+      });
+    });
 
-      expect(results[0]?.severity).toBe("contraindicated");
-      expect(results[1]?.severity).toBe("severe");
-      expect(results[2]?.severity).toBe("mild");
+    it("has nothing to check in an empty list", async () => {
+      expect(await checkMultipleInteractions([])).toEqual({
+        interactions: [],
+        checked: [],
+        unrecognized: [],
+      });
+      expect(mockInteractions).not.toHaveBeenCalled();
     });
   });
 
-  describe("getInteractionsForRemedy", () => {
-    it("should delegate to findInteractionsBySubstance", async () => {
-      mockFindMany.mockResolvedValue([mockMildInteraction]);
-
-      const results = await getInteractionsForRemedy("Ginger");
-
-      expect(mockFindMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            OR: [
-              {
-                substanceA: { contains: "Ginger", mode: "insensitive" },
-              },
-              {
-                substanceB: { contains: "Ginger", mode: "insensitive" },
-              },
-            ],
-          },
-        }),
+  describe("findInteractionsBySubstance", () => {
+    it("returns what is recorded, most severe first", async () => {
+      expect(ids(await findInteractionsBySubstance("St. John's Wort"))).toEqual(
+        ["contra", "severe"],
       );
-      expect(results).toHaveLength(1);
-      expect(results[0]?.substanceB).toBe("Ginger");
+    });
+
+    it("returns an empty list for a substance it knows with none recorded", async () => {
+      expect(await findInteractionsBySubstance("Vitamin C")).toEqual([]);
+    });
+
+    it("returns null, not an empty list, for one it cannot identify", async () => {
+      expect(await findInteractionsBySubstance("asdf")).toBeNull();
     });
   });
 });

@@ -95,7 +95,10 @@ describe("MedicationCabinetList interaction check", () => {
   });
 
   it("reports a genuine empty result as a checked result", async () => {
-    respondWith({ success: true, data: { interactions: [], count: 0 } });
+    respondWith({
+      success: true,
+      data: { interactions: [], unrecognized: [], count: 0 },
+    });
 
     render(<MedicationCabinetList initialMedications={MEDICATIONS} />);
     await clickCheck();
@@ -125,7 +128,10 @@ describe("MedicationCabinetList interaction check", () => {
       <MedicationCabinetList initialMedications={[...MEDICATIONS, third]} />,
     );
 
-    respondWith({ success: true, data: { interactions: [], count: 0 } });
+    respondWith({
+      success: true,
+      data: { interactions: [], unrecognized: [], count: 0 },
+    });
     await clickCheck();
     await waitFor(() =>
       expect(
@@ -141,6 +147,23 @@ describe("MedicationCabinetList interaction check", () => {
     await waitFor(() =>
       expect(screen.queryByText("Ibuprofen")).not.toBeInTheDocument(),
     );
+    expect(
+      screen.queryByText(/No known interactions were found/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not give an all-clear that includes a medication it could not identify", async () => {
+    respondWith({
+      success: true,
+      data: { interactions: [], unrecognized: ["Ibuprofen"], count: 0 },
+    });
+
+    render(<MedicationCabinetList initialMedications={MEDICATIONS} />);
+    await clickCheck();
+
+    expect(
+      await screen.findByRole("heading", { name: "Not checked: Ibuprofen" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByText(/No known interactions were found/i),
     ).not.toBeInTheDocument();
@@ -165,6 +188,7 @@ describe("MedicationCabinetList interaction check", () => {
             sources: [],
           },
         ],
+        unrecognized: [],
         count: 1,
       },
     });

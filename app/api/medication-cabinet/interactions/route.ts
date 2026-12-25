@@ -38,11 +38,14 @@ export async function GET() {
       );
     }
 
-    const interactions = await checkCabinetInteractions(user.id);
+    const { interactions, unrecognized } = await checkCabinetInteractions(
+      user.id,
+    );
 
     return NextResponse.json(
       successResponse({
         interactions,
+        unrecognized,
         count: interactions.length,
       }),
     );

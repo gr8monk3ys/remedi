@@ -351,7 +351,7 @@ export const NEVER_ALTERNATIVE: readonly string[] = [
  * identify no substance: pharmacological categories and dosage-form nouns.
  * Matching on them would forbid pairs that have nothing in common.
  */
-const INTERACTION_STOPWORDS: ReadonlySet<string> = new Set([
+export const INTERACTION_STOPWORDS: ReadonlySet<string> = new Set([
   "supplement",
   "supplements",
   "medication",

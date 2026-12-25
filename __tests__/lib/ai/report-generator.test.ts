@@ -57,13 +57,18 @@ describe("generateRemedyReport cabinet check", () => {
   });
 
   it("marks the check done when it succeeds with nothing found", async () => {
-    mockCheckCabinetInteractions.mockResolvedValue([]);
+    mockCheckCabinetInteractions.mockResolvedValue({
+      interactions: [],
+      checked: ["Warfarin", "Vitamin C"],
+      unrecognized: ["asdf"],
+    });
 
     const report = await generateRemedyReport(params);
 
     expect(report).toMatchObject({
       interactionCheck: "checked",
       interactionWarnings: [],
+      uncheckedMedications: ["asdf"],
     });
   });
 

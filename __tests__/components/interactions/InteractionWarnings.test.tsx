@@ -135,4 +135,35 @@ describe("InteractionWarnings", () => {
       screen.queryByText(/No known drug interactions found/),
     ).not.toBeInTheDocument();
   });
+
+  it("names the drug, and what the row was recorded for, when the page's name differs", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: [
+          {
+            id: "1",
+            substanceA: "Garlic Supplements",
+            substanceAType: "natural_remedy",
+            substanceB: "Warfarin",
+            substanceBType: "pharmaceutical",
+            severity: "moderate",
+            description: "May increase bleeding risk.",
+            mechanism: null,
+            recommendation: null,
+            evidence: "established",
+            sources: [],
+          },
+        ],
+      }),
+    });
+
+    render(<InteractionWarnings remedyName="Garlic (Allium sativum)" />);
+
+    expect(await screen.findByText("Warfarin")).toBeInTheDocument();
+    expect(
+      screen.getByText("Recorded for Garlic Supplements"),
+    ).toBeInTheDocument();
+  });
 });

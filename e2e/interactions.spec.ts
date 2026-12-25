@@ -200,6 +200,7 @@ test.describe("Drug Interaction Checker", () => {
               },
             ],
             substancesChecked: ["Aspirin", "Warfarin"],
+            unrecognized: [],
             pairsChecked: 1,
             interactionsFound: 1,
           },
@@ -249,6 +250,7 @@ test.describe("Drug Interaction Checker", () => {
           data: {
             interactions: [],
             substancesChecked: ["Aspirin", "Vitamin C"],
+            unrecognized: [],
             pairsChecked: 1,
             interactionsFound: 0,
           },
@@ -307,6 +309,7 @@ test.describe("Drug Interaction Checker", () => {
               },
             ],
             substancesChecked: ["Aspirin", "Warfarin"],
+            unrecognized: [],
             pairsChecked: 1,
             interactionsFound: 1,
           },
@@ -366,6 +369,7 @@ test.describe("Drug Interaction Checker", () => {
           data: {
             interactions: [],
             substancesChecked: ["A", "B"],
+            unrecognized: [],
             pairsChecked: 1,
             interactionsFound: 0,
           },

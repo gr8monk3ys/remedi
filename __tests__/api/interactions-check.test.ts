@@ -56,10 +56,11 @@ describe("POST /api/interactions/check", () => {
 
   describe("Valid requests", () => {
     it("should return interactions for multiple substances", async () => {
-      vi.mocked(checkMultipleInteractions).mockResolvedValue([
-        mockInteraction2,
-        mockInteraction1,
-      ]);
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [mockInteraction2, mockInteraction1],
+        checked: ["Warfarin", "St. John's Wort", "Ginkgo Biloba"],
+        unrecognized: [],
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/interactions/check",
@@ -88,7 +89,11 @@ describe("POST /api/interactions/check", () => {
     });
 
     it("should return empty interactions when no pair interacts", async () => {
-      vi.mocked(checkMultipleInteractions).mockResolvedValue([]);
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [],
+        checked: ["Vitamin C", "Vitamin D"],
+        unrecognized: [],
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/interactions/check",
@@ -111,15 +116,20 @@ describe("POST /api/interactions/check", () => {
       expect(json.data.interactionsFound).toBe(0);
     });
 
-    it("should correctly calculate pairs checked", async () => {
-      vi.mocked(checkMultipleInteractions).mockResolvedValue([]);
+    it("should count only pairs of substances it could identify", async () => {
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [],
+        checked: ["Warfarin", "Vitamin C", "Garlic"],
+        unrecognized: ["asdf"],
+      });
 
-      const substances = ["A", "B", "C", "D"];
       const request = new NextRequest(
         "http://localhost:3000/api/interactions/check",
         {
           method: "POST",
-          body: JSON.stringify({ substances }),
+          body: JSON.stringify({
+            substances: ["Warfarin", "asdf", "Vitamin C", "Garlic"],
+          }),
           headers: { "Content-Type": "application/json" },
         },
       );
@@ -127,8 +137,13 @@ describe("POST /api/interactions/check", () => {
       const response = await POST(request);
       const json = await response.json();
 
-      // C(4,2) = 6 pairs
-      expect(json.data.pairsChecked).toBe(6);
+      expect(json.data.pairsChecked).toBe(3); // C(3,2), not C(4,2)
+      expect(json.data.substancesChecked).toEqual([
+        "Warfarin",
+        "Vitamin C",
+        "Garlic",
+      ]);
+      expect(json.data.unrecognized).toEqual(["asdf"]);
     });
   });
 

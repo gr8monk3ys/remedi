@@ -63,14 +63,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     const { substances } = validation.data;
 
-    const interactions = await checkMultipleInteractions(substances);
+    const { interactions, checked, unrecognized } =
+      await checkMultipleInteractions(substances);
 
     return NextResponse.json(
       successResponse(
         {
           interactions,
-          substancesChecked: substances,
-          pairsChecked: (substances.length * (substances.length - 1)) / 2,
+          substancesChecked: checked,
+          unrecognized,
+          pairsChecked: (checked.length * (checked.length - 1)) / 2,
           interactionsFound: interactions.length,
         },
         {

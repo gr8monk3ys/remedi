@@ -47,6 +47,8 @@ interface ReportContent {
    * check failed and must be shown as a failure, never as an all-clear.
    */
   interactionCheck?: "checked" | "unavailable";
+  /** Cabinet entries we could not identify, and so did not check. */
+  uncheckedMedications?: string[];
   journalInsights?: {
     trackedRemedies: number;
     topRatedRemedy?: string;
@@ -123,11 +125,14 @@ export async function generateRemedyReport(
     // 2. Check cabinet interactions if requested
     let interactionWarnings: ReportContent["interactionWarnings"] = [];
     let interactionCheck: ReportContent["interactionCheck"];
+    let uncheckedMedications: string[] = [];
     if (includeCabinetInteractions) {
       try {
         const { checkCabinetInteractions } =
           await import("@/lib/db/medication-cabinet");
-        const interactions = await checkCabinetInteractions(userId);
+        const { interactions, unrecognized } =
+          await checkCabinetInteractions(userId);
+        uncheckedMedications = unrecognized;
         interactionWarnings = interactions.map((i) => ({
           substanceA: i.substanceA,
           substanceB: i.substanceB,
@@ -198,6 +203,10 @@ export async function generateRemedyReport(
       userPrompt += `The user's medication cabinet could not be checked for interactions. Do not say that no interactions exist.\n\n`;
     }
 
+    if (uncheckedMedications.length > 0) {
+      userPrompt += `These cabinet entries could not be identified and were not checked for interactions: ${uncheckedMedications.join(", ")}. Do not say that no interactions exist for them.\n\n`;
+    }
+
     if (journalInsights) {
       userPrompt += `User's journal data: tracking ${journalInsights.trackedRemedies} remedies`;
       if (journalInsights.avgRating) {
@@ -217,6 +226,7 @@ export async function generateRemedyReport(
         remedyContext,
         interactionWarnings,
         interactionCheck,
+        uncheckedMedications,
         journalInsights,
       );
     }
@@ -245,6 +255,7 @@ export async function generateRemedyReport(
       recommendations: parsed.recommendations ?? [],
       interactionWarnings,
       interactionCheck,
+      uncheckedMedications,
       journalInsights,
       // No invented citations: if the model names none, the report lists none.
       sources: parsed.sources ?? [],
@@ -267,6 +278,7 @@ function buildFallbackReport(
   remedyContext: string,
   interactionWarnings: ReportContent["interactionWarnings"],
   interactionCheck: ReportContent["interactionCheck"],
+  uncheckedMedications: string[],
   journalInsights?: ReportContent["journalInsights"],
 ): Record<string, unknown> {
   const recommendations = remedyContext
@@ -291,6 +303,7 @@ function buildFallbackReport(
     recommendations,
     interactionWarnings,
     interactionCheck,
+    uncheckedMedications,
     journalInsights,
     sources: ["Remedi Database"],
     disclaimer:

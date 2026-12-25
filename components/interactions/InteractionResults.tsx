@@ -2,13 +2,15 @@ import type { InteractionOutcome } from "@/lib/interactions/read";
 import type { CheckResponse } from "./interaction.types";
 import { InteractionCard } from "./InteractionCard";
 import { InteractionUnavailable } from "./InteractionUnavailable";
+import { UnrecognizedSubstances, joinNames } from "./UnrecognizedSubstances";
 
 /**
  * Renders the result of an interaction check.
  *
  * Takes the outcome rather than a payload: the "none found" panel below is
  * reachable only from the `known` arm, so a failed check cannot be rendered
- * as a clean one no matter how the caller is written.
+ * as a clean one no matter how the caller is written. The panel also needs at
+ * least one pair that was really checked, and names the substances it covers.
  */
 export function InteractionResults({
   outcome,
@@ -29,49 +31,59 @@ export function InteractionResults({
 
   return (
     <div className="space-y-4">
+      <UnrecognizedSubstances names={results.unrecognized} />
+
       {/* Summary */}
-      <p className="text-lg">
-        Checked{" "}
-        <span className="font-bold">
-          {results.pairsChecked} {results.pairsChecked === 1 ? "pair" : "pairs"}
-        </span>{" "}
-        across{" "}
-        <span className="font-bold">
-          {results.substancesChecked.length}{" "}
-          {results.substancesChecked.length === 1 ? "substance" : "substances"}
-        </span>
-        .
-        {results.interactionsFound > 0 ? (
-          <>
-            {" "}
-            Found{" "}
-            <span className="font-bold">
-              {results.interactionsFound}{" "}
-              {results.interactionsFound === 1 ? "interaction" : "interactions"}
-            </span>
-            .
-          </>
-        ) : (
-          <> No known interactions found in our database.</>
-        )}
-      </p>
+      {results.pairsChecked > 0 && (
+        <p className="text-lg">
+          Checked{" "}
+          <span className="font-bold">
+            {results.pairsChecked}{" "}
+            {results.pairsChecked === 1 ? "pair" : "pairs"}
+          </span>{" "}
+          across{" "}
+          <span className="font-bold">
+            {results.substancesChecked.length}{" "}
+            {results.substancesChecked.length === 1
+              ? "substance"
+              : "substances"}
+          </span>
+          .
+          {results.interactionsFound > 0 ? (
+            <>
+              {" "}
+              Found{" "}
+              <span className="font-bold">
+                {results.interactionsFound}{" "}
+                {results.interactionsFound === 1
+                  ? "interaction"
+                  : "interactions"}
+              </span>
+              .
+            </>
+          ) : (
+            <> No known interactions found in our database.</>
+          )}
+        </p>
+      )}
 
       {/* Interaction cards */}
-      {results.interactions.length > 0 ? (
+      {results.interactions.length > 0 && (
         <div className="space-y-4">
           {results.interactions.map((interaction) => (
             <InteractionCard key={interaction.id} interaction={interaction} />
           ))}
         </div>
-      ) : (
+      )}
+      {results.interactions.length === 0 && results.pairsChecked > 0 && (
         <div className="rounded-lg border-2 border-foreground bg-card p-5">
           <h3 className="text-2xl font-extrabold leading-tight">
             No Known Interactions Found
           </h3>
           <p className="mt-1 max-w-[62ch]">
-            No interactions were found between the substances you listed in our
-            database. This does not guarantee there are no interactions. Always
-            consult your healthcare provider.
+            No interactions between {joinNames(results.substancesChecked)} are
+            recorded in our database. This does not guarantee there are no
+            interactions. Always consult your healthcare provider.
           </p>
         </div>
       )}

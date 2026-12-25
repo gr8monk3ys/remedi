@@ -108,7 +108,11 @@ describe("/api/medication-cabinet/interactions", () => {
         severity: "severe",
       },
     ];
-    mockCheckCabinetInteractions.mockResolvedValue(interactions);
+    mockCheckCabinetInteractions.mockResolvedValue({
+      interactions,
+      checked: ["Warfarin", "Ginkgo"],
+      unrecognized: ["asdf"],
+    });
 
     const response = await GET();
     const data = await response.json();
@@ -117,6 +121,7 @@ describe("/api/medication-cabinet/interactions", () => {
     expect(data.success).toBe(true);
     expect(data.data.interactions).toEqual(interactions);
     expect(data.data.count).toBe(1);
+    expect(data.data.unrecognized).toEqual(["asdf"]);
     expect(mockCheckCabinetInteractions).toHaveBeenCalledWith("user-123");
   });
 

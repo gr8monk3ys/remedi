@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
-import { findInteractionsBySubstance, checkPairInteraction } from "@/lib/db";
+import {
+  findInteractionsBySubstance,
+  checkMultipleInteractions,
+} from "@/lib/db";
 import {
   interactionsBySubstanceSchema,
   interactionsCheckPairSchema,
@@ -11,6 +14,20 @@ import {
   errorResponseFromError,
   getStatusCode,
 } from "@/lib/api/response";
+
+/**
+ * An error, not an empty list: `[]` means "none recorded", and nothing was
+ * looked up for a substance we could not identify.
+ */
+function notIdentified(names: string[]): NextResponse {
+  return NextResponse.json(
+    errorResponse(
+      "RESOURCE_NOT_FOUND",
+      `We could not identify ${names.join(" or ")}, so it was not checked.`,
+    ),
+    { status: getStatusCode("RESOURCE_NOT_FOUND") },
+  );
+}
 
 /**
  * GET /api/interactions
@@ -71,6 +88,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const interactions = await findInteractionsBySubstance(
         validation.data.substance,
       );
+      if (interactions === null) {
+        return notIdentified([validation.data.substance]);
+      }
 
       return NextResponse.json(
         successResponse(interactions, {
@@ -117,12 +137,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         );
       }
 
-      const interaction = await checkPairInteraction(substance1, substance2);
+      const { interactions, unrecognized } = await checkMultipleInteractions([
+        substance1,
+        substance2,
+      ]);
+      if (unrecognized.length > 0) return notIdentified(unrecognized);
 
       return NextResponse.json(
-        successResponse(interaction ? [interaction] : [], {
-          total: interaction ? 1 : 0,
-        }),
+        successResponse(interactions, { total: interactions.length }),
         {
           status: 200,
           headers: {

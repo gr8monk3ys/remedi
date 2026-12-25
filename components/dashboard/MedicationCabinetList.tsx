@@ -16,8 +16,9 @@ import {
   readCabinetInteractions,
   type InteractionOutcome,
 } from "@/lib/interactions/read";
-import type { Interaction } from "@/components/interactions/interaction.types";
+import type { CabinetCheck } from "@/components/interactions/interaction.types";
 import { InteractionUnavailable } from "@/components/interactions/InteractionUnavailable";
+import { UnrecognizedSubstances } from "@/components/interactions/UnrecognizedSubstances";
 import { cn } from "@/lib/utils";
 import { MedicationForm } from "./MedicationForm";
 
@@ -62,7 +63,7 @@ export function MedicationCabinetList({
     useState<Medication[]>(initialMedications);
   const [showForm, setShowForm] = useState(false);
   const [interactionOutcome, setInteractionOutcome] =
-    useState<InteractionOutcome<Interaction[]> | null>(null);
+    useState<InteractionOutcome<CabinetCheck> | null>(null);
   const [loadingInteractions, setLoadingInteractions] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   // Bumped whenever the cabinet changes. A check result belongs to the list it
@@ -115,6 +116,8 @@ export function MedicationCabinetList({
   }
 
   const activeMeds = medications.filter((m) => m.isActive);
+  const check =
+    interactionOutcome?.kind === "known" ? interactionOutcome.data : null;
 
   return (
     <div className="rounded-lg bg-card p-6 space-y-6">
@@ -142,35 +145,34 @@ export function MedicationCabinetList({
         />
       )}
 
-      {interactionOutcome?.kind === "known" &&
-        interactionOutcome.data.length === 0 && (
+      {check && <UnrecognizedSubstances names={check.unrecognized} />}
+
+      {check?.interactions.length === 0 &&
+        activeMeds.length - check.unrecognized.length >= 2 && (
           <p className="text-sm text-muted-foreground">
-            No known interactions were found between your active medications in
-            our database. This does not guarantee there are none -- always
-            consult your healthcare provider.
+            No known interactions were found between your{" "}
+            {check.unrecognized.length > 0 && "other "}active medications in our
+            database. This does not guarantee there are none -- always consult
+            your healthcare provider.
           </p>
         )}
 
-      {interactionOutcome?.kind === "known" &&
-        interactionOutcome.data.length > 0 && (
-          <div className="rounded-lg border border-transparent bg-severity-severe p-4 space-y-3">
-            <div className="flex items-center gap-2 text-destructive">
-              <AlertTriangle className="w-5 h-5" />
-              <span className="font-semibold">Interaction Alerts</span>
-            </div>
-            {interactionOutcome.data.map((interaction) => (
-              <div
-                key={interaction.id}
-                className="text-sm text-destructive pl-7"
-              >
-                <span className="font-medium">
-                  {interaction.substanceA} + {interaction.substanceB}
-                </span>{" "}
-                ({interaction.severity}): {interaction.description}
-              </div>
-            ))}
+      {check && check.interactions.length > 0 && (
+        <div className="rounded-lg border border-transparent bg-severity-severe p-4 space-y-3">
+          <div className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="w-5 h-5" />
+            <span className="font-semibold">Interaction Alerts</span>
           </div>
-        )}
+          {check.interactions.map((interaction) => (
+            <div key={interaction.id} className="text-sm text-destructive pl-7">
+              <span className="font-medium">
+                {interaction.substanceA} + {interaction.substanceB}
+              </span>{" "}
+              ({interaction.severity}): {interaction.description}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Check Interactions Button */}
       {activeMeds.length >= 2 && (

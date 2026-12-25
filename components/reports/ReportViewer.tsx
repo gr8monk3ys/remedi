@@ -11,6 +11,7 @@ import {
 import { EvidenceBadge } from "@/components/remedy/EvidenceBadge";
 import { cn } from "@/lib/utils";
 import { severityPresentation } from "@/components/interactions/interaction.types";
+import { UnrecognizedSubstances } from "@/components/interactions/UnrecognizedSubstances";
 
 /**
  * The shape `lib/ai/report-generator.ts` stores. Keep the two in step: a field
@@ -31,6 +32,7 @@ interface ReportContent {
    * ask for it, and on reports generated before this field existed.
    */
   interactionCheck?: "checked" | "unavailable";
+  uncheckedMedications?: string[];
   interactionWarnings?: Array<{
     substanceA: string;
     substanceB: string;
@@ -131,13 +133,15 @@ export function ReportViewer({ report }: ReportViewerProps): React.JSX.Element {
         </div>
       )}
 
+      <UnrecognizedSubstances names={content.uncheckedMedications ?? []} />
+
       {content.interactionCheck === "checked" &&
+        !content.uncheckedMedications?.length &&
         (content.interactionWarnings?.length ?? 0) === 0 && (
           <div className="rounded-lg bg-card p-6">
             <h3 className="text-xl font-bold leading-tight mb-2">Interaction Warnings</h3>
             <p className="text-sm text-muted-foreground">
-              No known interactions were found between the medications in your
-              cabinet in our database. This does not guarantee the absence of
+              No known interactions were found between the medications in your cabinet in our database. This does not guarantee the absence of
               interactions.
             </p>
           </div>

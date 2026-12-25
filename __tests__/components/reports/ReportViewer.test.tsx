@@ -104,4 +104,21 @@ describe("ReportViewer", () => {
 
     expect(screen.getByText(/no known interactions/i)).toBeInTheDocument();
   });
+
+  it("names a medication it could not identify and gives no all-clear", () => {
+    render(
+      <ReportViewer
+        report={reportWith({
+          interactionCheck: "checked",
+          interactionWarnings: [],
+          uncheckedMedications: ["asdf"],
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Not checked: asdf" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/no known interactions/i)).toBeNull();
+  });
 });

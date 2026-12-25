@@ -24,10 +24,16 @@ export interface Interaction {
 /** API response shape for the check endpoint */
 export interface CheckResponse {
   interactions: Interaction[];
+  /** The substances we could identify. */
   substancesChecked: string[];
+  /** The ones we could not, and so did not check. */
+  unrecognized: string[];
   pairsChecked: number;
   interactionsFound: number;
 }
+
+/** A check over the medication cabinet. */
+export type CabinetCheck = Pick<CheckResponse, "interactions" | "unrecognized">;
 
 /**
  * Severity configuration for visual styling.

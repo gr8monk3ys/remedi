@@ -12,6 +12,7 @@ import { apiClient } from "@/lib/api/client";
 import { readOutcome } from "@/lib/api/read-outcome";
 import type { Outcome } from "@/lib/outcome";
 import type {
+  CabinetCheck,
   CheckResponse,
   Interaction,
 } from "@/components/interactions/interaction.types";
@@ -93,12 +94,9 @@ export function checkInteractionsBetween(
 
 /** Interactions between the signed-in user's active cabinet medications. */
 export function readCabinetInteractions(): Promise<
-  InteractionOutcome<Interaction[]>
+  InteractionOutcome<CabinetCheck>
 > {
-  return attempt(async () => {
-    const data = await apiClient.get<{ interactions: Interaction[] }>(
-      "/api/medication-cabinet/interactions",
-    );
-    return data.interactions;
-  });
+  return attempt(() =>
+    apiClient.get<CabinetCheck>("/api/medication-cabinet/interactions"),
+  );
 }
