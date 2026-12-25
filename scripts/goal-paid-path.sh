@@ -28,6 +28,14 @@ trap cleanup EXIT
 
 cd "$ROOT_DIR"
 
+# Portable random port (macOS has no shuf): lo + RANDOM % span.
+rand_port() { echo $(($1 + RANDOM % ($2 - $1 + 1))); }
+
+# The price step imports the Prisma client, so a fresh clone needs it generated first.
+# Generating never connects; the placeholder URL only stops prisma.config.ts reading .env files.
+echo "==> Generate the Prisma client"
+DATABASE_URL="postgresql://generate:only@127.0.0.1:1/none" bunx prisma generate >/dev/null
+
 echo "==> Stripe test price (lookup key remedi_basic_monthly)"
 export STRIPE_BASIC_MONTHLY_PRICE_ID
 STRIPE_BASIC_MONTHLY_PRICE_ID="$(bun scripts/goal-paid-path.ts --price)"
@@ -49,12 +57,11 @@ echo "    127.0.0.1:$PG_PORT"
 
 echo "==> Migrate (no seed: the run's user must be the only one)"
 bunx prisma migrate deploy >/dev/null
-bunx prisma generate >/dev/null
 
 echo "==> Dev server (Clerk mocked, email, Redis and Sentry unset: only Stripe test calls leave this machine)"
-APP_PORT="$(shuf -i 20000-29999 -n 1)"
+APP_PORT="$(rand_port 20000 29999)"
 export GOAL_SHEET_PORT
-GOAL_SHEET_PORT="$(shuf -i 30000-39999 -n 1)"
+GOAL_SHEET_PORT="$(rand_port 30000 39999)"
 export GOAL_BASE_URL="http://127.0.0.1:$APP_PORT"
 export GOAL_DEV_LOG="$DEV_LOG"
 export STRIPE_WEBHOOK_SECRET="whsec_$(openssl rand -hex 24)"
