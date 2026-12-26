@@ -60,10 +60,6 @@ const defaultProps = {
   trialEligible: false,
   onCheckout: vi.fn(),
   onStartTrial: vi.fn(),
-  basicDisplayPrice: "$9.99",
-  basicYearlyBilled: "$95.90",
-  premiumDisplayPrice: "$19.99",
-  premiumYearlyBilled: "$191.90",
 };
 
 describe("PricingCards", () => {
@@ -101,17 +97,23 @@ describe("PricingCards", () => {
     expect(screen.getByText("$19.99")).toBeInTheDocument();
   });
 
-  it("shows yearly billing info when isYearly is true", () => {
+  it("headlines the yearly total when isYearly is true", () => {
     render(<PricingCards {...defaultProps} isYearly={true} />);
 
-    expect(screen.getByText(/Billed \$95.90\/year/)).toBeInTheDocument();
-    expect(screen.getByText(/Billed \$191.90\/year/)).toBeInTheDocument();
+    expect(screen.getByText("$95.90")).toBeInTheDocument();
+    expect(screen.getByText("$191.90")).toBeInTheDocument();
+    expect(
+      screen.getByText("$7.99 a month, billed once a year"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("$15.99 a month, billed once a year"),
+    ).toBeInTheDocument();
   });
 
   it("does not show yearly billing info when isYearly is false", () => {
     render(<PricingCards {...defaultProps} isYearly={false} />);
 
-    expect(screen.queryByText(/Billed.*\/year/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/year|once a year/)).not.toBeInTheDocument();
   });
 
   it('shows "Current Plan" for the active plan (free)', () => {

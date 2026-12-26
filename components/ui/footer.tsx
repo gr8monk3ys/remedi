@@ -24,6 +24,7 @@ const FOOTER_COLUMNS = [
     heading: "Legal",
     links: [
       { href: "/legal/terms", label: "Terms of Service" },
+      { href: "/legal/terms#billing", label: "Billing and refunds" },
       { href: "/legal/privacy", label: "Privacy Policy" },
       { href: "/legal/disclaimer", label: "Medical Disclaimer" },
     ],

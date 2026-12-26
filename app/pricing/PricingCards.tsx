@@ -9,7 +9,7 @@
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PLANS, TRIAL_DAYS, type PlanType } from "@/lib/stripe-config";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 
 interface PricingCardsProps {
   currentPlan: PlanType;
@@ -22,10 +22,23 @@ interface PricingCardsProps {
   onDowngrade: () => void;
   /** Set for visitors without an account, who are not on any plan yet. */
   onCreateAccount?: () => void;
-  basicDisplayPrice: string;
-  basicYearlyBilled: string;
-  premiumDisplayPrice: string;
-  premiumYearlyBilled: string;
+}
+
+/**
+ * The price a card headlines is the amount charged for one billing period, so
+ * a yearly plan shows its yearly total, with the monthly equivalent beneath.
+ */
+function paidPrice(
+  plan: { price: number; yearlyPrice: number },
+  isYearly: boolean,
+) {
+  return isYearly
+    ? {
+        price: formatPrice(plan.yearlyPrice),
+        per: "/year",
+        note: `${formatPrice(plan.yearlyPrice / 12)} a month, billed once a year`,
+      }
+    : { price: formatPrice(plan.price), per: "/month" };
 }
 
 export function PricingCards({
@@ -37,10 +50,6 @@ export function PricingCards({
   onStartTrial,
   onDowngrade,
   onCreateAccount,
-  basicDisplayPrice,
-  basicYearlyBilled,
-  premiumDisplayPrice,
-  premiumYearlyBilled,
 }: PricingCardsProps) {
   const showTrial = trialEligible && currentPlan === "free";
 
@@ -51,6 +60,7 @@ export function PricingCards({
         name={PLANS.free.name}
         description={PLANS.free.description}
         price="$0"
+        per="/month"
         features={PLANS.free.features}
         action={
           onCreateAccount ? (
@@ -78,8 +88,7 @@ export function PricingCards({
       <PlanShell
         name={PLANS.basic.name}
         description={PLANS.basic.description}
-        price={basicDisplayPrice}
-        billedNote={isYearly ? `Billed ${basicYearlyBilled}/year` : undefined}
+        {...paidPrice(PLANS.basic, isYearly)}
         features={PLANS.basic.features}
         action={
           <Button
@@ -114,8 +123,7 @@ export function PricingCards({
       <PlanShell
         name={PLANS.premium.name}
         description={PLANS.premium.description}
-        price={premiumDisplayPrice}
-        billedNote={isYearly ? `Billed ${premiumYearlyBilled}/year` : undefined}
+        {...paidPrice(PLANS.premium, isYearly)}
         highlighted
         features={PLANS.premium.features}
         action={
@@ -173,7 +181,8 @@ function PlanShell({
   name,
   description,
   price,
-  billedNote,
+  per,
+  note,
   features,
   action,
   highlighted = false,
@@ -181,7 +190,8 @@ function PlanShell({
   name: string;
   description: string;
   price: string;
-  billedNote?: string;
+  per: string;
+  note?: string;
   features: readonly string[];
   action: React.ReactNode;
   /** Printed on the fascia green. A layout choice, never a popularity claim. */
@@ -206,11 +216,9 @@ function PlanShell({
         <span className="condensed text-7xl font-extrabold leading-none">
           {price}
         </span>
-        <span className="text-base">/month</span>
+        <span className="text-base">{per}</span>
       </p>
-      <p className="tabular mt-1 min-h-6 text-sm text-muted-foreground">
-        {billedNote}
-      </p>
+      <p className="tabular mt-1 min-h-6 text-sm">{note}</p>
 
       <div className="mt-4">{action}</div>
 

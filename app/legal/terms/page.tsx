@@ -8,6 +8,8 @@ import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/contact";
+import { PLANS, TRIAL_DAYS } from "@/lib/stripe-config";
+import { formatPrice } from "@/lib/utils";
 /**
  * The date this document last changed, in ISO form.
  *
@@ -15,7 +17,7 @@ import { SUPPORT_EMAIL } from "@/lib/contact";
  * today, every day, which defeats the promise to signal changes by updating
  * this date and misdates the document. Change it when the text changes.
  */
-const LAST_UPDATED = "2026-02-19";
+const LAST_UPDATED = "2026-12-26";
 
 export const metadata: Metadata = pageMetadata({
   path: "/legal/terms",
@@ -115,9 +117,65 @@ export default function TermsOfServicePage() {
             </ul>
           </section>
 
+          <section
+            id="billing"
+            className="mb-10 scroll-mt-24 border-t border-border pt-8"
+          >
+            <h2 className="mb-3 text-3xl font-extrabold leading-none">
+              5. Billing, cancellation and refunds
+            </h2>
+            <ul className="mb-4 list-disc space-y-1 pl-6 leading-relaxed text-muted-foreground">
+              <li>
+                Searching and the Free plan cost nothing. Basic costs{" "}
+                {formatPrice(PLANS.basic.price)} a month or{" "}
+                {formatPrice(PLANS.basic.yearlyPrice)} a year; Premium costs{" "}
+                {formatPrice(PLANS.premium.price)} a month or{" "}
+                {formatPrice(PLANS.premium.yearlyPrice)} a year. Prices are in
+                US dollars and are paid by card through Stripe, our payment
+                processor. A yearly plan is paid in full up front.
+              </li>
+              <li>
+                A paid plan renews automatically at the end of each billing
+                period, monthly or yearly as you chose, and your card is charged
+                for the next period until you cancel.
+              </li>
+              <li>
+                Every account can try Premium free once, for {TRIAL_DAYS} days.
+                The trial needs no card, and nothing is charged when it ends:
+                you go back to Free unless you subscribe.
+              </li>
+              <li>
+                You can cancel at any time from Billing, under Manage
+                Subscription. You keep your paid features until the end of the
+                billing period you have paid for; then your account moves to
+                Free and we email you to confirm. Cancelling stops future
+                charges; it does not by itself refund the current period. Plan
+                changes and payment details are managed in the same place.
+              </li>
+              <li>
+                If a renewal payment fails, paid features pause until the
+                payment goes through.
+              </li>
+              <li>
+                If you&apos;re not happy within 14 days of your first payment,
+                email us and we&apos;ll refund it. Write to{" "}
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="text-primary underline underline-offset-4"
+                >
+                  {SUPPORT_EMAIL}
+                </a>
+                . A full refund ends paid access for the period it paid for.
+              </li>
+              <li>
+                Deleting your account cancels your subscription straight away.
+              </li>
+            </ul>
+          </section>
+
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              5. Acceptable Use
+              6. Acceptable Use
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               You agree not to:
@@ -136,7 +194,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              6. Intellectual Property
+              7. Intellectual Property
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               All content on Remedi, including text, graphics, logos, and
@@ -147,7 +205,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              7. Third-Party Services
+              8. Third-Party Services
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               Our service integrates with third-party services including:
@@ -165,7 +223,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              8. Limitation of Liability
+              9. Limitation of Liability
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               TO THE MAXIMUM EXTENT PERMITTED BY LAW, REMEDI SHALL NOT BE LIABLE
@@ -181,7 +239,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              9. Disclaimer of Warranties
+              10. Disclaimer of Warranties
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               THE SERVICE IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS
@@ -194,7 +252,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              10. Changes to Terms
+              11. Changes to Terms
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We reserve the right to modify these terms at any time. We will
@@ -205,7 +263,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              11. Termination
+              12. Termination
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               We may terminate or suspend your access to the service at any
@@ -216,7 +274,7 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              12. Governing Law
+              13. Governing Law
             </h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
               These terms shall be governed by and construed in accordance with
@@ -227,11 +285,17 @@ export default function TermsOfServicePage() {
 
           <section className="mb-10 border-t border-border pt-8">
             <h2 className="mb-3 text-3xl font-extrabold leading-none">
-              13. Contact
+              14. Contact
             </h2>
             <p className="text-foreground">
-              For questions about these terms, please contact us at:
-              {SUPPORT_EMAIL}
+              For questions about these terms, please contact us at{" "}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="text-primary underline underline-offset-4"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+              .
             </p>
           </section>
         </div>
