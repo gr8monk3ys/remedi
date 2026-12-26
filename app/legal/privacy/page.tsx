@@ -19,7 +19,7 @@ import { SUPPORT_EMAIL } from "@/lib/contact";
  * carries no information — and a misdated legal document is a defect in its
  * own right. Change it when, and only when, the text above changes.
  */
-const LAST_UPDATED = "2026-09-11";
+const LAST_UPDATED = "2026-12-26";
 
 export const metadata: Metadata = pageMetadata({
   path: "/legal/privacy",
@@ -151,7 +151,14 @@ export default function PrivacyPolicyPage() {
                 Service providers who help us operate (hosting, analytics)
               </li>
               <li>OAuth providers for authentication (Google, GitHub)</li>
-              <li>AI service providers (OpenAI) for search functionality</li>
+              <li>
+                AI service providers (OpenAI) to answer searches, check remedies
+                against the medications in your cabinet, and write the reports
+                you ask for. When you include them in a report, this sends the
+                names of your cabinet medications and a summary of your journal
+                (how many remedies you track and your average rating). It never
+                sends your name or email.
+              </li>
               <li>Law enforcement when required by law</li>
             </ul>
           </section>
