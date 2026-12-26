@@ -451,17 +451,19 @@ export function SearchComponent({
   const handleFavoriteToggle = useCallback(
     async (e: React.MouseEvent, remedyId: string, remedyName: string) => {
       e.stopPropagation();
+      const favorite = favorites.find((f) => f.remedyId === remedyId);
       try {
         await toggleFavoriteMutation.mutateAsync({
           remedyId,
           remedyName,
-          action: isFavorite(remedyId) ? "remove" : "add",
+          action: favorite ? "remove" : "add",
+          favoriteId: favorite?.id,
         });
       } catch (error) {
         log.error("Failed to toggle favorite", error);
       }
     },
-    [isFavorite, toggleFavoriteMutation],
+    [favorites, toggleFavoriteMutation],
   );
 
   const handleSelectHistoryQuery = useCallback(

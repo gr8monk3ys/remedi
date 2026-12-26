@@ -15,7 +15,8 @@ interface FavoriteToggleProps {
 export function FavoriteToggle({ remedyId, remedyName }: FavoriteToggleProps) {
   const { data: favorites = [], isLoading: queryLoading } = useFavoritesQuery();
   const toggleMutation = useToggleFavorite();
-  const favorited = favorites.some((f) => f.remedyId === remedyId);
+  const favorite = favorites.find((f) => f.remedyId === remedyId);
+  const favorited = favorite !== undefined;
   const isLoading = queryLoading || toggleMutation.isPending;
 
   const handleToggle = async (): Promise<void> => {
@@ -24,6 +25,7 @@ export function FavoriteToggle({ remedyId, remedyName }: FavoriteToggleProps) {
         remedyId,
         remedyName,
         action: favorited ? "remove" : "add",
+        favoriteId: favorite?.id,
       });
     } catch (error) {
       logger.error("Failed to toggle favorite", error);
