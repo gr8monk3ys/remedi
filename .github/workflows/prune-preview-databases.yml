@@ -1,0 +1,29 @@
+# Deletes a preview's Neon database once its git branch is gone (merging a pull
+# request deletes the branch). See scripts/prune-preview-databases.mjs.
+#
+# Needs the NEON_API_KEY secret: a project-scoped key for remedi-prod.
+name: Prune preview databases
+
+on:
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prune-preview-databases
+
+jobs:
+  prune:
+    if: github.event_name != 'delete' || github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Delete databases of deleted branches
+        run: node scripts/prune-preview-databases.mjs
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: misty-haze-40103625
