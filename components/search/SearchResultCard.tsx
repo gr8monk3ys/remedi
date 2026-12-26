@@ -7,7 +7,7 @@ import { Heart, GitCompare, Check } from "lucide-react";
 import { useCompare } from "@/lib/context/CompareContext";
 import { Badge } from "@/components/ui/badge";
 import { ReplacementTypeBadge } from "@/components/remedy/ReplacementTypeBadge";
-import { replacementTypeMeta } from "@/lib/replacement-type";
+import { mappingLabel } from "@/lib/replacement-type";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SearchResult } from "./types";
@@ -35,7 +35,7 @@ export const SearchResultCard = memo(function SearchResultCard({
   const { isInComparison, addToCompare, removeFromCompare, isFull, maxItems } =
     useCompare();
   const isComparing = isInComparison(result.id);
-  const label = replacementTypeMeta(result.replacementType);
+  const label = mappingLabel(result.replacementType, result.caution);
 
   const handleCompareToggle = (e: React.MouseEvent): void => {
     e.stopPropagation();
@@ -72,6 +72,7 @@ export const SearchResultCard = memo(function SearchResultCard({
         >
           <ReplacementTypeBadge
             type={result.replacementType}
+            caution={result.caution}
             className="condensed p-0 text-2xl font-extrabold leading-none"
           />
           <p className="mt-1 text-sm leading-snug sm:mt-2">{label.limit}</p>
@@ -158,7 +159,9 @@ export const SearchResultCard = memo(function SearchResultCard({
 
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             {/* Ingredient and property similarity: informational only. */}
-            {result.similarityScore !== undefined && (
+            {/* No relevance score beside a caution: a percentage next to
+                "same effect as your medication" reads as a recommendation. */}
+            {result.similarityScore !== undefined && !result.caution && (
               <span
                 className="tabular font-semibold"
                 title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."

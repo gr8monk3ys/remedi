@@ -306,25 +306,33 @@ function rankRemedyCandidatesForDrug(
  * FDA-sourced variants ("Warfarin Sodium") and brand names ("COUMADIN") are
  * covered as well as the curated generic name.
  */
+const ANTICOAGULANT =
+  "This is an anticoagulant (a blood thinner). Any herb or supplement taken with it can change your bleeding risk, so we do not suggest any. Ask your doctor or pharmacist before adding anything.";
+const ANTIPLATELET =
+  "This medicine stops blood clots from forming. Any herb or supplement taken with it can change your bleeding risk, so we do not suggest any. Ask your doctor or pharmacist before adding anything.";
+const SSRI =
+  "This is an SSRI antidepressant. Natural mood remedies also raise serotonin, and together they can cause serotonin syndrome, so we do not suggest any. Ask your doctor or pharmacist before adding anything.";
+
+// Each reason is shown to the reader as the no-matches explanation, so it is
+// written for them: plain sentences, no jargon, and who to ask instead.
 export const NEVER_MAPPED: Readonly<Record<string, string>> = {
-  warfarin: "anticoagulant — even 'supportive' additions alter bleeding risk",
-  apixaban: "anticoagulant — even 'supportive' additions alter bleeding risk",
-  rivaroxaban:
-    "anticoagulant — even 'supportive' additions alter bleeding risk",
-  dabigatran: "anticoagulant — even 'supportive' additions alter bleeding risk",
-  clopidogrel: "antiplatelet — even 'supportive' additions alter bleeding risk",
+  warfarin: ANTICOAGULANT,
+  apixaban: ANTICOAGULANT,
+  rivaroxaban: ANTICOAGULANT,
+  dabigatran: ANTICOAGULANT,
+  clopidogrel: ANTIPLATELET,
   quetiapine:
-    "antipsychotic — discontinuation or substitution suggestions are unsafe",
+    "This is an antipsychotic medicine. Suggesting something to take instead of it, or to help you stop it, is unsafe, so we do not. Talk to your prescriber before changing anything.",
   // Every plausible "natural antidepressant" raises serotonergic tone — St.
   // John's Wort, SAMe, 5-HTP, saffron, rhodiola — so beside an SSRI each
   // carries the same serotonin-syndrome mechanism. The recorded interaction
   // covers only St. John's Wort; the rest are unrecorded and no gate can catch
   // them. The class is the unsafe unit, not the pair.
-  sertraline: "SSRI — serotonergic additions risk serotonin syndrome",
-  fluoxetine: "SSRI — serotonergic additions risk serotonin syndrome",
-  paroxetine: "SSRI — serotonergic additions risk serotonin syndrome",
-  citalopram: "SSRI — serotonergic additions risk serotonin syndrome",
-  escitalopram: "SSRI — serotonergic additions risk serotonin syndrome",
+  sertraline: SSRI,
+  fluoxetine: SSRI,
+  paroxetine: SSRI,
+  citalopram: SSRI,
+  escitalopram: SSRI,
 };
 
 /**

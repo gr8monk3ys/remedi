@@ -49,7 +49,7 @@ export function RemedyContent({
           <LeafletSection title="Usage">{usage}</LeafletSection>
           <LeafletSection title="Dosage">{dosage}</LeafletSection>
           <LeafletSection title="Precautions">{precautions}</LeafletSection>
-          <InteractionWarnings remedyName={name} />
+          <InteractionWarnings remedyName={name} precautions={precautions} />
           <LeafletSection title="Scientific Information">
             <p>{scientificInfo}</p>
             {sources.length > 0 && (

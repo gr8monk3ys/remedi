@@ -21,6 +21,7 @@ import {
 } from "@/lib/remedy-matcher";
 import { forbiddenRemedyTermsForDrug } from "@/lib/db/interactions";
 import { known, unknown, type Outcome } from "@/lib/outcome";
+import { combinationCaution } from "@/lib/combination-caution";
 import { OPENAI_MODEL } from "@/lib/ai/models";
 
 const logger = createLogger("ai-matching");
@@ -213,6 +214,7 @@ function parseAIResponse(
               similarityScore: rec.confidence,
               imageUrl: remedy.imageUrl || "",
               replacementType: certified.data,
+              caution: combinationCaution(identity, remedy) ?? undefined,
             },
             confidence: rec.confidence,
             reasoning: rec.reasoning,

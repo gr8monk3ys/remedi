@@ -140,7 +140,7 @@ export const herbalRemedies = [
     precautions:
       "MAJOR drug interactions with antidepressants, birth control, blood thinners, HIV medications. Causes photosensitivity. Do not combine with prescription antidepressants.",
     scientificInfo:
-      "Hyperforin inhibits reuptake of serotonin, dopamine, norepinephrine, GABA, and glutamate. Comparable to SSRIs for mild-moderate depression.",
+      "Hyperforin inhibits reuptake of serotonin, dopamine, norepinephrine, GABA, and glutamate. Studied in trials for mild-to-moderate depression.",
     references: JSON.stringify([
       "Linde K, et al. St Johns wort for major depression. Cochrane Database Syst Rev. 2008;(4):CD000448.",
       "Apaydin EA, et al. A systematic review of St. Johns wort for major depressive disorder. Syst Rev. 2016;5(1):148.",
@@ -944,7 +944,7 @@ export const herbalRemedies = [
     precautions:
       "Expensive; ensure quality sourcing. High doses may be toxic. Avoid during pregnancy.",
     scientificInfo:
-      "Saffron constituents modulate serotonin reuptake and have antioxidant effects. Comparable to some antidepressants in trials.",
+      "Saffron constituents modulate serotonin reuptake and have antioxidant effects. Studied in trials for depressive symptoms.",
     references: JSON.stringify([
       "Hausenblas HA, et al. Saffron (Crocus sativus L.) and major depressive disorder: a meta-analysis. J Integr Med. 2013;11(6):377-383.",
       "Agha-Hosseini M, et al. Crocus sativus L. (saffron) in the treatment of premenstrual syndrome. BJOG. 2008;115(4):515-519.",
@@ -1076,7 +1076,7 @@ export const herbalRemedies = [
     precautions:
       "May interact with many medications including metformin, antibiotics. May cause GI upset initially.",
     scientificInfo:
-      "Berberine activates AMPK, improving glucose and lipid metabolism. Comparable to metformin in some studies.",
+      "Berberine activates AMPK, improving glucose and lipid metabolism. Studied in trials measuring blood sugar.",
     references: JSON.stringify([
       "Yin J, et al. Efficacy of berberine in patients with type 2 diabetes mellitus. Metabolism. 2008;57(5):712-717.",
       "Dong H, et al. Berberine in the treatment of type 2 diabetes mellitus. Evid Based Complement Alternat Med. 2012;2012:591654.",
@@ -1227,7 +1227,7 @@ export const herbalRemedies = [
     precautions:
       "May lower blood pressure. May interact with blood pressure and diabetes medications.",
     scientificInfo:
-      "Anthocyanins have ACE-inhibitory activity. Studies show significant blood pressure reduction comparable to some medications.",
+      "Anthocyanins have ACE-inhibitory activity. Studies have measured its effect on blood pressure.",
     references: JSON.stringify([
       "Hopkins AL, et al. Hibiscus sabdariffa L. in the treatment of hypertension and hyperlipidemia. J Ethnopharmacol. 2013;150(2):453-461.",
       "Serban C, et al. Effect of sour tea (Hibiscus sabdariffa L.) on arterial hypertension. J Hypertens. 2015;33(6):1119-1127.",
@@ -1384,7 +1384,7 @@ export const herbalRemedies = [
     precautions:
       "Oral lavender may cause GI upset. May enhance effects of sedatives.",
     scientificInfo:
-      "Linalool modulates GABA receptors and serotonin transporters. Silexan has shown efficacy comparable to benzodiazepines.",
+      "Linalool modulates GABA receptors and serotonin transporters. Silexan, an oral lavender oil preparation, has been studied in trials for anxiety.",
     references: JSON.stringify([
       "Kasper S, et al. Silexan, an orally administered Lavandula oil preparation, is effective in the treatment of subsyndromal anxiety disorder. Int Clin Psychopharmacol. 2010;25(5):277-287.",
       "Woelk H, Schlafke S. A multi-center, double-blind, randomised study of the Lavender oil preparation Silexan. Phytomedicine. 2010;17(2):94-99.",

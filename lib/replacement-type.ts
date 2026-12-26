@@ -12,7 +12,7 @@
  * (the remedy detail page) should.
  */
 
-import type { ReplacementType } from "@/lib/types";
+import type { CombinationCaution, ReplacementType } from "@/lib/types";
 
 export interface ReplacementTypeMeta {
   /**
@@ -76,4 +76,43 @@ export function replacementTypeMeta(
 ): ReplacementTypeMeta | null {
   if (!value) return null;
   return REPLACEMENT_TYPE_META[value as ReplacementType] ?? null;
+}
+
+/**
+ * The sticker for a remedy that acts on the same thing as the medication.
+ *
+ * It replaces the Replacement Type sticker rather than sitting beside it:
+ * "Complementary — alongside your medication" next to a warning that the two
+ * add up is a contradiction, and the warning is the true half. Printed in the
+ * moderate interaction fill because that is what it is.
+ */
+export function cautionMeta(caution: CombinationCaution): ReplacementTypeMeta {
+  const advice = "Ask your pharmacist before combining.";
+  if (caution.kind === "same-effect") {
+    const limit = `Both act on ${caution.effect}, so taking both may add up. ${advice}`;
+    return {
+      label: "Same effect as your medication",
+      description: limit,
+      limit,
+      badgeClassName: "bg-severity-moderate text-label-ink",
+    };
+  }
+  const limit = `Its precautions warn about ${caution.effect}. ${advice}`;
+  return {
+    label: "May interact with your medication",
+    description: limit,
+    limit,
+    badgeClassName: "bg-severity-moderate text-label-ink",
+  };
+}
+
+/**
+ * What a Remedy Mapping's sticker says: the caution when there is one,
+ * otherwise its Replacement Type.
+ */
+export function mappingLabel(
+  replacementType: string | null | undefined,
+  caution: CombinationCaution | null | undefined,
+): ReplacementTypeMeta | null {
+  return caution ? cautionMeta(caution) : replacementTypeMeta(replacementType);
 }

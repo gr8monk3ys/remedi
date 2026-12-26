@@ -508,22 +508,24 @@ export function CompareClient({
                                 <span className="flex items-center gap-2">
                                   <ReplacementTypeBadge
                                     type={pharma.replacementType}
+                                    caution={pharma.caution}
                                   />
                                   {/* "match" read as a substitution claim.
                                       The score is ingredient overlap, and it
                                       is only shown beside the label that says
                                       what the overlap is allowed to mean. */}
-                                  {pharma.replacementType && (
-                                    <span
-                                      className="text-xs text-muted-foreground"
-                                      title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."
-                                    >
-                                      {(pharma.similarityScore * 100).toFixed(
-                                        0,
-                                      )}
-                                      % relevance
-                                    </span>
-                                  )}
+                                  {pharma.replacementType &&
+                                    !pharma.caution && (
+                                      <span
+                                        className="text-xs text-muted-foreground"
+                                        title="Relevance reflects shared ingredients and properties — it is informational only and is not a measure of medical effectiveness."
+                                      >
+                                        {(pharma.similarityScore * 100).toFixed(
+                                          0,
+                                        )}
+                                        % relevance
+                                      </span>
+                                    )}
                                 </span>
                               </div>
                             ))

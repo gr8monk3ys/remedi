@@ -93,6 +93,12 @@ export interface NaturalRemedy {
   similarityScore: number;
   /** How the remedy relates to the drug: Alternative, Complementary or Supportive. */
   replacementType?: string;
+  /**
+   * Set when the remedy acts on the same thing as the drug it was found for.
+   * It outranks `replacementType`: such a remedy is never shown as something
+   * to take alongside the medication. See lib/combination-caution.ts.
+   */
+  caution?: CombinationCaution;
 }
 
 export interface DetailedRemedy extends NaturalRemedy {
@@ -238,6 +244,19 @@ export interface SearchComponentProps {
 // ============================================================================
 
 export type ReplacementType = "Alternative" | "Complementary" | "Supportive";
+
+/**
+ * A remedy that acts on the same thing as the searched medication.
+ *
+ * "same-effect": its own properties act on `effect`, so taking both may add up.
+ * "precaution": only its precautions warn about `effect` or name medicines
+ * like the searched one.
+ */
+export interface CombinationCaution {
+  kind: "same-effect" | "precaution";
+  /** Plain words for what both act on, e.g. "blood pressure". */
+  effect: string;
+}
 export type EvidenceLevel = "Strong" | "Moderate" | "Limited" | "Traditional";
 
 /**

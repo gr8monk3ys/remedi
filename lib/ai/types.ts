@@ -72,4 +72,5 @@ export interface RawDatabaseRemedy {
   ingredients: string[];
   benefits: string[];
   imageUrl: string | null;
+  precautions?: string | null;
 }
