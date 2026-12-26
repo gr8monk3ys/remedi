@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.10.1](https://github.com/gr8monk3ys/remedi/compare/v1.10.0...v1.10.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ai:** replace the shut-down OpenAI models ([#242](https://github.com/gr8monk3ys/remedi/issues/242)) ([f9b9e94](https://github.com/gr8monk3ys/remedi/commit/f9b9e94d1c46879d289de3f591ab1f6af1d8bd97))
+* let people on the free trial buy Premium ([#255](https://github.com/gr8monk3ys/remedi/issues/255)) ([0bb26f6](https://github.com/gr8monk3ys/remedi/commit/0bb26f68be20f58f5c645db2c14c0c7d31782e05))
+* let people remove a favorite from search and remedy pages ([#257](https://github.com/gr8monk3ys/remedi/issues/257)) ([9ecf657](https://github.com/gr8monk3ys/remedi/commit/9ecf6570559760b2d94c5b67a5f94cf8736069a3))
+* offer visitors the free trial and sign-up on pricing ([#256](https://github.com/gr8monk3ys/remedi/issues/256)) ([0630624](https://github.com/gr8monk3ys/remedi/commit/0630624404a90f6789fbb619b742dfbd98bd4d42))
+* offer visitors without an account the trial and sign-up on pricing ([0630624](https://github.com/gr8monk3ys/remedi/commit/0630624404a90f6789fbb619b742dfbd98bd4d42))
+* purchase test runs on macOS; sign-in says Remedi ([#253](https://github.com/gr8monk3ys/remedi/issues/253)) ([39fc65e](https://github.com/gr8monk3ys/remedi/commit/39fc65ee515299b7beb6fd6b33b81f0783edbffa))
+* stop saying no interactions were found for names we did not recognise ([#254](https://github.com/gr8monk3ys/remedi/issues/254)) ([b0ee513](https://github.com/gr8monk3ys/remedi/commit/b0ee513495a7c59f7a70328cb48a9f06c2b1d990))
+
 ## [1.10.0](https://github.com/gr8monk3ys/remedi/compare/v1.9.1...v1.10.0) (2026-12-23)
 
 
