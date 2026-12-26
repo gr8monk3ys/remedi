@@ -74,20 +74,43 @@ function getTodayUTC(): Date {
 }
 
 /**
+ * Run a usage-row upsert, once more if it lost a race to create the row.
+ *
+ * Prisma's upsert is not atomic here: two first requests of the day can both
+ * miss the row and both insert it, and the loser gets a unique violation
+ * (P2002). Seen as a 500 from /api/usage on a new account's first load, when
+ * the dashboard asks twice at once. On the second try the row exists, so the
+ * same upsert takes its update branch.
+ */
+async function upsertUsageRow<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    const lostCreateRace =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002";
+    if (!lostCreateRace) throw error;
+    return write();
+  }
+}
+
+/**
  * Get or create today's usage record for a user
  */
 async function getOrCreateTodayUsage(userId: string): Promise<DailyUsage> {
   const today = getTodayUTC();
 
-  // Upsert rather than findUnique-then-create. Two concurrent
-  // first-requests-of-the-day both missed the read and both hit `create`, and
-  // the loser threw an uncaught P2002 — a 500 on the first request after UTC
-  // midnight. An empty `update` makes this idempotent.
-  const record = await prisma.usageRecord.upsert({
-    where: { userId_date: { userId, date: today } },
-    create: { userId, date: today },
-    update: {},
-  });
+  // Upsert rather than findUnique-then-create; an empty `update` makes it
+  // idempotent, and upsertUsageRow covers the race to create the row.
+  const record = await upsertUsageRow(() =>
+    prisma.usageRecord.upsert({
+      where: { userId_date: { userId, date: today } },
+      create: { userId, date: today },
+      update: {},
+    }),
+  );
 
   return {
     searches: record.searches,
@@ -151,24 +174,26 @@ export async function incrementUsage(
   const limit = limits[limitKey];
 
   // Upsert usage record and increment counter
-  const updated = await prisma.usageRecord.upsert({
-    where: {
-      userId_date: {
+  const updated = await upsertUsageRow(() =>
+    prisma.usageRecord.upsert({
+      where: {
+        userId_date: {
+          userId,
+          date: today,
+        },
+      },
+      create: {
         userId,
         date: today,
+        [type]: amount,
       },
-    },
-    create: {
-      userId,
-      date: today,
-      [type]: amount,
-    },
-    update: {
-      [type]: {
-        increment: amount,
+      update: {
+        [type]: {
+          increment: amount,
+        },
       },
-    },
-  });
+    }),
+  );
 
   const previousCount = (updated[type] as number) - amount;
   const newCount = updated[type] as number;
@@ -256,11 +281,13 @@ export async function tryConsumeUsage(
   }
 
   if (limit === -1) {
-    const row = await prisma.usageRecord.upsert({
-      where: { userId_date: { userId, date: today } },
-      create: { userId, date: today, [type]: amount },
-      update: { [type]: { increment: amount } },
-    });
+    const row = await upsertUsageRow(() =>
+      prisma.usageRecord.upsert({
+        where: { userId_date: { userId, date: today } },
+        create: { userId, date: today, [type]: amount },
+        update: { [type]: { increment: amount } },
+      }),
+    );
     return {
       allowed: true,
       plan,
@@ -271,11 +298,13 @@ export async function tryConsumeUsage(
   }
 
   // The row must exist for updateMany to match it.
-  await prisma.usageRecord.upsert({
-    where: { userId_date: { userId, date: today } },
-    create: { userId, date: today },
-    update: {},
-  });
+  await upsertUsageRow(() =>
+    prisma.usageRecord.upsert({
+      where: { userId_date: { userId, date: today } },
+      create: { userId, date: today },
+      update: {},
+    }),
+  );
 
   // `lt: limit` is exactly isWithinLimit(limit, current) in SQL.
   const reserved = await prisma.usageRecord.updateMany({

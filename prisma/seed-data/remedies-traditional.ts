@@ -182,7 +182,7 @@ export const traditionalRemedies = [
     precautions:
       "Spit into trash, not sink. Do not swallow. Not a replacement for brushing.",
     scientificInfo:
-      "Some studies show reduction in oral bacteria comparable to chlorhexidine.",
+      "Some studies have measured oral bacteria counts after oil pulling.",
     references: JSON.stringify([
       "Journal of Traditional and Complementary Medicine 2017",
       "Nigerian Medical Journal 2018",

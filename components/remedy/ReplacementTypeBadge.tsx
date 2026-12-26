@@ -1,9 +1,12 @@
 import { cn } from "@/lib/utils";
-import { replacementTypeMeta } from "@/lib/replacement-type";
+import { mappingLabel } from "@/lib/replacement-type";
+import type { CombinationCaution } from "@/lib/types";
 
 interface ReplacementTypeBadgeProps {
   /** Raw replacement type, e.g. "Alternative", "Complementary", "Supportive". */
   type?: string | null;
+  /** When set, the badge warns instead of naming the Replacement Type. */
+  caution?: CombinationCaution | null;
   className?: string;
 }
 
@@ -18,9 +21,10 @@ interface ReplacementTypeBadgeProps {
  */
 export function ReplacementTypeBadge({
   type,
+  caution,
   className,
 }: ReplacementTypeBadgeProps) {
-  const meta = replacementTypeMeta(type);
+  const meta = mappingLabel(type, caution);
 
   if (!meta) {
     return null;

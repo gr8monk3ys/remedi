@@ -125,6 +125,53 @@ describe("SearchResultCard", () => {
     },
   );
 
+  // Seen live: Hibiscus for Lisinopril read "Complementary — Alongside your
+  // medication", though both lower blood pressure.
+  it.each(["Complementary", "Alternative", "Supportive"])(
+    "replaces a %s label with a same-effect warning",
+    (replacementType) => {
+      render(
+        <SearchResultCard
+          {...defaultProps}
+          result={{
+            ...mockResult,
+            replacementType,
+            caution: { kind: "same-effect", effect: "blood pressure" },
+          }}
+        />,
+      );
+      expect(screen.getByText("Same effect as your medication")).toBeVisible();
+      expect(
+        screen.getByText(
+          "Both act on blood pressure, so taking both may add up. Ask your pharmacist before combining.",
+        ),
+      ).toBeVisible();
+      expect(screen.queryByText(/alongside your medication/i)).toBeNull();
+      expect(screen.queryByText("Similar use")).toBeNull();
+      expect(screen.queryByText(/% relevance/)).toBeNull();
+    },
+  );
+
+  it("warns when only the remedy's precautions name the effect", () => {
+    render(
+      <SearchResultCard
+        {...defaultProps}
+        result={{
+          ...mockResult,
+          replacementType: "Complementary",
+          caution: { kind: "precaution", effect: "bleeding" },
+        }}
+      />,
+    );
+    expect(screen.getByText("May interact with your medication")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Its precautions warn about bleeding. Ask your pharmacist before combining.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/alongside your medication/i)).toBeNull();
+  });
+
   it("renders Add to favorites label when not favorited", () => {
     render(<SearchResultCard {...defaultProps} />);
     expect(

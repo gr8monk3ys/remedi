@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/client";
-import type { ParsedNaturalRemedy } from "@/lib/types";
+import type { CombinationCaution, ParsedNaturalRemedy } from "@/lib/types";
+import { combinationCaution } from "@/lib/combination-caution";
 import { getCurrentUser } from "@/lib/auth";
 import { getEffectivePlanLimits } from "@/lib/trial";
 import {
@@ -61,6 +62,8 @@ interface CompareRemedy extends DetailedRemedy {
      * and this mapper used to drop it on the floor.
      */
     replacementType: ReplacementType;
+    /** Set when the remedy acts on the same thing as this pharmaceutical. */
+    caution?: CombinationCaution;
   }>;
 }
 
@@ -384,7 +387,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
                   select: {
                     id: true,
                     name: true,
+                    genericName: true,
                     category: true,
+                    description: true,
+                    ingredients: true,
                   },
                 },
               },
@@ -406,15 +412,28 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       const parsed = dbRemedy;
       const pharmaceuticals = dbRemedy.pharmaceuticals.map(
         (mapping: {
-          pharmaceutical: { id: string; name: string; category: string };
+          pharmaceutical: {
+            id: string;
+            name: string;
+            genericName: string | null;
+            category: string;
+            description: string | null;
+            ingredients: string[];
+          };
           similarityScore: number;
           replacementType: string;
+          matchingNutrients: string[];
         }) => ({
           id: mapping.pharmaceutical.id,
           name: mapping.pharmaceutical.name,
           category: mapping.pharmaceutical.category,
           similarityScore: mapping.similarityScore,
           replacementType: parseReplacementType(mapping.replacementType),
+          caution:
+            combinationCaution(mapping.pharmaceutical, {
+              ...dbRemedy,
+              matchingNutrients: mapping.matchingNutrients,
+            }) ?? undefined,
         }),
       );
       dbRemedyMap.set(dbRemedy.id, toCompareRemedy(parsed, pharmaceuticals));

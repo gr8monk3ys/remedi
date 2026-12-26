@@ -35,6 +35,16 @@ vi.mock("@/lib/db", () => ({
           benefits: ["inflammation"],
           imageUrl: null,
         },
+        {
+          id: "r2",
+          name: "Hibiscus",
+          description: "",
+          category: "Herb",
+          ingredients: ["anthocyanins"],
+          benefits: ["Blood pressure support"],
+          imageUrl: null,
+          precautions: "May lower blood pressure.",
+        },
       ]),
     },
   },
@@ -58,7 +68,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 /** An OpenAI completion carrying one recommendation at the given confidence. */
-function respondWithConfidence(confidence: number) {
+function respondWithConfidence(confidence: number, remedyName = "Turmeric") {
   mockCreate.mockResolvedValue({
     choices: [
       {
@@ -66,7 +76,7 @@ function respondWithConfidence(confidence: number) {
           content: JSON.stringify({
             recommendations: [
               {
-                remedyName: "Turmeric",
+                remedyName,
                 confidence,
                 reasoning: "because",
               },
@@ -298,5 +308,32 @@ describe("the AI subsystem never reports an outage as an answer", () => {
     });
 
     expect(refused).toMatchObject({ kind: "unknown", reason: "never-mapped" });
+  });
+});
+
+describe("AI results warn when the remedy acts like the medication", () => {
+  it("cautions Hibiscus for someone asking about lisinopril", async () => {
+    respondWithConfidence(0.9, "Hibiscus");
+    const { enhanceRemedyMatching } = await import("@/lib/ai/matching");
+
+    const outcome = await enhanceRemedyMatching({
+      query: "natural options while on lisinopril",
+    });
+
+    if (outcome.kind !== "known") throw new Error("unreachable");
+    expect(outcome.data[0]?.remedy.caution).toEqual({
+      kind: "same-effect",
+      effect: "blood pressure",
+    });
+  });
+
+  it("adds no caution where the remedy acts on something else", async () => {
+    respondWithConfidence(0.9);
+    const { enhanceRemedyMatching } = await import("@/lib/ai/matching");
+
+    const outcome = await enhanceRemedyMatching({ query: "joint pain" });
+
+    if (outcome.kind !== "known") throw new Error("unreachable");
+    expect(outcome.data[0]?.remedy.caution).toBeUndefined();
   });
 });

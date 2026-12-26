@@ -98,6 +98,28 @@ describe("Remedies DB Integration", () => {
     expect(remedies[0]?.matchingNutrients).toContain("chamomile");
   });
 
+  it("getNaturalRemediesForPharmaceutical cautions a remedy with the drug's own effect", async () => {
+    // The fixture drug is a Sedative and the remedy's benefits are
+    // relaxation and sleep: taking both may add up, whatever the stored label.
+    await prisma.naturalRemedyMapping.create({
+      data: {
+        pharmaceuticalId,
+        naturalRemedyId: remedyId,
+        similarityScore: 0.85,
+        matchingNutrients: ["chamomile"],
+        replacementType: "Complementary",
+      },
+    });
+
+    const remedies =
+      await getNaturalRemediesForPharmaceutical(pharmaceuticalId);
+
+    expect(remedies[0]?.caution).toEqual({
+      kind: "same-effect",
+      effect: "sedation",
+    });
+  });
+
   it("getNaturalRemediesForPharmaceutical returns empty for no mappings", async () => {
     const remedies =
       await getNaturalRemediesForPharmaceutical(pharmaceuticalId);
