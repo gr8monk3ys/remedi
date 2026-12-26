@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
-import { parsePlanType, type PlanType } from "@/lib/stripe";
+import type { PlanType } from "@/lib/stripe";
+import { getEffectivePlanLimits } from "@/lib/trial";
 import type { Metadata } from "next";
 import { createLogger } from "@/lib/logger";
 
@@ -43,17 +43,10 @@ export default async function DashboardLayout({
   // be reached we do not know the plan, and defaulting to free advertises the
   // Free tier back at someone who pays for Premium. The sidebar renders the
   // difference rather than guessing.
-  let currentPlan: PlanType | null = "free";
+  let currentPlan: PlanType | null;
 
   try {
-    const subscription = await prisma.subscription.findUnique({
-      where: { userId: user.id },
-      select: { plan: true, status: true },
-    });
-
-    if (subscription && subscription.status === "active") {
-      currentPlan = parsePlanType(subscription.plan);
-    }
+    currentPlan = (await getEffectivePlanLimits(user.id)).plan;
   } catch (error) {
     logger.error("Error fetching subscription", error);
     currentPlan = null;

@@ -10,9 +10,14 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { PLANS, parsePlanType } from "@/lib/stripe";
+import { PLANS } from "@/lib/stripe";
 import { TRIAL_DAYS } from "@/lib/stripe-config";
-import { ENTITLING_STATUSES } from "@/lib/subscription-status";
+import {
+  ENTITLING_STATUSES,
+  isNoCardTrial,
+  purchasedPlan,
+} from "@/lib/subscription-status";
+import { getTrialStatus } from "@/lib/trial";
 import { BillingClient } from "./billing-client";
 import { formatDate } from "@/lib/utils";
 
@@ -38,7 +43,10 @@ export default async function BillingPage({
     where: { userId: user.id },
   });
 
-  const currentPlan = parsePlanType(subscription?.plan);
+  const currentPlan = purchasedPlan(subscription);
+  const noCardTrial = isNoCardTrial(subscription);
+  const trial = noCardTrial ? await getTrialStatus(user.id) : null;
+  const trialEndDate = trial?.isActive ? trial.endDate : null;
   const planDetails = PLANS[currentPlan] || PLANS.free;
 
   // Entitlement as the rest of the app derives it: a paid plan whose status
@@ -111,17 +119,34 @@ export default async function BillingPage({
             <div>
               <p className="text-sm text-muted-foreground">Current Plan</p>
               <p className="text-2xl font-semibold text-foreground">
-                {planDetails.name}
+                {trialEndDate ? "Premium free trial" : planDetails.name}
               </p>
-              {subscription?.status && subscription.status !== "active" && (
-                <p className="text-sm text-destructive">
-                  Status: {subscription.status}
+              {noCardTrial ? (
+                <p className="text-sm text-muted-foreground">
+                  {trialEndDate
+                    ? "You will go back to Free when it ends, unless you subscribe."
+                    : "Your free trial has ended. Subscribe to get Premium back."}
                 </p>
+              ) : (
+                subscription?.status &&
+                subscription.status !== "active" && (
+                  <p className="text-sm text-destructive">
+                    Status: {subscription.status}
+                  </p>
+                )
               )}
               {subscription?.cancelAtPeriodEnd && (
                 <p className="text-sm text-warning">Cancels at period end</p>
               )}
             </div>
+            {trialEndDate && (
+              <div className="md:text-right">
+                <p className="text-sm text-muted-foreground">Trial ends</p>
+                <p className="text-lg font-medium text-foreground">
+                  {formatDate(trialEndDate)}
+                </p>
+              </div>
+            )}
             {subscription?.currentPeriodEnd && currentPlan !== "free" && (
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">
@@ -139,6 +164,7 @@ export default async function BillingPage({
         <BillingClient
           currentPlan={currentPlan}
           hasActiveSubscription={!!subscription?.stripeSubscriptionId}
+          onFreeTrial={trialEndDate !== null}
         />
 
         {/* FAQ Section */}

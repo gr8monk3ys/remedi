@@ -8,7 +8,7 @@ import { UsageProgressList } from "@/components/dashboard/UsageProgress";
 import { PlanCard } from "@/components/dashboard/PlanCard";
 import type { PlanType } from "@/lib/stripe-config";
 import type { UsageData } from "@/types/dashboard";
-import { formatPrice } from "@/lib/utils";
+import { formatDate, formatPrice } from "@/lib/utils";
 
 type InvoiceSummary = {
   id: string;
@@ -27,6 +27,8 @@ type InvoiceSummary = {
 interface SubscriptionClientProps {
   currentPlan: PlanType;
   subscriptionStatus: string | null;
+  /** End of a running free trial. Nothing is bought yet, so plans stay on sale. */
+  trialEndsAt: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   hasActiveSubscription: boolean;
@@ -50,6 +52,10 @@ const planIcons: Record<PlanType, typeof Sparkles> = {
 };
 
 const statusLabels: Record<string, { text: string; className: string }> = {
+  trialing: {
+    text: "Free trial",
+    className: "border-primary/20 bg-primary/10 text-primary",
+  },
   active: {
     text: "Active",
     className: "border-primary/20 bg-primary/10 text-primary",
@@ -77,6 +83,7 @@ const statusLabels: Record<string, { text: string; className: string }> = {
 export function SubscriptionClient({
   currentPlan,
   subscriptionStatus,
+  trialEndsAt,
   currentPeriodEnd,
   cancelAtPeriodEnd,
   hasActiveSubscription,
@@ -90,11 +97,14 @@ export function SubscriptionClient({
   const [billingError, setBillingError] = useState<string | null>(null);
   const [isYearly, setIsYearly] = useState(false);
 
-  const planConfig = PLANS[currentPlan];
-  const PlanIcon = planIcons[currentPlan];
-  const status = subscriptionStatus
-    ? (statusLabels[subscriptionStatus] ?? statusLabels.expired)
+  const shownPlan: PlanType = trialEndsAt ? "premium" : currentPlan;
+  const planConfig = PLANS[shownPlan];
+  const PlanIcon = planIcons[shownPlan];
+  const shownStatus = trialEndsAt ? "trialing" : subscriptionStatus;
+  const status = shownStatus
+    ? (statusLabels[shownStatus] ?? statusLabels.expired)
     : null;
+  const formattedTrialEnd = trialEndsAt ? formatDate(trialEndsAt) : null;
 
   const formattedPeriodEnd = currentPeriodEnd
     ? new Date(currentPeriodEnd).toLocaleDateString("en-US", {
@@ -228,7 +238,7 @@ export function SubscriptionClient({
           </div>
 
           <div className="flex flex-col items-start sm:items-end gap-1">
-            {planConfig.price > 0 ? (
+            {!trialEndsAt && planConfig.price > 0 ? (
               <p className="text-2xl font-semibold text-foreground">
                 {formatPrice(planConfig.price)}
                 <span className="text-sm font-normal text-muted-foreground">
@@ -237,6 +247,12 @@ export function SubscriptionClient({
               </p>
             ) : (
               <p className="text-2xl font-semibold text-foreground">Free</p>
+            )}
+            {formattedTrialEnd && (
+              <p className="text-xs text-muted-foreground">
+                Until {formattedTrialEnd}. Then you go back to Free, unless you
+                subscribe.
+              </p>
             )}
             {formattedPeriodEnd && (
               <p className="text-xs text-muted-foreground">
@@ -319,8 +335,12 @@ export function SubscriptionClient({
                 }
                 interval={isYearly ? "yearly" : "monthly"}
                 features={[...plan.features]}
-                isCurrentPlan={planKey === currentPlan}
-                actionLabel={actionLabelForPlan(planKey)}
+                isCurrentPlan={planKey === currentPlan && !trialEndsAt}
+                actionLabel={
+                  trialEndsAt && planKey === "free"
+                    ? "After your trial"
+                    : actionLabelForPlan(planKey)
+                }
                 onSelect={onSelect}
                 onManage={
                   planKey === currentPlan && hasActiveSubscription
@@ -332,6 +352,16 @@ export function SubscriptionClient({
           })}
         </div>
       </div>
+
+      {/* Outside the billing section: that only renders for people who already pay. */}
+      {billingError && (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/5 p-3"
+        >
+          <p className="text-sm text-destructive">{billingError}</p>
+        </div>
+      )}
 
       {/* Manage Billing Section */}
       {hasActiveSubscription && (
@@ -361,12 +391,6 @@ export function SubscriptionClient({
               {loadingAction === "manage" ? "Opening…" : "Manage Billing"}
             </button>
           </div>
-
-          {billingError && (
-            <div className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 p-3">
-              <p className="text-sm text-destructive">{billingError}</p>
-            </div>
-          )}
 
           <div className="mt-6">
             <h4 className="text-sm font-semibold text-foreground">

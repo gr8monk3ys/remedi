@@ -1,9 +1,10 @@
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PLANS } from "@/lib/stripe-config";
+import { purchasedPlan } from "@/lib/subscription-status";
+import { getTrialStatus } from "@/lib/trial";
 import { isStripeConfigured, listCustomerInvoices } from "@/lib/stripe";
 import { SubscriptionClient } from "./subscription-client";
-import type { PlanType } from "@/lib/stripe-config";
 import type { Metadata } from "next";
 import { createLogger } from "@/lib/logger";
 
@@ -39,13 +40,15 @@ export default async function SubscriptionPage(): Promise<React.JSX.Element | nu
       currentPeriodEnd: true,
       cancelAtPeriodEnd: true,
       customerId: true,
+      stripeSubscriptionId: true,
     },
   });
 
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const [favoritesCount, searchesToday] = await Promise.all([
+  const [trial, favoritesCount, searchesToday] = await Promise.all([
+    getTrialStatus(user.id),
     prisma.favorite.count({ where: { userId: user.id } }),
     prisma.searchHistory.count({
       where: {
@@ -55,8 +58,11 @@ export default async function SubscriptionPage(): Promise<React.JSX.Element | nu
     }),
   ]);
 
-  const currentPlan: PlanType = subscription?.plan ?? "free";
-  const planConfig = PLANS[currentPlan];
+  const currentPlan = purchasedPlan(subscription);
+  const trialEndsAt =
+    trial.isActive && currentPlan === "free" ? trial.endDate : null;
+  // Usage is measured against what they can use, which a trial raises.
+  const planConfig = PLANS[trialEndsAt ? trial.plan : currentPlan];
   const hasActiveSubscription =
     !!subscription &&
     subscription.status === "active" &&
@@ -126,7 +132,12 @@ export default async function SubscriptionPage(): Promise<React.JSX.Element | nu
       {/* Subscription Content */}
       <SubscriptionClient
         currentPlan={currentPlan}
-        subscriptionStatus={subscription?.status ?? null}
+        subscriptionStatus={
+          currentPlan === "free" && subscription?.status === "trialing"
+            ? null
+            : (subscription?.status ?? null)
+        }
+        trialEndsAt={trialEndsAt?.toISOString() ?? null}
         currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
         cancelAtPeriodEnd={subscription?.cancelAtPeriodEnd ?? false}
         hasActiveSubscription={hasActiveSubscription}

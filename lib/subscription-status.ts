@@ -1,3 +1,5 @@
+import { parsePlanType, type PlanType } from "@/lib/stripe-config";
+
 /**
  * Our subscription status for a Stripe one.
  *
@@ -57,4 +59,34 @@ export function statusAfterRevocation(
   return revoked && (ENTITLING_STATUSES as readonly string[]).includes(status)
     ? "expired"
     : status;
+}
+
+/**
+ * Whether a row is the free trial that needs no card. It is stored as a
+ * "premium" plan, but nothing has been bought: there is no Stripe subscription
+ * behind it.
+ */
+export function isNoCardTrial(
+  subscription:
+    { status: string; stripeSubscriptionId: string | null } | null | undefined,
+): boolean {
+  return (
+    subscription?.status === "trialing" && !subscription.stripeSubscriptionId
+  );
+}
+
+/**
+ * The plan someone has bought. Pages that sell plans must use this and not
+ * `subscription.plan`, or they treat a trial of Premium as Premium already sold
+ * and disable the button that buys it.
+ */
+export function purchasedPlan(
+  subscription:
+    | { plan: string; status: string; stripeSubscriptionId: string | null }
+    | null
+    | undefined,
+): PlanType {
+  return isNoCardTrial(subscription)
+    ? "free"
+    : parsePlanType(subscription?.plan);
 }
