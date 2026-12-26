@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.3](https://github.com/gr8monk3ys/remedi/compare/v1.10.2...v1.10.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **billing:** billing terms, monthly-first pricing and a plans line on the homepage ([#262](https://github.com/gr8monk3ys/remedi/issues/262)) ([cd04fa4](https://github.com/gr8monk3ys/remedi/commit/cd04fa42408f468fc24a111b1875ded73b6748e8))
+* **billing:** state billing terms and real prices before anyone pays ([cd04fa4](https://github.com/gr8monk3ys/remedi/commit/cd04fa42408f468fc24a111b1875ded73b6748e8))
+* **search:** warn when a remedy has the same effect as the medication ([#263](https://github.com/gr8monk3ys/remedi/issues/263)) ([11231a1](https://github.com/gr8monk3ys/remedi/commit/11231a190da88dbe95c216de7f08b49df9077b5e))
+* walk fixes for usage race, zero limits, banner layer, limit message, journal gate ([#264](https://github.com/gr8monk3ys/remedi/issues/264)) ([9be96af](https://github.com/gr8monk3ys/remedi/commit/9be96afba18919e2cb569c2dd46eecd27c72dafc))
+
 ## [1.10.2](https://github.com/gr8monk3ys/remedi/compare/v1.10.1...v1.10.2) (2026-12-26)
 
 
