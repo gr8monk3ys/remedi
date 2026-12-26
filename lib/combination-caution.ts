@@ -5,8 +5,8 @@
  * blood-pressure drug are, by construction, things that lower blood pressure.
  * Labelling one "Complementary — alongside your medication" invites someone to
  * stack two blood-pressure-lowering things, which is the hazard rather than a
- * complement. The same holds for blood sugar, bleeding, sedation, serotonin
- * and thyroid hormone.
+ * complement. The same holds for blood sugar, bleeding, sedation, serotonin,
+ * thyroid hormone and NSAID pain relievers.
  *
  * This is checked when a result is read, not when a mapping is written, so it
  * covers every row already in the database without a backfill.
@@ -52,7 +52,13 @@ interface EffectClass {
   remedy: RegExp;
   /** Read against precautions instead of `remedy`, where the two differ. */
   precaution?: RegExp;
+  /** What a "precaution" caution names, where it differs from `effect`. */
+  precautionEffect?: string;
 }
+
+/** NSAIDs by class words, named drugs and generic-name stems. */
+const NSAID =
+  "nsaid|non-?steroidal anti-inflammatory|aspirin|acetylsalicyl|naproxen|celecoxib|meloxicam|\\w{3,}profen\\b|\\w{2,}fenac\\b";
 
 const EFFECT_CLASSES: readonly EffectClass[] = [
   {
@@ -68,9 +74,25 @@ const EFFECT_CLASSES: readonly EffectClass[] = [
       /blood sugar|blood glucose|glucose|insulin|glycemic|hypoglyc|diabet/,
   },
   {
+    // NSAIDs count here too: their own labels warn of stomach bleeding, so a
+    // remedy whose precautions warn about bleeding adds to it.
     effect: "bleeding",
-    drug: /anticoagul|antiplatelet|blood thinner|aspirin|heparin|warfarin|apixaban|rivaroxaban|dabigatran|clopidogrel|ticagrelor|prasugrel/,
+    drug: new RegExp(
+      `anticoagul|antiplatelet|blood thinner|heparin|warfarin|apixaban|rivaroxaban|dabigatran|clopidogrel|ticagrelor|prasugrel|${NSAID}`,
+    ),
     remedy: /bleeding|blood[- ]thin|anticoagul|antiplatelet|platelet/,
+  },
+  {
+    // Salicin is what aspirin was made from; COX inhibition is how NSAIDs
+    // work. A remedy listed for both inflammation and pain relief is used the
+    // way an NSAID is. "Anti-inflammatory" alone is not enough: nearly every
+    // remedy mapped to an NSAID says it.
+    effect: "pain and inflammation (NSAID-like)",
+    drug: new RegExp(NSAID),
+    remedy:
+      /salicin|salicyl|aspirin|nsaid|cox-?[12]? inhibit|^(?=[\s\S]*anti-inflammatory)(?=[\s\S]*pain relie)/,
+    precaution: /nsaid|aspirin|salicyl|anti-inflammatory drug/,
+    precautionEffect: "NSAID pain relievers",
   },
   {
     effect: "sedation",
@@ -139,7 +161,12 @@ export function combinationCaution(
   const warned = classes.find((c) =>
     (c.precaution ?? c.remedy).test(precautions),
   );
-  if (warned) return { kind: "precaution", effect: warned.effect };
+  if (warned) {
+    return {
+      kind: "precaution",
+      effect: warned.precautionEffect ?? warned.effect,
+    };
+  }
 
   return null;
 }

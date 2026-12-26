@@ -200,3 +200,92 @@ describe("combinationCaution, drugs known only by name", () => {
     ).toBeNull();
   });
 });
+
+/**
+ * Seen live: searching Ibuprofen showed White Willow Bark as "Similar use".
+ * Willow bark is a source of salicin, which acts like aspirin; beside an NSAID
+ * the two add up. Turmeric sat beside it as "Complementary" though its own
+ * precautions warn about blood thinners.
+ */
+describe("combinationCaution, NSAID pain relievers", () => {
+  const nsaidLike = {
+    kind: "same-effect",
+    effect: "pain and inflammation (NSAID-like)",
+  };
+
+  it("flags White Willow Bark beside Ibuprofen as the same effect", () => {
+    expect(cautionForSeededMapping("Ibuprofen", "White Willow Bark")).toEqual(
+      nsaidLike,
+    );
+  });
+
+  it("flags White Willow Bark beside Aspirin as the same effect", () => {
+    expect(cautionForSeededMapping("Aspirin", "White Willow Bark")).toEqual(
+      nsaidLike,
+    );
+  });
+
+  it("reads Turmeric's blood-thinner precaution beside Ibuprofen and Naproxen", () => {
+    for (const drug of ["Ibuprofen", "Naproxen"]) {
+      expect(
+        cautionForSeededMapping(drug, "Turmeric (Curcumin)"),
+        drug,
+      ).toEqual({ kind: "precaution", effect: "bleeding" });
+    }
+  });
+
+  it("flags a remedy whose mapping chip is COX-2 inhibition beside Celecoxib", () => {
+    expect(cautionForSeededMapping("Celecoxib", "Turmeric (Curcumin)")).toEqual(
+      nsaidLike,
+    );
+  });
+
+  it("flags a remedy used for pain the way an NSAID is", () => {
+    expect(
+      combinationCaution(seedDrug("Ibuprofen"), {
+        name: "Some Root",
+        benefits: ["Anti-inflammatory", "Pain relief"],
+      }),
+    ).toEqual(nsaidLike);
+  });
+
+  it("does not flag a remedy that is only anti-inflammatory", () => {
+    expect(
+      combinationCaution(seedDrug("Ibuprofen"), {
+        name: "Some Resin",
+        benefits: ["Anti-inflammatory", "Joint health"],
+        precautions: "Generally well tolerated.",
+      }),
+    ).toBeNull();
+  });
+
+  it("reads a precaution that names NSAIDs", () => {
+    expect(
+      combinationCaution(seedDrug("Naproxen"), {
+        name: "Some Leaf",
+        benefits: ["Antioxidant"],
+        precautions: "Avoid with NSAIDs.",
+      }),
+    ).toEqual({ kind: "precaution", effect: "NSAID pain relievers" });
+  });
+
+  it("recognises -profen and -fenac names from OpenFDA and typed queries", () => {
+    const willow = { name: "White Willow Bark", ingredients: ["Salicin"] };
+    expect(
+      combinationCaution(
+        {
+          name: "VOLTAREN",
+          genericName: "DICLOFENAC SODIUM",
+          category: "HUMAN OTC DRUG LABEL",
+        },
+        willow,
+      ),
+    ).toEqual(nsaidLike);
+    expect(
+      combinationCaution(
+        { name: "something natural instead of ketoprofen" },
+        willow,
+      ),
+    ).toEqual(nsaidLike);
+  });
+});

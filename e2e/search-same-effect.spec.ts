@@ -37,4 +37,22 @@ test.describe("search warns about same-effect remedies", () => {
       page.getByText("Alongside your medication, never instead of it"),
     ).toHaveCount(0);
   });
+
+  test("Ibuprofen results warn about White Willow Bark", async ({ page }) => {
+    await page.goto("/");
+
+    const searchInput = page.getByRole("searchbox");
+    await searchInput.waitFor({ timeout: 15000 });
+    await searchInput.fill("Ibuprofen");
+    await searchInput.press("Enter");
+
+    const willow = page
+      .locator("[data-search-result-card]")
+      .filter({ hasText: "White Willow Bark" });
+    await expect(willow).toBeVisible({ timeout: 20000 });
+    await expect(
+      willow.getByText("Same effect as your medication"),
+    ).toBeVisible();
+    await expect(willow.getByText("Similar use")).toHaveCount(0);
+  });
 });
