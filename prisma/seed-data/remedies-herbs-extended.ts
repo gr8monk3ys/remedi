@@ -833,7 +833,7 @@ export const extendedHerbalRemedies = [
     precautions:
       "May interact with blood thinners. Avoid high doses during pregnancy.",
     scientificInfo:
-      "Carnosic acid is a potent antioxidant. Rosemary oil may promote hair growth comparable to minoxidil.",
+      "Carnosic acid is a potent antioxidant. Rosemary oil has been studied for hair growth.",
     references: JSON.stringify([
       "Panahi Y, et al. Rosemary oil vs minoxidil 2% for the treatment of androgenetic alopecia. Skinmed. 2015;13(1):15-21.",
     ]),

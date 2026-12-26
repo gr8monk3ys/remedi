@@ -13,6 +13,7 @@ import {
 } from "@/prisma/seed-data";
 import { HOME_EXAMPLE } from "@/lib/home-example";
 import { MIN_DISPLAY_SIMILARITY } from "@/lib/remedy-matcher";
+import { combinationCaution } from "@/lib/combination-caution";
 
 describe("home page example result", () => {
   it("names a seeded drug with its seeded category", () => {
@@ -58,5 +59,41 @@ describe("home page example result", () => {
       "Complementary",
       "Supportive",
     ]);
+  });
+
+  it("shows no remedy the combination caution would flag beside the drug", () => {
+    // The example's label must be the one a live search would print; a remedy
+    // that acts like the drug would carry a warning instead.
+    const drug = pharmaceuticals.find((p) => p.name === HOME_EXAMPLE.drug);
+    if (!drug) throw new Error(`no seeded drug ${HOME_EXAMPLE.drug}`);
+    for (const example of HOME_EXAMPLE.mappings) {
+      const remedy = allNaturalRemedies.find((r) => r.name === example.remedy);
+      const mapping = remedyMappings.find(
+        (m) =>
+          m.pharmaceuticalName === HOME_EXAMPLE.drug &&
+          m.naturalRemedyName === example.remedy,
+      );
+      if (!remedy || !mapping) throw new Error(`no seeded ${example.remedy}`);
+      expect(
+        combinationCaution(
+          {
+            name: drug.name,
+            category: drug.category,
+            description: drug.description,
+            ingredients: JSON.parse(drug.ingredients) as string[],
+          },
+          {
+            name: remedy.name,
+            ingredients: JSON.parse(remedy.ingredients) as string[],
+            benefits: JSON.parse(remedy.benefits) as string[],
+            precautions: remedy.precautions,
+            matchingNutrients: JSON.parse(
+              mapping.matchingNutrients,
+            ) as string[],
+          },
+        ),
+        example.remedy,
+      ).toBeNull();
+    }
   });
 });

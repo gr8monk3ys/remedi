@@ -71,8 +71,8 @@ test.describe("Homepage", () => {
     // Wait for the dynamically loaded search component
     await page.getByRole("searchbox").waitFor({ timeout: 10000 });
 
-    // Check for default suggestion badges. By role: the example result under
-    // the search also names Ibuprofen and an Omega-3 remedy.
+    // Check for default suggestion badges. By role, so text elsewhere on the
+    // page (the example result under the search) can't satisfy it.
     for (const name of [
       "Vitamin D",
       "Ibuprofen",
@@ -263,7 +263,7 @@ test.describe("Homepage example result", () => {
   test("shows one marked example under the search", async ({ page }) => {
     await page.goto("/");
     const example = page.getByRole("figure", {
-      name: /Example: searching Ibuprofen/i,
+      name: /Example: searching Omeprazole/i,
     });
     await expect(example).toBeVisible();
     await expect(example.getByText(/Not a live search/i)).toBeVisible();

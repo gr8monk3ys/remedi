@@ -353,6 +353,7 @@ export function SearchComponent({
             // here, so the paid AI path was the one surface that rendered a
             // score with no claim-limiting label beside it.
             replacementType: rec.remedy.replacementType,
+            caution: rec.remedy.caution,
           }));
 
           if (isStale()) return;

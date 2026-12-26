@@ -78,6 +78,19 @@ describe("never-mapped drugs", () => {
     },
   );
 
+  // The reason is shown to the reader as the no-matches explanation. Seen
+  // live: "anticoagulant -- even 'supportive' additions alter bleeding risk",
+  // an internal note with a dash and jargon in quotes.
+  it.each(Object.entries(NEVER_MAPPED))(
+    "explains %s to a customer in plain sentences",
+    (_name, reason) => {
+      expect(reason).toMatch(/^[A-Z]/);
+      expect(reason).toMatch(/\.$/);
+      expect(reason).not.toMatch(/\u2014|\u2013|--|'/);
+      expect(reason).toMatch(/doctor|pharmacist|prescriber/);
+    },
+  );
+
   it("covers FDA-style name variants, not just the exact seed name", () => {
     expect(isNeverMapped({ name: "Warfarin Sodium", category: "" })).toBe(true);
     expect(isNeverMapped({ name: "WARFARIN", category: "" })).toBe(true);

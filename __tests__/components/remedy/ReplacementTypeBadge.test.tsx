@@ -63,3 +63,21 @@ describe("ReplacementTypeBadge", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("ReplacementTypeBadge with a caution", () => {
+  it("warns instead of naming the Replacement Type", () => {
+    render(
+      <ReplacementTypeBadge
+        type="Complementary"
+        caution={{ kind: "same-effect", effect: "blood pressure" }}
+      />,
+    );
+    expect(
+      screen.getByText("Same effect as your medication"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Complementary")).toBeNull();
+    expect(
+      screen.getByLabelText(/ask your pharmacist before combining/i),
+    ).toBeInTheDocument();
+  });
+});

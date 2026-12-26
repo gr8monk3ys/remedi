@@ -10,6 +10,8 @@ import { fromPartial } from "@total-typescript/shoehorn";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { InteractionWarnings } from "@/components/interactions/InteractionWarnings";
+import { precautionsWarnAboutMedicines } from "@/lib/combination-caution";
+import { allNaturalRemedies } from "@/prisma/seed-data";
 
 const REMEDY = "St. John's Wort";
 
@@ -41,6 +43,54 @@ describe("InteractionWarnings", () => {
     });
 
     render(<InteractionWarnings remedyName={REMEDY} />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/No known drug interactions found/),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  // Seen live on Hibiscus: Precautions said "May interact with blood pressure
+  // and diabetes medications" while this box said "No known drug
+  // interactions found". The remedy's own precautions outrank an empty table.
+  it("shows the precautions' interaction warning instead of 'no known interactions'", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({ success: true, data: [] }),
+    });
+
+    render(
+      <InteractionWarnings
+        remedyName="Hibiscus"
+        precautions="May lower blood pressure. May interact with blood pressure and diabetes medications."
+      />,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "May interact with blood pressure and diabetes medications.",
+        ),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByText(/No known drug interactions found/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("still says 'no known interactions' when the precautions name none", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({ success: true, data: [] }),
+    });
+
+    render(
+      <InteractionWarnings
+        remedyName="Probiotic"
+        precautions="Generally safe. Start with a low dose."
+      />,
+    );
 
     await waitFor(() =>
       expect(
@@ -166,4 +216,59 @@ describe("InteractionWarnings", () => {
       screen.getByText("Recorded for Garlic Supplements"),
     ).toBeInTheDocument();
   });
+
+  // Seen live on White Willow Bark: search flagged it beside an NSAID for its
+  // bleeding precaution, while its own page said "No known drug interactions".
+  // Search and this box must read precautions with the same rule.
+  it("shows White Willow Bark's bleeding precaution", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({ success: true, data: [] }),
+    });
+
+    render(
+      <InteractionWarnings
+        remedyName="White Willow Bark"
+        precautions="Avoid if allergic to aspirin. Not for children due to Reye syndrome risk. May increase bleeding: avoid with bleeding disorders or before surgery."
+      />,
+    );
+
+    expect(
+      await screen.findByText(
+        "May increase bleeding: avoid with bleeding disorders or before surgery.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/No known drug interactions found/),
+    ).not.toBeInTheDocument();
+  });
+
+  const flagged = allNaturalRemedies.filter((remedy) =>
+    precautionsWarnAboutMedicines(remedy.precautions),
+  );
+
+  it("finds seeded remedies whose precautions search would flag", () => {
+    expect(flagged.length).toBeGreaterThan(10);
+  });
+
+  it.each(flagged.map((remedy) => [remedy.name, remedy.precautions] as const))(
+    "%s: a precaution search flags is never answered with 'no known interactions'",
+    async (name, precautions) => {
+      mockFetchOnce({
+        ok: true,
+        json: async () => ({ success: true, data: [] }),
+      });
+
+      render(
+        <InteractionWarnings remedyName={name} precautions={precautions} />,
+      );
+
+      expect(
+        await screen.findByText(/its own precautions warn/),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(/No known drug interactions found/),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
