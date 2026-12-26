@@ -55,4 +55,30 @@ describe("remedy copy", () => {
       expect(remedy?.scientificInfo, name).toBe(text!.replaceAll("''", "'"));
     }
   });
+
+  it("the revert script undoes exactly what the migration did", () => {
+    // Prisma has no down migrations; scripts/revert-remedy-copy-20261226.sql
+    // is the way back. Each of its updates must swap one migration update's
+    // text back, guarded on the new text, and it must cover every update.
+    const read = (path: string) =>
+      readFileSync(join(process.cwd(), path), "utf8");
+    const updates = (sql: string) =>
+      [
+        ...sql.matchAll(
+          /UPDATE "NaturalRemedy"\nSET "scientificInfo" = '((?:[^']|'')*)'\nWHERE "name" = '((?:[^']|'')*)'\n {2}AND "scientificInfo" = '((?:[^']|'')*)';/g,
+        ),
+      ].map(([, set, name, guard]) => ({ name, set, guard }));
+
+    const forward = updates(
+      read(
+        "prisma/migrations/20261226000000_remove_drug_comparison_claims/migration.sql",
+      ),
+    );
+    const revert = updates(read("scripts/revert-remedy-copy-20261226.sql"));
+
+    expect(forward).toHaveLength(10);
+    expect(revert).toEqual(
+      forward.map(({ name, set, guard }) => ({ name, set: guard, guard: set })),
+    );
+  });
 });
