@@ -125,6 +125,20 @@ const EFFECT_CLASSES: readonly EffectClass[] = [
   },
 ];
 
+/**
+ * Whether these precautions warn about a medicine class search checks for:
+ * the same reading `combinationCaution` gives them when it reports a
+ * "precaution" caution. The remedy page reads precautions with it too, so a
+ * remedy flagged in search never shows "No known drug interactions" on its
+ * own page.
+ */
+export function precautionsWarnAboutMedicines(
+  precautions: string | null | undefined,
+): boolean {
+  const text = lower([precautions]);
+  return EFFECT_CLASSES.some((c) => (c.precaution ?? c.remedy).test(text));
+}
+
 function lower(parts: readonly (string | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ").toLowerCase();
 }

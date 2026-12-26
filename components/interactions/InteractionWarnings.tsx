@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { LeafletSection } from "@/components/remedy/LeafletSection";
 import { cn } from "@/lib/utils";
+import { precautionsWarnAboutMedicines } from "@/lib/combination-caution";
 import {
   readInteractionsFor,
   type InteractionOutcome,
@@ -28,15 +29,21 @@ interface InteractionWarningsProps {
  * medications" while the interaction table holds no row for it, and this box
  * used to answer "No known drug interactions found" right underneath. An empty
  * table is not an all-clear when the remedy's own label names one.
+ *
+ * A sentence counts if it names medicines, or if search would flag it beside
+ * a medication (`precautionsWarnAboutMedicines`): White Willow Bark's "May
+ * increase bleeding" names no medicine, yet search warns about it beside an
+ * NSAID, so the page must too.
  */
 function precautionWarnings(precautions: string | undefined): string[] {
   return (precautions ?? "")
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
-    .filter((sentence) =>
-      /interact|medication|medicine|\bdrugs?\b|blood thinner|sedative|antidepressant|effectiveness/i.test(
-        sentence,
-      ),
+    .filter(
+      (sentence) =>
+        /interact|medication|medicine|\bdrugs?\b|blood thinner|sedative|antidepressant|effectiveness/i.test(
+          sentence,
+        ) || precautionsWarnAboutMedicines(sentence),
     );
 }
 
