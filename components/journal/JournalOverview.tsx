@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { JournalEntryCard } from "./JournalEntryCard";
 import { JournalEntryForm } from "./JournalEntryForm";
 import { useState } from "react";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
+import { getPlanLimits, type PlanType } from "@/lib/stripe-config";
 
 interface TrackedRemedy {
   remedyId: string;
@@ -30,14 +32,19 @@ interface JournalOverviewProps {
   trackedRemedies: TrackedRemedy[];
   recentEntries: JournalEntry[];
   totalEntries: number;
+  /** The reader's plan. Writing entries needs `canTrackJournal`; the API refuses it otherwise. */
+  plan: PlanType;
 }
 
 export function JournalOverview({
   trackedRemedies,
   recentEntries,
   totalEntries,
+  plan,
 }: JournalOverviewProps): React.JSX.Element {
+  const canAddEntries = getPlanLimits(plan).canTrackJournal;
   const [showForm, setShowForm] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [entries, setEntries] = useState(recentEntries);
   const [entryCount, setEntryCount] = useState(totalEntries);
   const [tracked, setTracked] = useState(trackedRemedies);
@@ -83,9 +90,24 @@ export function JournalOverview({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button type="button" size="lg" onClick={() => setShowForm(true)}>
-          New Entry
-        </Button>
+        {canAddEntries ? (
+          <Button type="button" size="lg" onClick={() => setShowForm(true)}>
+            New Entry
+          </Button>
+        ) : (
+          <>
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => setShowUpgrade(true)}
+            >
+              Upgrade to add entries
+            </Button>
+            <p className="text-base">
+              New journal entries are part of the Basic plan.
+            </p>
+          </>
+        )}
         <p className="text-lg">
           <span className="font-bold">{entryCount}</span>{" "}
           {entryCount === 1 ? "entry" : "entries"} on{" "}
@@ -133,8 +155,16 @@ export function JournalOverview({
         )}
       </div>
 
+      <UpgradeModal
+        isOpen={showUpgrade}
+        onClose={() => setShowUpgrade(false)}
+        triggerReason="feature"
+        currentPlan={plan}
+        featureName="Remedy Journal"
+      />
+
       {/* New Entry Form */}
-      {showForm && (
+      {canAddEntries && showForm && (
         <JournalEntryForm
           onSubmit={handleNewEntry}
           onClose={() => setShowForm(false)}
