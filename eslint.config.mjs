@@ -77,6 +77,8 @@ export default [
         console: "readonly",
         process: "readonly",
         URL: "readonly",
+        fetch: "readonly",
+        AbortSignal: "readonly",
       },
     },
     rules: {
