@@ -17,6 +17,7 @@ const EMPTY: InteractionOutcome<CheckResponse> = {
   data: {
     interactions: [],
     substancesChecked: ["Chamomile", "Ibuprofen"],
+    unrecognized: [],
     pairsChecked: 1,
     interactionsFound: 0,
   },
@@ -41,6 +42,7 @@ const FOUND: InteractionOutcome<CheckResponse> = {
       },
     ],
     substancesChecked: ["St. John's Wort", "Warfarin"],
+    unrecognized: [],
     pairsChecked: 1,
     interactionsFound: 1,
   },
@@ -54,6 +56,50 @@ describe("InteractionResults", () => {
     expect(
       screen.getByRole("heading", { name: /No Known Interactions Found/i }),
     ).toBeInTheDocument();
+  });
+
+  it("gives no all-clear when a substance was not identified", () => {
+    render(
+      <InteractionResults
+        outcome={{
+          kind: "known",
+          data: {
+            interactions: [],
+            substancesChecked: ["Warfarin"],
+            unrecognized: ["asdf"],
+            pairsChecked: 0,
+            interactionsFound: 0,
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Not checked: asdf" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/No Known Interactions/i)).toBeNull();
+  });
+
+  it("limits the all-clear to the substances it checked", () => {
+    render(
+      <InteractionResults
+        outcome={{
+          kind: "known",
+          data: {
+            interactions: [],
+            substancesChecked: ["Vitamin C", "Ibuprofen"],
+            unrecognized: ["asdf"],
+            pairsChecked: 1,
+            interactionsFound: 0,
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText(/No interactions between Vitamin C and Ibuprofen/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/could not identify asdf/)).toBeInTheDocument();
   });
 
   it("renders the interactions it was given", () => {

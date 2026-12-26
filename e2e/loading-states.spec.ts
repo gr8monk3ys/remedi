@@ -95,6 +95,7 @@ test.describe("Loading States", () => {
           data: {
             interactions: [],
             substancesChecked: ["A", "B"],
+            unrecognized: [],
             pairsChecked: 1,
             interactionsFound: 0,
           },

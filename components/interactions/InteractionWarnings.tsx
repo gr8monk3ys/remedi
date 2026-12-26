@@ -30,12 +30,13 @@ function WarningItem({
   const detailsId = useId();
   const config = severityPresentation(interaction.severity);
 
-  // Determine the "other" substance (the one that isn't this remedy)
-  const otherSubstance = interaction.substanceA
-    .toLowerCase()
-    .includes(remedyName.toLowerCase())
-    ? interaction.substanceB
-    : interaction.substanceA;
+  // The remedy's side of the row, told by type: the row's wording ("Garlic
+  // Supplements") and the page's ("Garlic (Allium sativum)") need not match.
+  const [recordedAs, otherSubstance] =
+    interaction.substanceBType === "natural_remedy" &&
+    interaction.substanceAType !== "natural_remedy"
+      ? [interaction.substanceB, interaction.substanceA]
+      : [interaction.substanceA, interaction.substanceB];
 
   return (
     <li className="overflow-hidden rounded-sm border-2 border-border">
@@ -49,6 +50,11 @@ function WarningItem({
         <span className="shrink-0 text-sm font-bold">{config.label}</span>
       </div>
       <div className="p-3">
+        {recordedAs !== remedyName && (
+          <p className="mb-1 text-sm font-semibold">
+            Recorded for {recordedAs}
+          </p>
+        )}
         <p className={cn("text-sm", !expanded && "line-clamp-2")}>
           {interaction.description}
         </p>

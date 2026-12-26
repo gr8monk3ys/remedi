@@ -24,6 +24,7 @@ const EMPTY_CHECK = {
   data: {
     interactions: [],
     substancesChecked: ["Ibuprofen", "Ginger"],
+    unrecognized: [],
     pairsChecked: 1,
     interactionsFound: 0,
   },

@@ -145,6 +145,7 @@ describe("checkInteractionsBetween", () => {
     const payload = {
       interactions: [INTERACTION],
       substancesChecked: ["St. John's Wort", "Warfarin"],
+      unrecognized: [],
       pairsChecked: 1,
       interactionsFound: 1,
     };
@@ -168,15 +169,18 @@ describe("checkInteractionsBetween", () => {
 });
 
 describe("readCabinetInteractions", () => {
-  it("unwraps the endpoint envelope to a bare list", async () => {
+  it("carries the medications that were not identified", async () => {
     respondWith({
       success: true,
-      data: { interactions: [INTERACTION], count: 1 },
+      data: { interactions: [INTERACTION], unrecognized: ["asdf"] },
     });
 
     const outcome = await readCabinetInteractions();
 
-    expect(outcome).toEqual({ kind: "known", data: [INTERACTION] });
+    expect(outcome).toEqual({
+      kind: "known",
+      data: { interactions: [INTERACTION], unrecognized: ["asdf"] },
+    });
   });
 
   it("reports the plan gate as plan-required, not as an empty cabinet", async () => {

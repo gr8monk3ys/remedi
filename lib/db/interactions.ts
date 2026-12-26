@@ -9,6 +9,15 @@
 import "server-only";
 import { prisma } from "./client";
 import {
+  interactionsBetween,
+  interactionsWith,
+  isRecognized,
+  recordedSubstances,
+  resolveSubstance,
+  type SubstanceIdentity,
+  type SubstanceRecord,
+} from "@/lib/interactions/identity";
+import {
   FORBIDDING_INTERACTIONS_QUERY,
   forbiddenRemedyGroupsFor,
   type PolicyIdentity,
@@ -22,126 +31,88 @@ const SEVERITY_ORDER: Record<string, number> = {
   mild: 3,
 };
 
+function bySeverity(a: InteractionResult, b: InteractionResult): number {
+  return (
+    (SEVERITY_ORDER[a.severity] ?? 99) - (SEVERITY_ORDER[b.severity] ?? 99)
+  );
+}
+
 /**
- * Find all interactions involving a given substance.
- * Searches both substanceA and substanceB fields using case-insensitive matching.
+ * Resolve typed names against everything the catalogue and the recorded
+ * interactions know. Both are small curated tables, read whole because the
+ * names in them are prose no `contains` query can match reliably.
+ */
+async function identify(names: string[]): Promise<{
+  identities: SubstanceIdentity[];
+  rows: InteractionResult[];
+}> {
+  const [rows, drugs, remedies] = await Promise.all([
+    prisma.drugInteraction.findMany(),
+    prisma.pharmaceutical.findMany({
+      select: {
+        name: true,
+        genericName: true,
+        category: true,
+        ingredients: true,
+        description: true,
+      },
+    }),
+    prisma.naturalRemedy.findMany({ select: { name: true } }),
+  ]);
+  const catalogue: SubstanceRecord[] = [
+    ...drugs.map((drug) => ({ ...drug, kind: "drug" as const })),
+    ...remedies.map((remedy) => ({ ...remedy, kind: "remedy" as const })),
+    ...recordedSubstances(rows),
+  ];
+  return {
+    identities: names.map((name) => resolveSubstance(name, catalogue)),
+    rows,
+  };
+}
+
+/**
+ * Find all interactions recorded for one substance.
  *
- * @param substanceName - Name of the substance to search for
- * @returns Interactions sorted by severity (most severe first)
+ * @returns Interactions, most severe first, or null when we could not tell
+ *   what the substance is. Null is not "none": nothing was looked up.
  */
 export async function findInteractionsBySubstance(
   substanceName: string,
-): Promise<InteractionResult[]> {
-  const interactions = await prisma.drugInteraction.findMany({
-    where: {
-      OR: [
-        { substanceA: { contains: substanceName, mode: "insensitive" } },
-        { substanceB: { contains: substanceName, mode: "insensitive" } },
-      ],
-    },
-    orderBy: { severity: "asc" },
-  });
-
-  // Sort by severity ranking
-  return interactions.sort(
-    (a, b) =>
-      (SEVERITY_ORDER[a.severity] ?? 99) - (SEVERITY_ORDER[b.severity] ?? 99),
-  );
+): Promise<InteractionResult[] | null> {
+  const { identities, rows } = await identify([substanceName]);
+  const [identity] = identities;
+  if (!identity || !isRecognized(identity, rows)) return null;
+  return interactionsWith(identity, rows).sort(bySeverity);
 }
 
-/**
- * Check if two specific substances have a known interaction.
- * Checks both orderings (A+B and B+A).
- *
- * @param substance1 - First substance name
- * @param substance2 - Second substance name
- * @returns The interaction if found, or null
- */
-export async function checkPairInteraction(
-  substance1: string,
-  substance2: string,
-): Promise<InteractionResult | null> {
-  const interaction = await prisma.drugInteraction.findFirst({
-    where: {
-      OR: [
-        {
-          AND: [
-            { substanceA: { contains: substance1, mode: "insensitive" } },
-            { substanceB: { contains: substance2, mode: "insensitive" } },
-          ],
-        },
-        {
-          AND: [
-            { substanceA: { contains: substance2, mode: "insensitive" } },
-            { substanceB: { contains: substance1, mode: "insensitive" } },
-          ],
-        },
-      ],
-    },
-  });
-
-  return interaction;
+/** What a check over a list of substances established. */
+export interface InteractionCheck {
+  /** Interactions between any two of `checked`, most severe first. */
+  interactions: InteractionResult[];
+  /** The substances we could identify, as they were typed. */
+  checked: string[];
+  /**
+   * The ones we could not. Nothing was looked up for these, so no caller may
+   * report "none found" about them.
+   */
+  unrecognized: string[];
 }
 
-/**
- * Check all pairwise interactions for a list of substances.
- * Returns all found interactions between any pair in the list.
- *
- * @param substances - Array of substance names to check
- * @returns All found interactions sorted by severity
- */
+/** Check every pair in a list of substances. */
 export async function checkMultipleInteractions(
   substances: string[],
-): Promise<InteractionResult[]> {
-  if (substances.length < 2) {
-    return [];
+): Promise<InteractionCheck> {
+  if (substances.length === 0) {
+    return { interactions: [], checked: [], unrecognized: [] };
   }
 
-  // Build OR conditions for all pairs
-  const orConditions = [];
-  for (let i = 0; i < substances.length; i++) {
-    for (let j = i + 1; j < substances.length; j++) {
-      const s1 = substances[i];
-      const s2 = substances[j];
-      orConditions.push(
-        {
-          AND: [
-            { substanceA: { contains: s1, mode: "insensitive" as const } },
-            { substanceB: { contains: s2, mode: "insensitive" as const } },
-          ],
-        },
-        {
-          AND: [
-            { substanceA: { contains: s2, mode: "insensitive" as const } },
-            { substanceB: { contains: s1, mode: "insensitive" as const } },
-          ],
-        },
-      );
-    }
-  }
-
-  const interactions = await prisma.drugInteraction.findMany({
-    where: { OR: orConditions },
-  });
-
-  // Sort by severity ranking
-  return interactions.sort(
-    (a, b) =>
-      (SEVERITY_ORDER[a.severity] ?? 99) - (SEVERITY_ORDER[b.severity] ?? 99),
-  );
-}
-
-/**
- * Get interactions for a specific remedy by name.
- * Used on remedy detail pages to show warnings.
- *
- * @param remedyName - Name of the natural remedy
- * @returns Interactions sorted by severity
- */
-export async function getInteractionsForRemedy(
-  remedyName: string,
-): Promise<InteractionResult[]> {
-  return findInteractionsBySubstance(remedyName);
+  const { identities, rows } = await identify(substances);
+  const known = identities.map((identity) => isRecognized(identity, rows));
+  return {
+    interactions: interactionsBetween(identities, rows).sort(bySeverity),
+    checked: substances.filter((_, i) => known[i]),
+    unrecognized: substances.filter((_, i) => !known[i]),
+  };
 }
 
 /** Type alias for interaction results from the database */

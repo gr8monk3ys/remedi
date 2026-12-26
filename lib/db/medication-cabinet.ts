@@ -6,7 +6,10 @@
 
 import "server-only";
 import { prisma } from "./client";
-import { checkMultipleInteractions } from "./interactions";
+import {
+  checkMultipleInteractions,
+  type InteractionCheck,
+} from "./interactions";
 
 export interface MedicationInput {
   name: string;
@@ -107,14 +110,13 @@ export async function countMedications(userId: string): Promise<number> {
  * Check interactions between all active medications in the cabinet.
  * Reuses the existing checkMultipleInteractions from interactions.ts.
  */
-export async function checkCabinetInteractions(userId: string) {
+export async function checkCabinetInteractions(
+  userId: string,
+): Promise<InteractionCheck> {
   const medications = await prisma.medicationCabinet.findMany({
     where: { userId, isActive: true },
     select: { name: true },
   });
 
-  const names = medications.map((m) => m.name);
-  if (names.length < 2) return [];
-
-  return checkMultipleInteractions(names);
+  return checkMultipleInteractions(medications.map((m) => m.name));
 }

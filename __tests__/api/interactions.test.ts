@@ -12,10 +12,13 @@ import { NextRequest } from "next/server";
 // Mock the database interaction functions
 vi.mock("@/lib/db", () => ({
   findInteractionsBySubstance: vi.fn(),
-  checkPairInteraction: vi.fn(),
+  checkMultipleInteractions: vi.fn(),
 }));
 
-import { findInteractionsBySubstance, checkPairInteraction } from "@/lib/db";
+import {
+  findInteractionsBySubstance,
+  checkMultipleInteractions,
+} from "@/lib/db";
 import { GET } from "@/app/api/interactions/route";
 
 // Shared mock interaction data
@@ -112,6 +115,19 @@ describe("GET /api/interactions", () => {
       expect(json.error.code).toBe("INVALID_INPUT");
     });
 
+    it("should not return an empty list for a substance it cannot identify", async () => {
+      vi.mocked(findInteractionsBySubstance).mockResolvedValue(null);
+
+      const response = await GET(
+        new NextRequest(
+          "http://localhost:3000/api/interactions?substance=asdf",
+        ),
+      );
+
+      expect(response.status).toBe(404);
+      expect(response.headers.get("Cache-Control")).toBeNull();
+    });
+
     it("should include cache headers in response", async () => {
       vi.mocked(findInteractionsBySubstance).mockResolvedValue([]);
 
@@ -126,7 +142,11 @@ describe("GET /api/interactions", () => {
 
   describe("check parameter (pair interaction check)", () => {
     it("should return interaction when pair is found", async () => {
-      vi.mocked(checkPairInteraction).mockResolvedValue(mockInteraction);
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [mockInteraction],
+        checked: ["Warfarin", "St. John's Wort"],
+        unrecognized: [],
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/interactions?check=Warfarin,St. John's Wort",
@@ -142,7 +162,11 @@ describe("GET /api/interactions", () => {
     });
 
     it("should return empty array when no pair interaction found", async () => {
-      vi.mocked(checkPairInteraction).mockResolvedValue(null);
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [],
+        checked: ["Aspirin", "Vitamin C"],
+        unrecognized: [],
+      });
 
       const request = new NextRequest(
         "http://localhost:3000/api/interactions?check=Aspirin,Vitamin C",
@@ -154,6 +178,25 @@ describe("GET /api/interactions", () => {
       expect(json.success).toBe(true);
       expect(json.data).toEqual([]);
       expect(json.metadata.total).toBe(0);
+    });
+
+    it("should not return an empty list for a substance it cannot identify", async () => {
+      vi.mocked(checkMultipleInteractions).mockResolvedValue({
+        interactions: [],
+        checked: ["Aspirin"],
+        unrecognized: ["asdf"],
+      });
+
+      const response = await GET(
+        new NextRequest(
+          "http://localhost:3000/api/interactions?check=Aspirin,asdf",
+        ),
+      );
+      const json = await response.json();
+
+      expect(response.status).toBe(404);
+      expect(json.success).toBe(false);
+      expect(json.error.message).toContain("asdf");
     });
 
     it("should return 400 when check parameter has no comma", async () => {
@@ -199,7 +242,7 @@ describe("GET /api/interactions", () => {
     });
 
     it("should return 500 on database error for pair check", async () => {
-      vi.mocked(checkPairInteraction).mockRejectedValue(
+      vi.mocked(checkMultipleInteractions).mockRejectedValue(
         new Error("Database timeout"),
       );
 
