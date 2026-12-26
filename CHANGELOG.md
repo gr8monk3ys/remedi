@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/gr8monk3ys/remedi/compare/v1.10.1...v1.10.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* stop telling visitors a team was notified ([#260](https://github.com/gr8monk3ys/remedi/issues/260)) ([25af5f4](https://github.com/gr8monk3ys/remedi/commit/25af5f4bc3e98e682823385ee28fec3cb773288b))
+
 ## [1.10.1](https://github.com/gr8monk3ys/remedi/compare/v1.10.0...v1.10.1) (2026-12-26)
 
 
