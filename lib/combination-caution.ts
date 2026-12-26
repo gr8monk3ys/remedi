@@ -64,8 +64,12 @@ const EFFECT_CLASSES: readonly EffectClass[] = [
   {
     effect: "blood pressure",
     drug: /blood pressure|hypertensi|ace inhibitor|angiotensin|beta[- ]blocker|calcium channel blocker|diuretic|\w{3,}pril\b|\w{2,}sartan\b|\w{3,}olol\b|\w{3,}dipine\b|thiazide|furosemide|spironolactone|clonidine|hydralazine/,
+    // "diuretic" and "calcium channel": a herbal diuretic beside a thiazide,
+    // or magnesium's calcium-channel effect beside a calcium channel blocker,
+    // is the drug's own mechanism twice. Not "diuretic-depleted": magnesium
+    // that replaces what a diuretic washes out does not add to it.
     remedy:
-      /blood pressure|hypotensi|antihypertensi|ace[- ]inhibit|vasodilat|heart medication|cardiac drug/,
+      /blood pressure|hypotensi|antihypertensi|ace[- ]inhibit|vasodilat|heart medication|cardiac drug|diuretic(?![- ]depleted)|calcium channel/,
   },
   {
     effect: "blood sugar",

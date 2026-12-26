@@ -289,3 +289,119 @@ describe("combinationCaution, NSAID pain relievers", () => {
     ).toEqual(nsaidLike);
   });
 });
+
+/**
+ * Every class, across the drugs people actually search for. Each case is a
+ * remedy whose own text says it acts on the same thing, or whose precautions
+ * warn about the drug's class; a seeded mapping where one exists.
+ */
+describe("combinationCaution, across drug classes", () => {
+  const sameEffect = (effect: string) => ({ kind: "same-effect", effect });
+  const precaution = (effect: string) => ({ kind: "precaution", effect });
+
+  it.each([
+    ["Losartan", "Olive Leaf Extract"], // ARB
+    ["Amlodipine", "Hawthorn Berry"], // calcium channel blocker
+    ["Metoprolol", "Hawthorn Berry"], // beta blocker
+    ["Hydrochlorothiazide", "Hibiscus"], // thiazide diuretic
+  ])("flags %s beside %s as the same effect on blood pressure", (d, r) => {
+    expect(cautionForSeededMapping(d, r)).toEqual(sameEffect("blood pressure"));
+  });
+
+  it("flags Magnesium beside Amlodipine (its chip is 'Calcium channel effects')", () => {
+    expect(
+      cautionForSeededMapping("Amlodipine", "Magnesium Glycinate"),
+    ).toEqual(sameEffect("blood pressure"));
+  });
+
+  it("flags Dandelion beside Hydrochlorothiazide: a diuretic beside a diuretic", () => {
+    // Its chip is "Herbal diuretic" and its precautions name diuretics.
+    expect(
+      cautionForSeededMapping("Hydrochlorothiazide", "Dandelion Root"),
+    ).toEqual(sameEffect("blood pressure"));
+  });
+
+  it("flags Dandelion beside Furosemide, a loop diuretic", () => {
+    expect(cautionForSeededMapping("Furosemide", "Dandelion Root")).toEqual(
+      sameEffect("blood pressure"),
+    );
+  });
+
+  it.each(["Hydrochlorothiazide", "Furosemide"])(
+    "leaves magnesium beside %s alone: it replaces what the diuretic depletes",
+    (drug) => {
+      // Furosemide's chip is "Repletes diuretic-depleted magnesium".
+      expect(cautionForSeededMapping(drug, "Magnesium Glycinate")).toBeNull();
+    },
+  );
+
+  it.each(["Warfarin", "Apixaban", "Clopidogrel"])(
+    "reads Ginkgo's bleeding precaution beside %s",
+    (drug) => {
+      // Blood thinners carry no mappings; a typed search still meets remedies.
+      expect(
+        combinationCaution(seedDrug(drug), seedRemedy("Ginkgo Biloba")),
+      ).toEqual(precaution("bleeding"));
+    },
+  );
+
+  it.each(["Zolpidem", "Alprazolam"])(
+    "flags Valerian beside %s as the same effect on sedation",
+    (drug) => {
+      expect(cautionForSeededMapping(drug, "Valerian Root")).toEqual(
+        sameEffect("sedation"),
+      );
+    },
+  );
+
+  it.each(["Sertraline", "Fluoxetine"])(
+    "flags St. John's Wort beside %s as the same effect on serotonin",
+    (drug) => {
+      expect(
+        combinationCaution(
+          seedDrug(drug),
+          seedRemedy("St. Johns Wort (Hypericum perforatum)"),
+        ),
+      ).toEqual(sameEffect("serotonin"));
+    },
+  );
+
+  it.each([
+    ["Metformin", "Berberine"],
+    ["Glipizide", "Gymnema Sylvestre"],
+  ])("flags %s beside %s as the same effect on blood sugar", (d, r) => {
+    expect(cautionForSeededMapping(d, r)).toEqual(sameEffect("blood sugar"));
+  });
+
+  it("recognises insulin from an OpenFDA record and flags Berberine", () => {
+    expect(
+      combinationCaution(
+        {
+          name: "HUMALOG",
+          genericName: "INSULIN LISPRO",
+          category: "HUMAN PRESCRIPTION DRUG LABEL",
+        },
+        seedRemedy("Berberine"),
+      ),
+    ).toEqual(sameEffect("blood sugar"));
+  });
+
+  it.each(["Simvastatin", "Rosuvastatin"])(
+    "flags red yeast rice beside %s as statin-like",
+    (drug) => {
+      expect(
+        combinationCaution(seedDrug(drug), {
+          name: "Red Yeast Rice",
+          ingredients: ["Monacolin K"],
+        }),
+      ).toEqual(sameEffect("cholesterol (statin-like)"));
+    },
+  );
+
+  it.each([
+    ["Simvastatin", "CoQ10 (Coenzyme Q10)"],
+    ["Omeprazole", "Slippery Elm"],
+  ])("leaves %s beside %s without a caution", (d, r) => {
+    expect(cautionForSeededMapping(d, r)).toBeNull();
+  });
+});
