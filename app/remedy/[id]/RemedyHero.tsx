@@ -30,6 +30,11 @@ export function RemedyHero({
         {name}
       </h1>
       <p className="mt-4 max-w-[60ch] text-lg leading-relaxed">{description}</p>
+      <p className="mt-2 max-w-[60ch] text-lg leading-relaxed">
+        These are traditional and studied uses, not a proven treatment, and the
+        evidence for many of them is limited. Check with your doctor or
+        pharmacist before using it.
+      </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
         <p className="text-sm font-semibold">{category}</p>
         <EvidenceBadge level={evidenceLevel} />

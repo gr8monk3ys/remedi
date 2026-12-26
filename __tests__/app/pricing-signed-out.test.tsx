@@ -72,3 +72,20 @@ describe("/pricing signed in", () => {
     expect(screen.getByRole("button", { name: "Current Plan" })).toBeDisabled();
   });
 });
+
+/*
+ * California's auto-renewal law asks for the renewal terms in plain sight
+ * before the charge, beside the buttons, not only in the FAQ and the Terms.
+ */
+describe("/pricing renewal terms", () => {
+  it("says beside the plans that paid plans renew, how to cancel, and the refund window", async () => {
+    await renderPricing(null);
+    const terms = screen.getByText(/renew automatically/i);
+    expect(terms).toHaveTextContent(/until you cancel/i);
+    expect(terms).toHaveTextContent(/Billing/);
+    expect(terms).toHaveTextContent(/14 days/);
+    expect(
+      screen.getByRole("link", { name: /billing and refunds/i }),
+    ).toHaveAttribute("href", "/legal/terms#billing");
+  });
+});

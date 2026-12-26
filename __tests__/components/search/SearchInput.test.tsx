@@ -39,7 +39,7 @@ describe("SearchInput", () => {
     it("renders the search input with default placeholder", () => {
       render(<SearchInput {...defaultProps} />);
       expect(
-        screen.getByLabelText("Search for pharmaceuticals or natural remedies"),
+        screen.getByLabelText("Search for a medication"),
       ).toBeInTheDocument();
     });
 
@@ -76,9 +76,9 @@ describe("SearchInput", () => {
 
     it("displays the current query value in the input", () => {
       render(<SearchInput {...defaultProps} query="turmeric" />);
-      expect(
-        screen.getByLabelText("Search for pharmaceuticals or natural remedies"),
-      ).toHaveValue("turmeric");
+      expect(screen.getByLabelText("Search for a medication")).toHaveValue(
+        "turmeric",
+      );
     });
   });
 
@@ -88,9 +88,7 @@ describe("SearchInput", () => {
       const setQuery = vi.fn();
       render(<SearchInput {...defaultProps} setQuery={setQuery} />);
 
-      const input = screen.getByLabelText(
-        "Search for pharmaceuticals or natural remedies",
-      );
+      const input = screen.getByLabelText("Search for a medication");
       await user.type(input, "a");
       expect(setQuery).toHaveBeenCalledWith("a");
     });
@@ -102,9 +100,7 @@ describe("SearchInput", () => {
         <SearchInput {...defaultProps} query="ibuprofen" onSearch={onSearch} />,
       );
 
-      const input = screen.getByLabelText(
-        "Search for pharmaceuticals or natural remedies",
-      );
+      const input = screen.getByLabelText("Search for a medication");
       await user.type(input, "{Enter}");
       expect(onSearch).toHaveBeenCalled();
     });

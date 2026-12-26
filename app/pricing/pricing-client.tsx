@@ -231,6 +231,19 @@ export function PricingClient({
         }
       />
 
+      <p className="mt-6 max-w-[68ch] text-base">
+        Paid plans renew automatically each month or year, at the price shown,
+        until you cancel. Cancel any time from Billing, under Manage
+        Subscription; you keep your plan to the end of the period you paid for.
+        Not happy within 14 days of your first payment? We refund it.{" "}
+        <Link
+          href="/legal/terms#billing"
+          className="font-bold text-primary underline underline-offset-4"
+        >
+          Billing and refunds
+        </Link>
+      </p>
+
       {/* Manage subscription link */}
       {hasActiveSubscription && (
         <div className="mt-6">

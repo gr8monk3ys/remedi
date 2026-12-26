@@ -161,7 +161,7 @@ export function SearchResults({
             <p className="text-base">
               {results.length > 0
                 ? "No results match your current filters. Try adjusting your filters."
-                : `No results found for "${query}". Try a different search term.`}
+                : `No results found for "${query}". Remedi searches by medication name, like Lisinopril or Ibuprofen, and shows the remedies related to it.`}
             </p>
           </div>
         )}

@@ -63,7 +63,7 @@ test.describe("Homepage", () => {
     await expect(searchInput).toBeVisible({ timeout: 10000 });
     await expect(searchInput).toHaveAttribute(
       "placeholder",
-      /Search a drug or remedy/i,
+      /Search a medication/i,
     );
   });
 

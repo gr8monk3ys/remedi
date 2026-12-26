@@ -48,8 +48,8 @@ export default async function DashboardPage() {
           required
           minLength={2}
           autoComplete="off"
-          aria-label="Search a drug or remedy"
-          placeholder="Search a drug or remedy…"
+          aria-label="Search a medication"
+          placeholder="Search a medication…"
           className="h-14 border-foreground text-lg"
         />
         <Button type="submit" className="h-14 px-6 text-lg">

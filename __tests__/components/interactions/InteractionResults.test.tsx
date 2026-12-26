@@ -58,6 +58,15 @@ describe("InteractionResults", () => {
     ).toBeInTheDocument();
   });
 
+  it("sends an empty result to a doctor or pharmacist, never calls it safe", () => {
+    render(<InteractionResults outcome={EMPTY} />);
+    const panel = screen
+      .getByRole("heading", { name: /No Known Interactions Found/i })
+      .closest("div") as HTMLElement;
+    expect(panel).toHaveTextContent(/doctor or pharmacist/i);
+    expect(panel).not.toHaveTextContent(/\bsafe\b/i);
+  });
+
   it("gives no all-clear when a substance was not identified", () => {
     render(
       <InteractionResults
