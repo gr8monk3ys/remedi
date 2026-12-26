@@ -17,6 +17,27 @@ import { InteractionUnavailable } from "./InteractionUnavailable";
 
 interface InteractionWarningsProps {
   remedyName: string;
+  /** The remedy's own precautions, read when the interaction table is empty. */
+  precautions?: string;
+}
+
+/**
+ * The sentences of a remedy's precautions that warn about medicines.
+ *
+ * Hibiscus's precautions say "May interact with blood pressure and diabetes
+ * medications" while the interaction table holds no row for it, and this box
+ * used to answer "No known drug interactions found" right underneath. An empty
+ * table is not an all-clear when the remedy's own label names one.
+ */
+function precautionWarnings(precautions: string | undefined): string[] {
+  return (precautions ?? "")
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) =>
+      /interact|medication|medicine|\bdrugs?\b|blood thinner|sedative|antidepressant|effectiveness/i.test(
+        sentence,
+      ),
+    );
 }
 
 function WarningItem({
@@ -111,6 +132,7 @@ function WarningItem({
 
 export function InteractionWarnings({
   remedyName,
+  precautions,
 }: InteractionWarningsProps): React.ReactElement | null {
   const [outcome, setOutcome] = useState<InteractionOutcome<
     Interaction[]
@@ -153,6 +175,27 @@ export function InteractionWarnings({
   }
 
   const interactions = outcome.data;
+
+  const fromPrecautions = precautionWarnings(precautions);
+
+  if (interactions.length === 0 && fromPrecautions.length > 0) {
+    return (
+      <LeafletSection title="Interaction Warnings">
+        <p>
+          We have no recorded interaction for {remedyName}, but its own
+          precautions warn:
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 font-semibold">
+          {fromPrecautions.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+        <p className="mt-2">
+          Ask your doctor or pharmacist before combining it with any medication.
+        </p>
+      </LeafletSection>
+    );
+  }
 
   if (interactions.length === 0) {
     return (

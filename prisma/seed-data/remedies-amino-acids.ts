@@ -531,7 +531,7 @@ export const aminoAcidRemedies = [
     precautions:
       "Do not combine with SSRIs or MAOIs. May trigger mania in bipolar disorder. Start with low doses.",
     scientificInfo:
-      "SAMe is a methyl donor involved in neurotransmitter synthesis, cartilage formation, and liver metabolism. Comparable to antidepressants in trials.",
+      "SAMe is a methyl donor involved in neurotransmitter synthesis, cartilage formation, and liver metabolism. Studied in trials for depression.",
     references: JSON.stringify([
       "Sharma A, et al. S-Adenosylmethionine (SAMe) for treatment of depression: a meta-analysis. BMC Psychiatry. 2017;17(1):144.",
       "Najm WI, et al. S-adenosyl methionine (SAMe) versus celecoxib for the treatment of osteoarthritis symptoms. BMC Musculoskelet Disord. 2004;5:6.",

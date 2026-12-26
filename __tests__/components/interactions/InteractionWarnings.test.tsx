@@ -49,6 +49,54 @@ describe("InteractionWarnings", () => {
     );
   });
 
+  // Seen live on Hibiscus: Precautions said "May interact with blood pressure
+  // and diabetes medications" while this box said "No known drug
+  // interactions found". The remedy's own precautions outrank an empty table.
+  it("shows the precautions' interaction warning instead of 'no known interactions'", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({ success: true, data: [] }),
+    });
+
+    render(
+      <InteractionWarnings
+        remedyName="Hibiscus"
+        precautions="May lower blood pressure. May interact with blood pressure and diabetes medications."
+      />,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "May interact with blood pressure and diabetes medications.",
+        ),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByText(/No known drug interactions found/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("still says 'no known interactions' when the precautions name none", async () => {
+    mockFetchOnce({
+      ok: true,
+      json: async () => ({ success: true, data: [] }),
+    });
+
+    render(
+      <InteractionWarnings
+        remedyName="Probiotic"
+        precautions="Generally safe. Start with a low dose."
+      />,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(/No known drug interactions found/),
+      ).toBeInTheDocument(),
+    );
+  });
+
   it("does not claim 'no known interactions' when the API returns an error envelope", async () => {
     // A rate limit or database error returns a parseable {success:false} body.
     mockFetchOnce({

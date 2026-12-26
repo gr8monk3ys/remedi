@@ -20,6 +20,7 @@ import {
   type RemedyMatchCandidate,
 } from "../remedy-matcher";
 import { known } from "../outcome";
+import { combinationCaution } from "../combination-caution";
 import { forbiddenRemedyTermsForDrug } from "./interactions";
 
 /**
@@ -78,6 +79,18 @@ export async function getNaturalRemediesForPharmaceutical(
           description: true,
           imageUrl: true,
           category: true,
+          ingredients: true,
+          benefits: true,
+          precautions: true,
+        },
+      },
+      pharmaceutical: {
+        select: {
+          name: true,
+          genericName: true,
+          category: true,
+          description: true,
+          ingredients: true,
         },
       },
     },
@@ -102,6 +115,12 @@ export async function getNaturalRemediesForPharmaceutical(
     // thrown on. A missing label used to render as no badge at all — the
     // least cautious presentation, from the least governed rows.
     replacementType: parseReplacementType(mapping.replacementType),
+    // Worked out on read, so rows already in the database are covered.
+    caution:
+      combinationCaution(mapping.pharmaceutical, {
+        ...mapping.naturalRemedy,
+        matchingNutrients: mapping.matchingNutrients,
+      }) ?? undefined,
   }));
 }
 
@@ -136,8 +155,9 @@ export async function generateRemedyMappingsForPharmaceutical(params: {
       ingredients: true,
       benefits: true,
       evidenceLevel: true,
+      precautions: true,
     },
-  })) as RemedyMatchCandidate[];
+  })) as (RemedyMatchCandidate & { precautions: string | null })[];
 
   // Pairs we have already recorded as interacting must not also be offered as
   // remedies for each other. The DrugInteraction table is curated and
@@ -157,10 +177,23 @@ export async function generateRemedyMappingsForPharmaceutical(params: {
     return outcome;
   }
 
-  const matches = outcome.data;
-  if (matches.length === 0) {
+  if (outcome.data.length === 0) {
     return known([]);
   }
+
+  const byId = new Map(
+    candidates.map((candidate) => [candidate.id, candidate]),
+  );
+  const matches = outcome.data.map((match) => {
+    const candidate = byId.get(match.id);
+    const caution = candidate
+      ? combinationCaution(drug, {
+          ...candidate,
+          matchingNutrients: match.matchingNutrients,
+        })
+      : null;
+    return caution ? { ...match, caution } : match;
+  });
 
   // skipDuplicates keeps curated mappings authoritative: a generated row never
   // overwrites one that was seeded by hand.

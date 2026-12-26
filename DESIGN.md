@@ -54,6 +54,11 @@ Supportive (`label-supportive`, lilac). They come from
 `lib/replacement-type.ts`, which also carries the sentence that limits the
 claim. That sentence is printed under the label, not hidden in a tooltip.
 
+A remedy that acts on the same thing as the searched medication gets no
+Replacement Type sticker at all: it gets the caution sticker ("Same effect as
+your medication", or "May interact with your medication") in the
+`severity-moderate` fill, with no relevance score beside it. Same module.
+
 ### Stickers: interaction severity
 
 One ramp from pale orange to dark red (`severity-mild` to

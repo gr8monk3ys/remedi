@@ -1,4 +1,4 @@
-import type { DetailedRemedy } from "@/lib/types";
+import type { CombinationCaution, DetailedRemedy } from "@/lib/types";
 
 /**
  * Extended remedy type with pharmaceutical mappings
@@ -19,5 +19,7 @@ export interface CompareRemedy extends DetailedRemedy {
      * presentation this field exists to prevent.
      */
     replacementType?: string;
+    /** Set when the remedy acts on the same thing as this pharmaceutical. */
+    caution?: CombinationCaution;
   }>;
 }

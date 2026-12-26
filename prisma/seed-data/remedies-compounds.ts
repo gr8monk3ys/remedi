@@ -24,7 +24,7 @@ export const compoundRemedies = [
     precautions:
       "May interact with blood thinners. Avoid with gallbladder issues. May cause GI upset.",
     scientificInfo:
-      "Extensive research demonstrates anti-inflammatory effects comparable to some medications.",
+      "Studied for anti-inflammatory effects in laboratory and clinical research.",
     references: JSON.stringify([
       "Journal of Medicinal Food 2017",
       "Annals of Internal Medicine 2019",
@@ -411,7 +411,7 @@ export const compoundRemedies = [
     dosage: "500-1000mg olive leaf extract",
     precautions: "May lower blood pressure. Monitor if on BP medications.",
     scientificInfo:
-      "Clinical trials show blood pressure-lowering effects comparable to some medications.",
+      "Clinical trials have measured its effect on blood pressure.",
     references: JSON.stringify([
       "Phytomedicine 2017",
       "Journal of Nutrition 2019",

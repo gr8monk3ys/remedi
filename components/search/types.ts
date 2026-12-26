@@ -2,6 +2,8 @@
  * Shared types for search components
  */
 
+import type { CombinationCaution } from "@/lib/types";
+
 export interface SearchResult {
   id: string;
   name: string;
@@ -16,6 +18,11 @@ export interface SearchResult {
    * substitute for someone's medication.
    */
   replacementType?: string;
+  /**
+   * Set when the remedy acts on the same thing as the searched medication. It
+   * replaces the Replacement Type sticker with a warning.
+   */
+  caution?: CombinationCaution;
 }
 
 export interface AIRemedyInfo {
@@ -35,6 +42,7 @@ export interface AIRemedyInfo {
    * but could not travel between them.
    */
   replacementType?: string;
+  caution?: CombinationCaution;
 }
 
 export interface AIRecommendation {
