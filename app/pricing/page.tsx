@@ -15,7 +15,7 @@ import { Check, Minus, Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { parsePlanType, type PlanType } from "@/lib/stripe";
-import { TRIAL_DAYS } from "@/lib/stripe-config";
+import { PLAN_LIMITS, TRIAL_DAYS, type PlanLimits } from "@/lib/stripe-config";
 import { getTrialStatus } from "@/lib/trial";
 import { PricingClient } from "./pricing-client";
 
@@ -141,59 +141,65 @@ export default async function PricingPage() {
 
 function FeatureValue({ value }: { value: string | boolean }) {
   if (typeof value === "boolean") {
+    // Words as well as the icon: an icon alone reads as a blank cell to
+    // anything that reads the page as text.
     return value ? (
-      <Check className="h-5 w-5" aria-label="Included" />
+      <>
+        <Check className="h-5 w-5" aria-hidden="true" />
+        <span className="sr-only">Included</span>
+      </>
     ) : (
-      <Minus
-        className="h-5 w-5 text-muted-foreground"
-        aria-label="Not included"
-      />
+      <>
+        <Minus className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Not included</span>
+      </>
     );
   }
 
   return <span className="tabular">{value}</span>;
 }
 
-// Feature comparison data
+type Cell = string | boolean;
+
+/**
+ * One row's value per plan. Rows backed by a limit read it from PLAN_LIMITS,
+ * the same numbers the app enforces, so the table cannot drift from them.
+ */
+const perPlan = (
+  value: (limits: PlanLimits) => Cell,
+): { free: Cell; basic: Cell; premium: Cell } => ({
+  free: value(PLAN_LIMITS.FREE),
+  basic: value(PLAN_LIMITS.BASIC),
+  premium: value(PLAN_LIMITS.PREMIUM),
+});
+
+const count = (n: number, unit = ""): Cell =>
+  n === -1 ? "Unlimited" : n === 0 ? false : `${n}${unit}`;
+
 const featureComparison = [
-  { name: "Daily searches", free: "5", basic: "100", premium: "Unlimited" },
-  { name: "Saved favorites", free: "3", basic: "50", premium: "Unlimited" },
+  {
+    name: "Daily searches",
+    ...perPlan((l) => count(l.maxSearchesPerDay)),
+  },
+  { name: "Saved favorites", ...perPlan((l) => count(l.maxFavorites)) },
   {
     name: "AI-powered searches",
-    free: false,
-    basic: "10/day",
-    premium: "50/day",
+    ...perPlan((l) => count(l.maxAiSearchesPerDay, "/day")),
   },
-  {
-    name: "Health profile",
-    free: "Basic",
-    basic: "Full",
-    premium: "Full",
-  },
+  { name: "Health profile", free: "Basic", basic: "Full", premium: "Full" },
   {
     name: "Medication cabinet",
-    free: "3 meds",
-    basic: "20 meds",
-    premium: "Unlimited",
+    ...perPlan((l) => count(l.maxMedications, " meds")),
   },
   {
     name: "Auto-interaction alerts",
-    free: false,
-    basic: true,
-    premium: true,
+    ...perPlan((l) => l.canViewCabinetInteractions),
   },
   {
     name: "Personalized search",
-    free: false,
-    basic: true,
-    premium: true,
+    ...perPlan((l) => l.hasPersonalizedSearch),
   },
-  {
-    name: "Remedy tracking journal",
-    free: false,
-    basic: true,
-    premium: true,
-  },
+  { name: "Remedy tracking journal", ...perPlan((l) => l.canTrackJournal) },
   {
     name: "Effectiveness charts",
     free: false,
@@ -202,9 +208,7 @@ const featureComparison = [
   },
   {
     name: "AI remedy reports",
-    free: false,
-    basic: "2/month",
-    premium: "Unlimited",
+    ...perPlan((l) => count(l.maxReportsPerMonth, "/month")),
   },
   {
     name: "AI-powered journal insights",
@@ -218,15 +222,13 @@ const featureComparison = [
     basic: "Personalized",
     premium: "Full + AI insights",
   },
-  { name: "Search history", free: false, basic: true, premium: true },
+  { name: "Search history", ...perPlan((l) => l.canAccessHistory) },
   {
     name: "Compare remedies",
-    free: false,
-    basic: "Up to 4",
-    premium: "Up to 10",
+    ...perPlan((l) => l.canCompare && `Up to ${l.maxCompareItems}`),
   },
-  { name: "Export data", free: false, basic: true, premium: true },
-  { name: "Priority support", free: false, basic: false, premium: true },
+  { name: "Export data", ...perPlan((l) => l.canExport) },
+  { name: "Priority support", ...perPlan((l) => l.prioritySupport) },
 ];
 
 // FAQ data
@@ -253,7 +255,7 @@ const faqs = [
   {
     question: "How does the annual billing discount work?",
     answer:
-      "When you choose annual billing, you get 20% off compared to monthly billing.",
+      "Annual billing is paid in full up front, once a year, and costs 20% less than twelve monthly payments.",
   },
   {
     question: "Is my data secure?",

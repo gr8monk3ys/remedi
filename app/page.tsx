@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ExampleResult } from "@/components/home/ExampleResult";
+import { Button } from "@/components/ui/button";
 import { OnboardingWrapper } from "@/components/home/OnboardingWrapper";
 import { FavoritesSection } from "@/components/home/FavoritesSection";
 import { SearchSection } from "@/components/home/SearchSection";
 import { REPLACEMENT_TYPE_META } from "@/lib/replacement-type";
 import { pageMetadata } from "@/lib/seo";
+import { PLAN_LIMITS, PLANS, TRIAL_DAYS } from "@/lib/stripe-config";
 import { generateWebApplicationSchema } from "@/lib/structured-data";
-import { cn } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({ path: "/" });
 
@@ -69,6 +72,28 @@ export default function Home() {
             replacement for a prescribed medication. Some medications carry no
             mappings at all: that is a decision, not a gap.
           </p>
+          <div
+            data-testid="home-plans"
+            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border pt-5"
+          >
+            <p className="max-w-[46ch] text-base leading-relaxed">
+              A free account gets {PLAN_LIMITS.FREE.maxSearchesPerDay} searches
+              a day. Paid plans start at {formatPrice(PLANS.basic.price)} a
+              month, and every account can try Premium free for {TRIAL_DAYS}{" "}
+              days, no card needed.
+            </p>
+            <div className="flex items-center gap-5">
+              <Button asChild size="lg">
+                <Link href="/sign-up">Create a free account</Link>
+              </Button>
+              <Link
+                href="/pricing"
+                className="font-bold underline underline-offset-4"
+              >
+                See plans
+              </Link>
+            </div>
+          </div>
         </div>
         <ExampleResult className="home-example mx-auto w-full max-w-sm" />
       </section>

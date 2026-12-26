@@ -154,7 +154,10 @@ export const PLANS = {
     description: "Unlimited AI-powered health intelligence",
     price: 19.99,
     yearlyPrice: 191.9, // 20% off annual (saves $48)
+    // Premium includes all of Basic; the comparison table on /pricing says so
+    // row by row, and the card has to agree with it.
     features: [
+      "Everything in Basic, plus:",
       "Unlimited searches & favorites",
       "50 AI-powered searches per day",
       "Unlimited medication cabinet",
@@ -162,7 +165,6 @@ export const PLANS = {
       "Unlimited AI remedy reports",
       "Premium digest with AI health insights",
       "Compare up to 10 remedies",
-      "Export & search history",
       "Priority support",
     ],
     limits: {

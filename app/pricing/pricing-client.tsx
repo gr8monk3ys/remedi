@@ -12,20 +12,14 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  PLANS,
-  YEARLY_DISCOUNT_PERCENT,
-  type PlanType,
-} from "@/lib/stripe-config";
+import { YEARLY_DISCOUNT_PERCENT, type PlanType } from "@/lib/stripe-config";
 import { getSessionId } from "@/lib/session";
-import { getOrSetExperimentVariant } from "@/lib/experiments/client";
 import {
   CONVERSION_EVENT_TYPES,
   EVENT_SOURCES,
 } from "@/lib/analytics/conversion-event-types";
 import { createLogger } from "@/lib/logger";
 import { PricingCards } from "./PricingCards";
-import { formatPrice } from "@/lib/utils";
 
 const logger = createLogger("pricing");
 
@@ -43,9 +37,10 @@ export function PricingClient({
   isAuthenticated,
 }: PricingClientProps) {
   const router = useRouter();
-  const [isYearly, setIsYearly] = useState(true); // Default to yearly (better value)
+  // Monthly first, for everyone: a yearly default headlined a monthly
+  // equivalent while charging the whole year up front.
+  const [isYearly, setIsYearly] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
-  const [experimentVariant, setExperimentVariant] = useState("control");
 
   const trackConversionEvent = async (payload: {
     eventType: string;
@@ -66,23 +61,9 @@ export function PricingClient({
   };
 
   useEffect(() => {
-    const experimentId = "pricing_v1";
-    const variant = getOrSetExperimentVariant(experimentId, [
-      "control",
-      "monthly_default",
-    ]);
-    setExperimentVariant(variant);
-    if (variant === "monthly_default") {
-      setIsYearly(false);
-    }
-
     void trackConversionEvent({
       eventType: CONVERSION_EVENT_TYPES.PRICING_PAGE_VIEWED,
-      metadata: {
-        experimentId,
-        variantId: variant,
-        defaultInterval: variant === "monthly_default" ? "month" : "year",
-      },
+      metadata: { defaultInterval: "month" },
     });
   }, []);
 
@@ -97,8 +78,6 @@ export function PricingClient({
       planTarget: "premium",
       metadata: {
         interval: isYearly ? "year" : "month",
-        experimentId: "pricing_v1",
-        variantId: experimentVariant,
         isTrial: true,
       },
     });
@@ -160,8 +139,6 @@ export function PricingClient({
       planTarget: plan,
       metadata: {
         interval: isYearly ? "year" : "month",
-        experimentId: "pricing_v1",
-        variantId: experimentVariant,
       },
     });
 
@@ -184,17 +161,6 @@ export function PricingClient({
     }
   };
 
-  // Calculate display prices
-  const basicYearlyPrice = PLANS.basic.yearlyPrice;
-  const premiumYearlyPrice = PLANS.premium.yearlyPrice;
-
-  const basicDisplayPrice = isYearly
-    ? formatPrice(basicYearlyPrice / 12)
-    : formatPrice(PLANS.basic.price);
-  const premiumDisplayPrice = isYearly
-    ? formatPrice(premiumYearlyPrice / 12)
-    : formatPrice(PLANS.premium.price);
-
   return (
     <div id="pricing">
       {/* Billing Interval Toggle */}
@@ -212,8 +178,6 @@ export function PricingClient({
                 eventType: CONVERSION_EVENT_TYPES.PRICING_INTERVAL_TOGGLED,
                 metadata: {
                   interval: "month",
-                  experimentId: "pricing_v1",
-                  variantId: experimentVariant,
                 },
               });
             }}
@@ -234,8 +198,6 @@ export function PricingClient({
                 eventType: CONVERSION_EVENT_TYPES.PRICING_INTERVAL_TOGGLED,
                 metadata: {
                   interval: "year",
-                  experimentId: "pricing_v1",
-                  variantId: experimentVariant,
                 },
               });
             }}
@@ -267,10 +229,6 @@ export function PricingClient({
             ? undefined
             : () => router.push("/sign-up?redirect_url=/dashboard")
         }
-        basicDisplayPrice={basicDisplayPrice}
-        basicYearlyBilled={formatPrice(basicYearlyPrice)}
-        premiumDisplayPrice={premiumDisplayPrice}
-        premiumYearlyBilled={formatPrice(premiumYearlyPrice)}
       />
 
       {/* Manage subscription link */}
