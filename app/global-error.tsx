@@ -36,8 +36,7 @@ export default function GlobalError({
               Something went wrong
             </h1>
             <p className="mt-3 text-muted-foreground">
-              We apologize for the inconvenience. Our team has been notified and
-              is working on fixing this issue.
+              The page could not load. Try again, or come back in a few minutes.
             </p>
             <button
               onClick={reset}
