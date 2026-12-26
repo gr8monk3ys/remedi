@@ -21,11 +21,23 @@ export function UsageProgress({
 }: UsageProgressProps) {
   const { current, limit, label, unit } = usage;
 
-  // Handle unlimited (-1)
+  // -1 is unlimited; 0 means the feature is not on this plan, which is not
+  // a spent allowance (and 0 / 0 is NaN).
   const isUnlimited = limit === -1;
-  const percentage = isUnlimited ? 100 : Math.min((current / limit) * 100, 100);
-  const isNearLimit = !isUnlimited && percentage >= 80;
-  const isAtLimit = !isUnlimited && percentage >= 100;
+  const notOnPlan = limit === 0;
+  const isMetered = !isUnlimited && !notOnPlan;
+  const percentage = isUnlimited
+    ? 100
+    : notOnPlan
+      ? 0
+      : Math.min((current / limit) * 100, 100);
+  const isNearLimit = isMetered && percentage >= 80;
+  const isAtLimit = isMetered && percentage >= 100;
+  const summary = isUnlimited
+    ? "Unlimited"
+    : notOnPlan
+      ? "Not on your plan"
+      : `${current} of ${limit}`;
 
   const barHeight = {
     sm: "h-1.5",
@@ -46,8 +58,8 @@ export function UsageProgress({
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold">{label}</span>
         <span className="tabular text-sm">
-          {isUnlimited ? (
-            "Unlimited"
+          {!isMetered ? (
+            summary
           ) : (
             <>
               {formatNumber(current)} / {formatNumber(limit)}
@@ -65,10 +77,10 @@ export function UsageProgress({
       <div
         className={cn("w-full bg-muted rounded-sm overflow-hidden", barHeight)}
         role="progressbar"
-        aria-valuenow={isUnlimited ? 100 : current}
+        aria-valuenow={isMetered ? current : percentage}
         aria-valuemin={0}
-        aria-valuemax={isUnlimited ? 100 : limit}
-        aria-label={`${label}: ${isUnlimited ? "Unlimited" : `${current} of ${limit}`}`}
+        aria-valuemax={isMetered ? limit : 100}
+        aria-label={`${label}: ${summary}`}
       >
         <div
           className={cn(
@@ -79,7 +91,7 @@ export function UsageProgress({
         />
       </div>
 
-      {isAtLimit && !isUnlimited && (
+      {isAtLimit && (
         <p className="text-xs text-destructive">
           You have reached your limit. Upgrade to continue.
         </p>

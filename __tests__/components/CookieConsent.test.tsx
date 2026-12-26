@@ -124,4 +124,17 @@ describe("CookieConsent", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  // Seen on a phone: the banner sat on top of the upgrade popup, because both
+  // used z-50. Every popup (UpgradeModal, dialogs, sheets) is on z-50, so the
+  // banner must sit below it.
+  it("sits below popups so it never covers one", () => {
+    vi.mocked(localStorage.getItem).mockReturnValue(null);
+
+    render(<CookieConsent />);
+
+    const banner = screen.getByRole("dialog", { name: "Cookie consent" });
+    const layer = Number(/\bz-(\d+)\b/.exec(banner.className)?.[1]);
+    expect(layer).toBeLessThan(50);
+  });
 });

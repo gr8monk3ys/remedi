@@ -517,7 +517,9 @@ export function SearchComponent({
           />
         )}
 
-      {activeTab === "results" && (
+      {/* While the upgrade popup is open it is the one place the limit is
+          explained; the results box repeated it behind the popup. */}
+      {activeTab === "results" && planLimitReason === null && (
         <div ref={searchResultsRef}>
           <SearchResults
             results={results}
