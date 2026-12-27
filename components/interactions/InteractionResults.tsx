@@ -82,8 +82,8 @@ export function InteractionResults({
           </h3>
           <p className="mt-1 max-w-[62ch]">
             No interactions between {joinNames(results.substancesChecked)} are
-            recorded in our database. This does not guarantee there are no
-            interactions. Always consult your healthcare provider.
+            recorded in our database, which does not hold every interaction.
+            Check with your doctor or pharmacist before taking them together.
           </p>
         </div>
       )}

@@ -192,6 +192,20 @@ describe("SearchResults", () => {
       ).toBeInTheDocument();
     });
 
+    it("explains that search is by medication name when nothing matched", () => {
+      render(
+        <SearchResults
+          {...defaultProps}
+          results={[]}
+          filteredResults={[]}
+          query="turmeric"
+        />,
+      );
+      expect(
+        screen.getByText(/searches by medication name/i),
+      ).toBeInTheDocument();
+    });
+
     it("shows filter-specific empty message when results exist but filters exclude all", () => {
       render(
         <SearchResults

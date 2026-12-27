@@ -100,13 +100,13 @@ export function SearchInput({
           name="query"
           autoComplete="off"
           type="search"
-          aria-label="Search for pharmaceuticals or natural remedies"
+          aria-label="Search for a medication"
           data-search-input
           className="h-16 rounded-lg border-foreground pl-12 pr-28 text-base placeholder:text-muted-foreground sm:pl-14 sm:pr-36 sm:text-xl [&::-webkit-search-cancel-button]:hidden"
           placeholder={
             useAiSearch
               ? "Describe your needs naturally…"
-              : "Search a drug or remedy…"
+              : "Search a medication…"
           }
           value={query}
           onChange={(e) => setQuery(e.target.value)}
