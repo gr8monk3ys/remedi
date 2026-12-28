@@ -5,7 +5,7 @@
  * that quota was exhausted: since 2026-09-13 every error envelope comes back
  * `429 error_usage_exceeded`, so no project in the fleet can report anything.
  * Of the 8,432 error events in the 30 days before that, 3,060 — 36% — carried
- * `environment:development`: laptop runs (`Natalys-MacBook-Pro.local`, urls
+ * `environment:development`: laptop runs (a `.local` hostname, urls
  * like `http://127.0.0.1:4173`) filing into the production quota. Per-DSN rate
  * limits are not available on this plan, so this client-side gate is the only
  * control there is.
