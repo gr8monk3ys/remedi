@@ -60,6 +60,9 @@ export function ExampleResult({ className }: { className?: string }) {
                   <p className="condensed text-2xl font-extrabold leading-tight">
                     {mapping.remedy}
                   </p>
+                  {label && (
+                    <p className="text-sm leading-snug">{label.limit}</p>
+                  )}
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-4 text-sm">
                     {evidence && (
                       <span className="inline-flex items-center gap-1.5">
@@ -71,6 +74,7 @@ export function ExampleResult({ className }: { className?: string }) {
                       {Math.round(mapping.similarityScore * 100)}% relevance
                     </span>
                   </p>
+                  <p className="mt-0.5 text-xs">Source: {mapping.source}</p>
                 </li>
               );
             })}
@@ -84,8 +88,9 @@ export function ExampleResult({ className }: { className?: string }) {
               className="font-bold underline underline-offset-2"
             >
               Check interactions
-            </Link>{" "}
-            before taking anything alongside a medication.
+            </Link>
+            , then ask your pharmacist or doctor, before you take anything with
+            a medication.
           </p>
         </div>
       </div>

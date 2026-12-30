@@ -33,7 +33,9 @@ describe("ReplacementTypeBadge", () => {
       screen.getByLabelText(/never stop or change a prescribed medication/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(/not a replacement for this medication/i),
+      screen.getByLabelText(
+        /not a treatment for the condition this medication treats, and it does not replace it/i,
+      ),
     ).toBeInTheDocument();
   });
 

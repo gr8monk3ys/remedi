@@ -44,9 +44,10 @@ display floor a Remedy Mapping is not shown at all.
 
 **Replacement Type**:
 What a Remedy Mapping is allowed to claim: **Alternative** (shown to people as
-"Similar use": studied or traditionally used for a similar purpose, never
-presented as a replacement for the drug), **Complementary** (may be taken
-alongside), or **Supportive** (neither — offers general support only). The
+"Similar use": studied or traditionally used for a related symptom, never
+presented as a treatment for the drug's condition or a replacement for the
+drug), **Complementary** (may be taken alongside, after asking a doctor or
+pharmacist), or **Supportive** (neither — offers general support only). The
 stored value stays `Alternative`; only the displayed label differs.
 _Avoid_: category, strength, tier
 

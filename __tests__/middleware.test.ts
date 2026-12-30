@@ -16,13 +16,18 @@ vi.mock("@/lib/csrf", () => ({
 }));
 
 // Use vi.hoisted so mockIsPublicRoute is available inside the hoisted vi.mock factory
-const { mockIsPublicRoute } = vi.hoisted(() => ({
+const { mockIsPublicRoute, mockIsSignedInRoute } = vi.hoisted(() => ({
   mockIsPublicRoute: vi.fn(() => true),
+  mockIsSignedInRoute: vi.fn(() => true),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({
   clerkMiddleware: vi.fn((handler: (...args: unknown[]) => unknown) => handler),
-  createRouteMatcher: vi.fn(() => mockIsPublicRoute),
+  // proxy.ts builds two matchers: the public allowlist (which holds the
+  // sign-in page) and the signed-in-only list.
+  createRouteMatcher: vi.fn((patterns: string[]) =>
+    patterns.includes("/sign-in(.*)") ? mockIsPublicRoute : mockIsSignedInRoute,
+  ),
   auth: vi.fn().mockResolvedValue({ userId: null }),
   currentUser: vi.fn().mockResolvedValue(null),
   clerkClient: vi.fn().mockResolvedValue({
@@ -92,6 +97,7 @@ describe("Middleware", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIsPublicRoute.mockReturnValue(true);
+    mockIsSignedInRoute.mockReturnValue(true);
     process.env = { ...originalEnv };
     (process.env as Record<string, string | undefined>).NODE_ENV = "test";
     process.env.MAINTENANCE_MODE = "false";
@@ -476,6 +482,55 @@ describe("Middleware", () => {
       await handler(authObj, req);
 
       expect(authObj.protect).toHaveBeenCalled();
+    });
+
+    it("lets an unknown path through to the 404 page instead of sign-in", async () => {
+      mockIsPublicRoute.mockReturnValue(false);
+      mockIsSignedInRoute.mockReturnValue(false);
+      const authObj = createMockAuthObj();
+      const req = createRequest("/no-such-page");
+
+      const handler = middleware as unknown as (
+        authObj: ReturnType<typeof createMockAuthObj>,
+        req: NextRequest,
+      ) => Promise<NextResponse>;
+      const res = await handler(authObj, req);
+
+      expect(authObj.protect).not.toHaveBeenCalled();
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.headers.get("x-middleware-next")).toBe("1");
+    });
+
+    it("lets an unknown path through in local E2E auth mode too", async () => {
+      process.env.E2E_LOCAL_AUTH = "true";
+      mockIsPublicRoute.mockReturnValue(false);
+      mockIsSignedInRoute.mockReturnValue(false);
+      const authObj = createMockAuthObj();
+      const req = createRequest("/no-such-page");
+
+      const handler = middleware as unknown as (
+        authObj: ReturnType<typeof createMockAuthObj>,
+        req: NextRequest,
+      ) => Promise<NextResponse>;
+      const res = await handler(authObj, req);
+
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("still sends a signed-out visitor on a signed-in page to sign-in in local E2E auth mode", async () => {
+      process.env.E2E_LOCAL_AUTH = "true";
+      mockIsPublicRoute.mockReturnValue(false);
+      mockIsSignedInRoute.mockReturnValue(true);
+      const authObj = createMockAuthObj();
+      const req = createRequest("/dashboard");
+
+      const handler = middleware as unknown as (
+        authObj: ReturnType<typeof createMockAuthObj>,
+        req: NextRequest,
+      ) => Promise<NextResponse>;
+      const res = await handler(authObj, req);
+
+      expect(res.headers.get("location")).toContain("/sign-in");
     });
   });
 

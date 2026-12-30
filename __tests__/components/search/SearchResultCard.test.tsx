@@ -104,7 +104,11 @@ describe("SearchResultCard", () => {
 
   // The caveat used to be a tooltip, which a phone never shows.
   it.each([
-    ["Alternative", "Similar use", "Not a replacement for your medication"],
+    [
+      "Alternative",
+      "Similar use",
+      "Does not treat what your medication treats or replace it",
+    ],
     [
       "Complementary",
       "Complementary",

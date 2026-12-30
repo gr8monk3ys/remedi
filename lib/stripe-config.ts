@@ -128,14 +128,15 @@ export const PLANS = {
   },
   basic: {
     name: "Basic",
-    description: "Personalized health tracking & insights",
+    description:
+      "A remedy journal, a medication cabinet and a full health profile",
     price: 9.99,
     yearlyPrice: 95.9, // 20% off annual (saves $24)
     features: [
       "100 searches per day",
       "10 AI-powered searches per day",
       "Full health profile with conditions & allergies",
-      "20 medications with auto-interaction alerts",
+      "20 medications, with alerts for interactions in our sources (not a complete list)",
       "Personalized search results",
       "Remedy tracking journal with charts",
       "2 AI remedy reports per month",
@@ -151,7 +152,8 @@ export const PLANS = {
   },
   premium: {
     name: "Premium",
-    description: "Unlimited AI-powered health intelligence",
+    description:
+      "More AI: plain-language search, remedy reports and a journal summary. Not medical advice.",
     price: 19.99,
     yearlyPrice: 191.9, // 20% off annual (saves $48)
     // Premium includes all of Basic; the comparison table on /pricing says so
@@ -161,9 +163,8 @@ export const PLANS = {
       "Unlimited searches & favorites",
       "50 AI-powered searches per day",
       "Unlimited medication cabinet",
-      "AI-powered journal insights",
       "Unlimited AI remedy reports",
-      "Premium digest with AI health insights",
+      "Weekly digest with an AI summary of your journal",
       "Compare up to 10 remedies",
       "Priority support",
     ],

@@ -127,19 +127,24 @@ test.describe("Authentication", () => {
   });
 
   test("should redirect to sign in for protected routes", async ({ page }) => {
-    // /dashboard is not a defined route, so it should 404 or redirect
     await page.goto("/dashboard");
     await page.waitForLoadState("domcontentloaded");
 
-    const url = page.url();
-    const hasSignIn = url.includes("/sign-in");
-    const is404 = await page
-      .locator("text=/404|not found/i")
-      .isVisible()
-      .catch(() => false);
+    expect(page.url()).toContain("/sign-in");
+  });
 
-    // Protected route should either redirect to sign-in or show 404
-    expect(hasSignIn || is404).toBeTruthy();
+  test("shows the 404 page, with status 404, for an address that does not exist", async ({
+    page,
+  }) => {
+    // It used to show the sign-in page with status 200: every path the
+    // public allowlist did not name was treated as signed-in-only.
+    const response = await page.goto("/no-such-page-e2e");
+
+    expect(response?.status()).toBe(404);
+    expect(page.url()).not.toContain("/sign-in");
+    await expect(
+      page.getByRole("heading", { name: "Page Not Found" }),
+    ).toBeVisible();
   });
 
   test("should have accessible sign in form", async ({ page }) => {

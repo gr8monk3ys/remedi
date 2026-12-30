@@ -4,8 +4,8 @@
  * It shows what a search returns before anyone has searched, so it must say
  * nothing the catalogue does not. Every value here is copied from the seed
  * data (`prisma/seed-data`): the Omeprazole mappings, their Replacement Types
- * and Similarity Scores, and each Natural Remedy's description and Evidence
- * Level. `__tests__/lib/home-example.test.ts` fails the build if the two
+ * and Similarity Scores, and each Natural Remedy's description, Evidence
+ * Level and one of its references. `__tests__/lib/home-example.test.ts` fails the build if the two
  * drift apart, so edit the seed and this file together or not at all.
  *
  * Omeprazole is the example because it carries one mapping of each
@@ -25,6 +25,8 @@ interface ExampleMapping {
   /** As stored on the Natural Remedy: "Strong", "Moderate", ... */
   evidenceLevel: string;
   description: string;
+  /** First author and year of a reference the seed lists for the remedy. */
+  source: string;
 }
 
 interface ExampleResult {
@@ -44,6 +46,7 @@ export const HOME_EXAMPLE: ExampleResult = {
       evidenceLevel: "Moderate",
       description:
         "Deglycyrrhizinated licorice for digestive comfort without blood pressure effects of regular licorice.",
+      source: "Raveendra KR, et al., 2012",
     },
     {
       remedy: "Zinc Carnosine",
@@ -52,6 +55,7 @@ export const HOME_EXAMPLE: ExampleResult = {
       evidenceLevel: "Moderate",
       description:
         "Chelated zinc compound specifically supporting stomach and intestinal lining health.",
+      source: "Mahmood A, et al., 2007",
     },
     {
       remedy: "Digestive Enzymes",
@@ -60,6 +64,7 @@ export const HOME_EXAMPLE: ExampleResult = {
       evidenceLevel: "Moderate",
       description:
         "Supplemental enzymes supporting breakdown and absorption of proteins, fats, and carbohydrates.",
+      source: "Ianiro G, et al., 2016",
     },
   ],
 };
