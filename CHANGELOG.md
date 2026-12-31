@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.4](https://github.com/gr8monk3ys/remedi/compare/v1.10.3...v1.10.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* 404 for unknown paths, and safer health and pricing claims ([#270](https://github.com/gr8monk3ys/remedi/issues/270)) ([0660c92](https://github.com/gr8monk3ys/remedi/commit/0660c9257da5817861d20316b06a90f5815f80a7))
+
 ## [1.10.3](https://github.com/gr8monk3ys/remedi/compare/v1.10.2...v1.10.3) (2026-12-29)
 
 
