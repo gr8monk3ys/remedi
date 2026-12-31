@@ -16,11 +16,11 @@ export const metadata: Metadata = pageMetadata({ path: "/" });
 const LABELS = [
   {
     type: "Alternative",
-    body: "Studied or traditionally used for a similar purpose. Not a replacement for the drug. The strongest label, and the rarest: most medications never carry it.",
+    body: "Studied or traditionally used for a related symptom. It is not a treatment for the condition the drug treats, and it does not replace the drug. Evidence varies: see the rating and sources. The rarest label: most medications never carry it.",
   },
   {
     type: "Complementary",
-    body: "Sometimes used alongside the drug, never instead of it. Check interactions first.",
+    body: "Some people take it with the drug, never instead of it. Ask your doctor or pharmacist before you combine them, and check interactions first.",
   },
   {
     type: "Supportive",

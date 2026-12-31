@@ -10,7 +10,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PLANS } from "@/lib/stripe-config";
+import { PLAN_LIMITS, PLANS } from "@/lib/stripe-config";
 import { formatPrice } from "@/lib/utils";
 
 vi.mock("@/lib/db", () => ({
@@ -77,7 +77,7 @@ describe("/pricing comparison table", () => {
   };
 
   it.each([
-    "Auto-interaction alerts",
+    "Interaction alerts",
     "Personalized search",
     "Remedy tracking journal",
     "Search history",
@@ -89,5 +89,62 @@ describe("/pricing comparison table", () => {
   it("lists in Premium's card what the table says Premium includes", async () => {
     await renderPricing();
     expect(PLANS.premium.features[0]).toBe("Everything in Basic, plus:");
+  });
+});
+
+/**
+ * What /pricing claims about health, AI and data. Premium was headlined
+ * "Unlimited AI-powered health intelligence" above "50 AI-powered searches
+ * per day"; the table sold "Effectiveness charts" that only plot what the
+ * user logged; "Is my data secure?" was answered "Absolutely."; and nothing
+ * under the plans said to ask a doctor or pharmacist.
+ */
+describe("/pricing claims", () => {
+  const pageText = async (): Promise<string> => {
+    await renderPricing();
+    return document.body.textContent ?? "";
+  };
+
+  it("calls no plan's AI unlimited while its AI searches are capped", () => {
+    for (const [key, plan] of Object.entries(PLANS)) {
+      const limit: number =
+        PLAN_LIMITS[key.toUpperCase() as keyof typeof PLAN_LIMITS]
+          .maxAiSearchesPerDay;
+      if (limit === -1) continue;
+      // Reports really are unlimited on Premium; searches are not.
+      for (const claim of [plan.description, ...plan.features]) {
+        expect(claim, key).not.toMatch(
+          /unlimited ai[- ]powered|unlimited ai search/i,
+        );
+      }
+    }
+  });
+
+  it("tells the reader, under the plans, to keep their doctor and pharmacist", async () => {
+    expect(await pageText()).toContain(
+      "Remedi does not replace your doctor or pharmacist. Never stop or change a medication without asking them.",
+    );
+  });
+
+  it("says interaction alerts are not a complete list", async () => {
+    expect(await pageText()).toMatch(/not a complete list/i);
+  });
+
+  it.each([
+    /effectiveness charts/i,
+    /auto-interaction/i,
+    /health intelligence/i,
+    /AI health insights/i,
+    /Absolutely\./,
+    /industry-standard encryption/i,
+  ])("makes no claim matching %s", async (claim) => {
+    expect(await pageText()).not.toMatch(claim);
+  });
+
+  it("answers the data question with what the app does", async () => {
+    await renderPricing();
+    expect(
+      screen.getByText(/You can delete your account and its data at any time/),
+    ).toBeInTheDocument();
   });
 });

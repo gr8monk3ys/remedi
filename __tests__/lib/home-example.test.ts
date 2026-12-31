@@ -44,6 +44,20 @@ describe("home page example result", () => {
     }
   });
 
+  it("cites, for each remedy, a reference the seed lists for it", () => {
+    for (const example of HOME_EXAMPLE.mappings) {
+      const remedy = allNaturalRemedies.find((r) => r.name === example.remedy);
+      const references = JSON.parse(remedy?.references ?? "[]") as string[];
+      const [author, year] = example.source.split(", et al., ");
+      expect(
+        references.some(
+          (ref) => ref.startsWith(`${author}, et al.`) && ref.includes(year!),
+        ),
+        example.remedy,
+      ).toBe(true);
+    }
+  });
+
   it("shows only mappings a real search would display", () => {
     for (const example of HOME_EXAMPLE.mappings) {
       expect(example.similarityScore).toBeGreaterThanOrEqual(

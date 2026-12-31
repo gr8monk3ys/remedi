@@ -11,9 +11,11 @@ know.
 
 - A **Remedy Mapping** is a scored link from one pharmaceutical to one natural
   remedy. It carries a **Replacement Type**, shown as *Similar use* (studied
-  or traditionally used for a similar purpose; never a replacement for the
-  drug), *Complementary* (sometimes used alongside, never instead), or
-  *Supportive* (general support only).
+  or traditionally used for a related symptom; not a treatment for the
+  condition the drug treats and never a replacement for the drug),
+  *Complementary* (some people take it with the drug, never instead of it,
+  after asking a doctor or pharmacist), or *Supportive* (general support
+  only).
 - Some drugs are **never mapped at all**. Anticoagulants and SSRIs are refused
   outright, because even a supportive suggestion alters risk. A refusal is
   stated as a refusal — it is never presented as "no results found".

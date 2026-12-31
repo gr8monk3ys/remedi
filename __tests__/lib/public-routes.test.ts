@@ -15,7 +15,10 @@ import { describe, it, expect } from "vitest";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { PUBLIC_ROUTE_PATTERNS } from "@/lib/public-routes";
+import {
+  PUBLIC_ROUTE_PATTERNS,
+  SIGNED_IN_ROUTE_PATTERNS,
+} from "@/lib/public-routes";
 
 // Next bundles path-to-regexp without type declarations. Using the same
 // implementation Clerk's createRouteMatcher uses matters here — the whole
@@ -31,6 +34,29 @@ function apiRoutes(dir = "app/api", acc: string[] = []): string[] {
     if (statSync(full).isDirectory()) apiRoutes(full, acc);
     else if (entry === "route.ts") {
       acc.push(full.replace(/^app/, "").replace(/\/route\.ts$/, ""));
+    }
+  }
+  return acc;
+}
+
+/**
+ * Every page path that exists, as a URL a visitor could type: route groups
+ * dropped, dynamic and catch-all segments replaced by a sample value.
+ */
+function pageRoutes(dir = "app", acc: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (entry !== "api") pageRoutes(full, acc);
+    } else if (entry === "page.tsx") {
+      const path = full
+        .replace(/^app/, "")
+        .replace(/\/page\.tsx$/, "")
+        .replace(/\/\([^)]+\)/g, "")
+        .replace(/\[\[\.\.\.[^\]]+\]\]/g, "")
+        .replace(/\[[^\]]+\]/g, "x")
+        .replace(/\/$/, "");
+      acc.push(path || "/");
     }
   }
   return acc;
@@ -109,5 +135,69 @@ describe("public route allowlist", () => {
       (p) => !routes.some((r) => matches(p, r.replace(/\[[^\]]+\]/g, "x"))),
     );
     expect(dead).toEqual([]);
+  });
+});
+
+/**
+ * A wrong or made-up address used to show the sign-in page with status 200:
+ * every path the allowlist did not name went through Clerk's protect(), so
+ * /no-such-page asked a stranger to sign in instead of saying it does not
+ * exist. Now only paths that really need an account are protected, and
+ * anything else reaches Next, which renders app/not-found.tsx with a 404.
+ */
+describe("signed-in-only routes", () => {
+  const matchesAny = (patterns: readonly string[], path: string): boolean =>
+    patterns.some((p) => matches(p, path));
+
+  it.each([
+    "/dashboard",
+    "/dashboard/journal",
+    "/dashboard/journal/x",
+    "/dashboard/reports/x",
+    "/admin",
+    "/admin/users",
+    "/billing",
+    "/user-profile",
+    "/user-profile/security",
+    "/api/journal",
+    "/api/health-profile",
+    "/api/admin/users/x",
+  ])("still sends %s to sign-in", (route) => {
+    expect(matchesAny(SIGNED_IN_ROUTE_PATTERNS, route)).toBe(true);
+    expect(matchesAny(PUBLIC_ROUTE_PATTERNS, route)).toBe(false);
+  });
+
+  it.each([
+    "/no-such-page",
+    "/this/does/not/exist",
+    "/dashboardx",
+    "/adminx",
+    "/billing-old",
+    "/remedies",
+  ])("lets the unknown path %s through to the 404 page", (route) => {
+    expect(matchesAny(SIGNED_IN_ROUTE_PATTERNS, route)).toBe(false);
+    expect(matchesAny(PUBLIC_ROUTE_PATTERNS, route)).toBe(false);
+  });
+
+  it("names every page as either public or signed-in-only", () => {
+    // A new page missing from both lists would be served without the
+    // middleware's sign-in check. It must be listed on purpose.
+    const unlisted = pageRoutes().filter(
+      (route) =>
+        !matchesAny(PUBLIC_ROUTE_PATTERNS, route) &&
+        !matchesAny(SIGNED_IN_ROUTE_PATTERNS, route),
+    );
+    expect(unlisted).toEqual([]);
+  });
+
+  it("protects every API route the allowlist does not open", () => {
+    const unprotected = apiRoutes()
+      .map((r) => r.replace(/\[[^\]]+\]/g, "x"))
+      .filter(
+        (route) =>
+          !matchesAny(PUBLIC_ROUTE_PATTERNS, route) &&
+          !matchesAny(SIGNED_IN_ROUTE_PATTERNS, route),
+      );
+    expect(unprotected).toEqual([]);
   });
 });

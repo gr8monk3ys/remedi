@@ -70,3 +70,28 @@ export const PUBLIC_ROUTE_PATTERNS = [
   // must not intercept them or the secret check is never reached.
   "/api/cron/(.*)",
 ] as const;
+
+/**
+ * Routes that need an account. A signed-out request to one of these is sent
+ * to sign-in (pages) or refused (API).
+ *
+ * A path on neither list is one the app does not have. It used to be treated
+ * as signed-in-only, so a wrong or made-up address showed the sign-in page
+ * with status 200 instead of the 404 page. Now proxy.ts lets it through and
+ * Next renders app/not-found.tsx. The tests alongside this file fail when a
+ * page is on neither list, so a new page cannot skip the check by omission.
+ *
+ * Every API route stays here: an unknown API path still answers 401, as it
+ * always has, rather than reaching a route handler without the check.
+ */
+export const SIGNED_IN_ROUTE_PATTERNS = [
+  "/dashboard",
+  "/dashboard/(.*)",
+  "/admin",
+  "/admin/(.*)",
+  "/billing",
+  "/billing/(.*)",
+  "/user-profile",
+  "/user-profile/(.*)",
+  "/api/(.*)",
+] as const;

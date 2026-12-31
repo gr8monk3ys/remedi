@@ -13,13 +13,21 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { csrfMiddleware, generateCSRFToken, setCSRFCookie } from "@/lib/csrf";
 import { clerkFrontendOrigin, sentryIngestOrigin } from "@/lib/csp-origins";
-import { PUBLIC_ROUTE_PATTERNS } from "@/lib/public-routes";
+import {
+  PUBLIC_ROUTE_PATTERNS,
+  SIGNED_IN_ROUTE_PATTERNS,
+} from "@/lib/public-routes";
 
 /**
  * Routes that are publicly accessible without authentication.
- * All other routes will require the user to be signed in.
  */
 const isPublicRoute = createRouteMatcher([...PUBLIC_ROUTE_PATTERNS]);
+
+/**
+ * Routes that need an account. A path on neither list does not exist, so it
+ * goes through to Next's 404 page instead of to sign-in.
+ */
+const isSignedInRoute = createRouteMatcher([...SIGNED_IN_ROUTE_PATTERNS]);
 
 /**
  * User agents to block (scrapers, bots)
@@ -217,8 +225,9 @@ export default clerkMiddleware(async (authObj, req: NextRequest) => {
     return NextResponse.redirect(url);
   }
 
-  // Protect non-public routes with Clerk
-  if (!isPublicRoute(req)) {
+  // Protect signed-in-only routes with Clerk. Unknown paths fall through to
+  // the 404 page.
+  if (!isPublicRoute(req) && isSignedInRoute(req)) {
     if (e2eLocalAuthEnabled) {
       if (!isE2EAuthenticated(req)) {
         if (pathname.startsWith("/api/")) {

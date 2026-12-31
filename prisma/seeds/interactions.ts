@@ -40,7 +40,7 @@ export const drugInteractions: InteractionSeedData[] = [
     evidence: "established",
     sources: [
       "NIH National Center for Complementary and Integrative Health: St. John's Wort and Depression",
-      "Lantz MS, et al. St. John's Wort and antidepressant drug interactions. J Geriatr Psychiatry Neurol. 1999;12(1):7-10.",
+      "Lantz MS, et al. St. John's wort and antidepressant drug interactions in the elderly. J Geriatr Psychiatry Neurol. 1999;12(1):7-10. PMID: 10447148. doi:10.1177/089198879901200103",
       "FDA Public Health Advisory: Risk of Drug Interactions with St. John's Wort, 2000",
     ],
   },
@@ -58,8 +58,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Use additional or alternative contraceptive methods while taking St. John's Wort and for at least one menstrual cycle after discontinuation. Consider non-hormonal contraception alternatives.",
     evidence: "established",
     sources: [
-      "Hall SD, et al. The interaction between St John's Wort and an oral contraceptive. Clin Pharmacol Ther. 2003;74(6):525-35.",
-      "Murphy PA, et al. Interaction of St. John's Wort with oral contraceptives. J Midwifery Womens Health. 2005;50(3):e9-13.",
+      "Hall SD, et al. The interaction between St John's Wort and an oral contraceptive. Clin Pharmacol Ther. 2003;74(6):525-35. PMID: 14663455. doi:10.1016/j.clpt.2003.08.009",
+      "Murphy PA, et al. Interaction of St. John's Wort with oral contraceptives: effects on the pharmacokinetics of norethindrone and ethinyl estradiol, ovarian activity and breakthrough bleeding. Contraception. 2005;71(6):402-8. PMID: 15914127. doi:10.1016/j.contraception.2004.11.004",
     ],
   },
   {
@@ -76,7 +76,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Do not combine St. John's Wort with warfarin. If a patient has been taking both, monitor INR closely when discontinuing St. John's Wort, as warfarin levels will rise. Dose adjustments will be needed.",
     evidence: "established",
     sources: [
-      "Jiang X, et al. Effect of St John's Wort and ginseng on the pharmacokinetics and pharmacodynamics of warfarin. Br J Clin Pharmacol. 2004;57(5):592-9.",
+      "Jiang X, et al. Effect of St John's wort and ginseng on the pharmacokinetics and pharmacodynamics of warfarin in healthy subjects. Br J Clin Pharmacol. 2004;57(5):592-9. PMID: 15089812. doi:10.1111/j.1365-2125.2003.02051.x",
       "FDA MedWatch Safety Alert: St. John's Wort",
     ],
   },
@@ -94,8 +94,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "This combination is absolutely contraindicated. Transplant patients must be explicitly warned never to take St. John's Wort. Any herbal supplement use should be discussed with the transplant team.",
     evidence: "established",
     sources: [
-      "Ruschitzka F, et al. Acute heart transplant rejection due to Saint John's Wort. Lancet. 2000;355(9203):548-9.",
-      "Barone GW, et al. Drug interaction between St. John's Wort and cyclosporine. Ann Pharmacother. 2000;34(9):1013-6.",
+      "Ruschitzka F, et al. Acute heart transplant rejection due to Saint John's Wort. Lancet. 2000;355(9203):548-9. PMID: 10683008. doi:10.1016/S0140-6736(99)05467-7",
+      "Barone GW, et al. Drug interaction between St. John's Wort and cyclosporine. Ann Pharmacother. 2000;34(9):1013-6. PMID: 10981246. doi:10.1345/aph.10088",
     ],
   },
   {
@@ -112,7 +112,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "This combination is contraindicated. Patients on antiretroviral therapy must avoid St. John's Wort entirely. HIV treatment teams should screen for herbal supplement use at every visit.",
     evidence: "established",
     sources: [
-      "Piscitelli SC, et al. Indinavir concentrations and St John's Wort. Lancet. 2000;355(9203):547-8.",
+      "Piscitelli SC, et al. Indinavir concentrations and St John's Wort. Lancet. 2000;355(9203):547-8. PMID: 10683007. doi:10.1016/S0140-6736(99)05712-8",
       "FDA Public Health Advisory: St. John's Wort and Indinavir, February 2000",
     ],
   },
@@ -132,8 +132,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid concurrent use. If ginkgo is being used, monitor INR more frequently and watch for signs of bleeding (unusual bruising, blood in urine or stool, prolonged bleeding from cuts). Discontinue ginkgo at least 36 hours before surgery.",
     evidence: "established",
     sources: [
-      "Bent S, et al. Safety and efficacy of citrus aurantium for weight loss. Am J Cardiol. 2004;94(10):1359-61.",
-      "Rosenblatt M, Mindel J. Spontaneous hyphema associated with ingestion of Ginkgo biloba extract. N Engl J Med. 1997;336(15):1108.",
+      "Vaes LP, Chyka PA. Interactions of warfarin with garlic, ginger, ginkgo, or ginseng: nature of the evidence. Ann Pharmacother. 2000;34(12):1478-82. PMID: 11144706. doi:10.1345/aph.10031",
+      "Rosenblatt M, Mindel J. Spontaneous hyphema associated with ingestion of Ginkgo biloba extract. N Engl J Med. 1997;336(15):1108. PMID: 9091822. doi:10.1056/NEJM199704103361518",
       "NIH NCCIH: Ginkgo Biloba Fact Sheet",
     ],
   },
@@ -151,8 +151,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Use caution when combining these substances. Monitor for signs of increased bleeding. Inform your healthcare provider if you use ginkgo while on aspirin therapy. Discontinue ginkgo before any surgical procedures.",
     evidence: "established",
     sources: [
-      "Rosenblatt M, Mindel J. Spontaneous hyphema associated with ingestion of Ginkgo biloba extract. N Engl J Med. 1997;336(15):1108.",
-      "Bone KM. Potential interaction of Ginkgo biloba leaf with antiplatelet or anticoagulant drugs. Thromb Haemost. 2008;100(4):634-40.",
+      "Rosenblatt M, Mindel J. Spontaneous hyphema associated with ingestion of Ginkgo biloba extract. N Engl J Med. 1997;336(15):1108. PMID: 9091822. doi:10.1056/NEJM199704103361518",
+      "Bone KM. Potential interaction of Ginkgo biloba leaf with antiplatelet or anticoagulant drugs: what is the evidence? Mol Nutr Food Res. 2008;52(7):764-71. PMID: 18214851. doi:10.1002/mnfr.200700098",
     ],
   },
   {
@@ -169,8 +169,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Patients with epilepsy or seizure disorders should avoid ginkgo biloba. If used, monitor anticonvulsant blood levels and seizure control closely. Report any changes in seizure frequency to your healthcare provider immediately.",
     evidence: "case_report",
     sources: [
-      "Granger AS. Ginkgo biloba precipitating epileptic seizures. Age Ageing. 2001;30(6):523-5.",
-      "Kupiec T, Raj V. Fatal seizures due to potential herb-drug interactions with Ginkgo biloba. J Anal Toxicol. 2005;29(7):755-8.",
+      "Granger AS. Ginkgo biloba precipitating epileptic seizures. Age Ageing. 2001;30(6):523-5. PMID: 11742783. doi:10.1093/ageing/30.6.523",
+      "Kupiec T, Raj V. Fatal seizures due to potential herb-drug interactions with Ginkgo biloba. J Anal Toxicol. 2005;29(7):755-8. PMID: 16419414. doi:10.1093/jat/29.7.755",
     ],
   },
 
@@ -189,8 +189,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Inform your healthcare provider about garlic supplement use while on warfarin. Monitor INR more frequently when starting or stopping garlic supplements. Culinary amounts of garlic are generally safe but avoid concentrated supplements.",
     evidence: "established",
     sources: [
-      "Scharbert G, et al. Garlic at dietary doses does not impair platelet function. Anesth Analg. 2007;105(5):1214-8.",
-      "Macan H, et al. Aged Garlic Extract May Be Safe for Patients on Warfarin Therapy. J Nutr. 2006;136(3):793S-795S.",
+      "Scharbert G, et al. Garlic at dietary doses does not impair platelet function. Anesth Analg. 2007;105(5):1214-8. PMID: 17959943. doi:10.1213/01.ane.0000287253.92211.06",
+      "Macan H, et al. Aged Garlic Extract May Be Safe for Patients on Warfarin Therapy. J Nutr. 2006;136(3 Suppl):793S-795S. PMID: 16484565. doi:10.1093/jn/136.3.793S",
       "NIH NCCIH: Garlic Fact Sheet",
     ],
   },
@@ -208,7 +208,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid garlic supplements while taking saquinavir or other HIV protease inhibitors. Culinary garlic in food is unlikely to cause significant interactions. Discuss all supplement use with your HIV care team.",
     evidence: "established",
     sources: [
-      "Piscitelli SC, et al. The effect of garlic supplements on the pharmacokinetics of saquinavir. Clin Infect Dis. 2002;34(2):234-8.",
+      "Piscitelli SC, et al. The effect of garlic supplements on the pharmacokinetics of saquinavir. Clin Infect Dis. 2002;34(2):234-8. PMID: 11740713. doi:10.1086/324351",
     ],
   },
 
@@ -227,9 +227,9 @@ export const drugInteractions: InteractionSeedData[] = [
       "Use caution combining turmeric/curcumin supplements with warfarin. Monitor INR closely. Culinary amounts of turmeric in food are generally considered safe. Consult your healthcare provider before using curcumin supplements while on anticoagulant therapy.",
     evidence: "case_report",
     sources: [
-      "Shin HW, et al. Effect of curcumin on the pharmacokinetics of warfarin in a rabbit model. Korean J Physiol Pharmacol. 2012;16(2):131-5.",
+      "Daveluy A, et al. Probable interaction between an oral vitamin K antagonist and turmeric (Curcuma longa). Therapie. 2014;69(6):519-20. PMID: 25230280. doi:10.2515/therapie/2014062",
       "NIH NCCIH: Turmeric Fact Sheet",
-      "Antithrombotic effect of turmeric. Thromb Res. 1985;40(3):413-7.",
+      "Srivastava R, et al. Anti-thrombotic effect of curcumin. Thromb Res. 1985;40(3):413-7. PMID: 4082116. doi:10.1016/0049-3848(85)90276-2",
     ],
   },
   {
@@ -246,8 +246,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor blood glucose levels closely if using turmeric/curcumin supplements alongside diabetes medications. Watch for symptoms of hypoglycemia (dizziness, sweating, confusion, shakiness). Dose adjustments of diabetes medication may be necessary.",
     evidence: "theoretical",
     sources: [
-      "Zhang DW, et al. Curcumin and diabetes: a systematic review. Evid Based Complement Alternat Med. 2013;2013:636053.",
-      "Chuengsamarn S, et al. Curcumin extract for prevention of type 2 diabetes. Diabetes Care. 2012;35(11):2121-7.",
+      "Zhang DW, et al. Curcumin and diabetes: a systematic review. Evid Based Complement Alternat Med. 2013;2013:636053. PMID: 24348712. doi:10.1155/2013/636053",
+      "Chuengsamarn S, et al. Curcumin extract for prevention of type 2 diabetes. Diabetes Care. 2012;35(11):2121-7. PMID: 22773702. doi:10.2337/dc12-0116",
     ],
   },
 
@@ -266,9 +266,9 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid combining valerian with benzodiazepines without medical supervision. If used together, reduce doses of one or both substances. Do not drive or operate heavy machinery. Be especially cautious in elderly patients who are more sensitive to sedative effects.",
     evidence: "established",
     sources: [
-      "Gutierrez S, et al. Assessing subjective and psychomotor effects of the herbal medication valerian with an alcohol-like hangover. Hum Psychopharmacol. 2004;19(1):55-60.",
+      "Gutierrez S, et al. Assessing subjective and psychomotor effects of the herbal medication valerian in healthy volunteers. Pharmacol Biochem Behav. 2004;78(1):57-64. PMID: 15159134. doi:10.1016/j.pbb.2004.02.011",
       "NIH NCCIH: Valerian Fact Sheet",
-      "Yuan CS, et al. The gamma-aminobutyric acidergic effects of valerian and valerenic acid on rat brainstem neuronal activity. Anesth Analg. 2004;98(2):353-8.",
+      "Yuan CS, et al. The gamma-aminobutyric acidergic effects of valerian and valerenic acid on rat brainstem neuronal activity. Anesth Analg. 2004;98(2):353-8. PMID: 14742369. doi:10.1213/01.ANE.0000096189.70405.A5",
     ],
   },
   {
@@ -285,8 +285,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Do not combine valerian with barbiturates. This combination may cause life-threatening respiratory depression, especially in higher doses. Seek medical guidance for alternative sleep aids if on barbiturate therapy.",
     evidence: "theoretical",
     sources: [
-      "Spinella M. The importance of pharmacological synergy in psychoactive herbal medicines. Altern Med Rev. 2002;7(2):130-7.",
-      "Hendriks H, et al. Central nervous depressant activity of valerenic acid in the mouse. Planta Med. 1985;51(1):28-31.",
+      "Spinella M. The importance of pharmacological synergy in psychoactive herbal medicines. Altern Med Rev. 2002;7(2):130-7. PMID: 11991792.",
+      "Hendriks H, et al. Central nervous depressant activity of valerenic acid in the mouse. Planta Med. 1985;51(1):28-31. PMID: 4011750.",
     ],
   },
 
@@ -305,9 +305,9 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid kava entirely if taking any hepatotoxic medications. Do not use kava if you have a history of liver disease. Monitor liver function tests if kava use is suspected. Seek immediate medical attention for symptoms of liver injury (jaundice, dark urine, fatigue, abdominal pain).",
     evidence: "established",
     sources: [
-      "Teschke R, et al. Kava hepatotoxicity: a clinical review. Ann Hepatol. 2010;9(3):251-65.",
+      "Teschke R, et al. Kava hepatotoxicity: a clinical review. Ann Hepatol. 2010;9(3):251-65. PMID: 20720265.",
       "FDA Consumer Advisory: Kava-Containing Dietary Supplements May Be Associated With Severe Liver Injury, 2002",
-      "Clouatre DL. Kava kava: examining new reports of toxicity. Toxicol Lett. 2004;150(1):85-96.",
+      "Clouatre DL. Kava kava: examining new reports of toxicity. Toxicol Lett. 2004;150(1):85-96. PMID: 15068826. doi:10.1016/j.toxlet.2003.07.005",
     ],
   },
   {
@@ -324,7 +324,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Patients with Parkinson's disease should avoid kava. If Parkinsonian symptoms worsen while using any herbal supplement, discontinue immediately and consult your neurologist.",
     evidence: "case_report",
     sources: [
-      "Schelosky L, et al. Kava and dopamine antagonism. J Neurol Neurosurg Psychiatry. 1995;58(5):639-40.",
+      "Schelosky L, et al. Kava and dopamine antagonism. J Neurol Neurosurg Psychiatry. 1995;58(5):639-40. PMID: 7745421. doi:10.1136/jnnp.58.5.639",
     ],
   },
 
@@ -344,9 +344,9 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid echinacea if you are taking immunosuppressant medications or have an autoimmune disease (lupus, rheumatoid arthritis, multiple sclerosis). Transplant patients must not use echinacea. Discuss immune-modulating supplements with your healthcare team.",
     evidence: "theoretical",
     sources: [
-      "Lee AN, Werth VP. Activation of autoimmunity following use of immunostimulatory herbal supplements. Arch Dermatol. 2004;140(6):723-7.",
+      "Lee AN, Werth VP. Activation of autoimmunity following use of immunostimulatory herbal supplements. Arch Dermatol. 2004;140(6):723-7. PMID: 15210464. doi:10.1001/archderm.140.6.723",
       "NIH NCCIH: Echinacea Fact Sheet",
-      "Block KI, Mead MN. Immune system effects of echinacea, ginseng, and astragalus. Integr Cancer Ther. 2003;2(3):247-67.",
+      "Block KI, Mead MN. Immune system effects of echinacea, ginseng, and astragalus: a review. Integr Cancer Ther. 2003;2(3):247-67. PMID: 15035888. doi:10.1177/1534735403256419",
     ],
   },
 
@@ -365,8 +365,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor blood glucose levels carefully when using ginseng with diabetes medications. Be alert for symptoms of hypoglycemia. Consider reducing ginseng dose or adjusting diabetes medication under medical supervision. Keep a glucose source readily available.",
     evidence: "established",
     sources: [
-      "Vuksan V, et al. American ginseng (Panax quinquefolius L) reduces postprandial glycemia in nondiabetic subjects and subjects with type 2 diabetes mellitus. Arch Intern Med. 2000;160(7):1009-13.",
-      "Shishtar E, et al. The effect of ginseng (Panax spp.) on glycemic control: a systematic review. PLoS One. 2014;9(9):e107391.",
+      "Vuksan V, et al. American ginseng (Panax quinquefolius L) reduces postprandial glycemia in nondiabetic subjects and subjects with type 2 diabetes mellitus. Arch Intern Med. 2000;160(7):1009-13. PMID: 10761967. doi:10.1001/archinte.160.7.1009",
+      "Shishtar E, et al. The effect of ginseng (the genus panax) on glycemic control: a systematic review and meta-analysis of randomized controlled clinical trials. PLoS One. 2014;9(9):e107391. PMID: 25265315. doi:10.1371/journal.pone.0107391",
     ],
   },
   {
@@ -383,8 +383,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor INR closely if using ginseng while on warfarin. Be consistent with ginseng use to maintain stable anticoagulation levels. Report any changes in supplement use to your healthcare provider.",
     evidence: "case_report",
     sources: [
-      "Jiang X, et al. Effect of St John's Wort and ginseng on the pharmacokinetics and pharmacodynamics of warfarin. Br J Clin Pharmacol. 2004;57(5):592-9.",
-      "Yuan CS, et al. Brief communication: American ginseng reduces warfarin's effect in healthy patients. Ann Intern Med. 2004;141(1):23-7.",
+      "Jiang X, et al. Effect of St John's wort and ginseng on the pharmacokinetics and pharmacodynamics of warfarin in healthy subjects. Br J Clin Pharmacol. 2004;57(5):592-9. PMID: 15089812. doi:10.1111/j.1365-2125.2003.02051.x",
+      "Yuan CS, et al. Brief communication: American ginseng reduces warfarin's effect in healthy patients. Ann Intern Med. 2004;141(1):23-7. PMID: 15238367. doi:10.7326/0003-4819-141-1-200407060-00011",
     ],
   },
   {
@@ -401,8 +401,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid ginseng while taking MAOIs. If symptoms of excessive CNS stimulation occur (headache, insomnia, tremor, irritability), discontinue ginseng and consult your healthcare provider.",
     evidence: "case_report",
     sources: [
-      "Shader RI, Greenblatt DJ. Phenelzine and the dream machine-ramblings and reflections. J Clin Psychopharmacol. 1985;5(2):65-7.",
-      "Jones BD, Runikis AM. Interaction of ginseng with phenelzine. J Clin Psychopharmacol. 1987;7(3):201-2.",
+      "Shader RI, Greenblatt DJ. Phenelzine and the dream machine--ramblings and reflections. J Clin Psychopharmacol. 1985;5(2):65. PMID: 3988971.",
+      "Jones BD, Runikis AM. Interaction of ginseng with phenelzine. J Clin Psychopharmacol. 1987;7(3):201-2. PMID: 3597812. doi:10.1097/00004714-198706000-00030",
     ],
   },
 
@@ -421,8 +421,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "At standard supplemental doses (up to 3g/day), fish oil is generally considered safe with anticoagulants. At higher doses (>3g/day), monitor for increased bleeding tendency. Inform your healthcare provider about fish oil supplementation and monitor INR as usual.",
     evidence: "established",
     sources: [
-      "Bays HE. Safety considerations with omega-3 fatty acid therapy. Am J Cardiol. 2007;99(6A):35C-43C.",
-      "Harris WS. Expert opinion: omega-3 fatty acids and bleeding-cause for concern? Am J Cardiol. 2007;99(6A):44C-46C.",
+      "Bays HE. Safety considerations with omega-3 fatty acid therapy. Am J Cardiol. 2007;99(6A):35C-43C. PMID: 17368277. doi:10.1016/j.amjcard.2006.11.020",
+      "Harris WS. Expert opinion: omega-3 fatty acids and bleeding-cause for concern? Am J Cardiol. 2007;99(6A):44C-46C. PMID: 17368278. doi:10.1016/j.amjcard.2006.11.021",
       "NIH Office of Dietary Supplements: Omega-3 Fatty Acids Fact Sheet",
     ],
   },
@@ -440,7 +440,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor blood pressure regularly when combining fish oil with antihypertensive medications. Report symptoms of low blood pressure (dizziness, lightheadedness, fainting) to your healthcare provider. Dose adjustments of blood pressure medication may be needed.",
     evidence: "established",
     sources: [
-      "Miller PE, et al. Long-chain omega-3 fatty acids eicosapentaenoic acid and docosahexaenoic acid and blood pressure: a meta-analysis. Am J Hypertens. 2014;27(7):885-96.",
+      "Miller PE, et al. Long-chain omega-3 fatty acids eicosapentaenoic acid and docosahexaenoic acid and blood pressure: a meta-analysis of randomized controlled trials. Am J Hypertens. 2014;27(7):885-96. PMID: 24610882. doi:10.1093/ajh/hpu024",
     ],
   },
 
@@ -460,8 +460,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor blood pressure when adding melatonin to beta-blocker therapy. Start with low doses of melatonin (0.5-1mg). Melatonin may actually help improve sleep quality in patients experiencing beta-blocker-related insomnia.",
     evidence: "established",
     sources: [
-      "Scheer FAJL, et al. Daily nighttime melatonin reduces blood pressure in male patients with essential hypertension. Hypertension. 2004;43(2):192-7.",
-      "Stoschitzky K, et al. Influence of beta-blockers on melatonin release. Eur J Clin Pharmacol. 1999;55(2):111-5.",
+      "Scheer FAJL, et al. Daily nighttime melatonin reduces blood pressure in male patients with essential hypertension. Hypertension. 2004;43(2):192-7. PMID: 14732734. doi:10.1161/01.HYP.0000113293.15186.3b",
+      "Stoschitzky K, et al. Influence of beta-blockers on melatonin release. Eur J Clin Pharmacol. 1999;55(2):111-5. PMID: 10335905. doi:10.1007/s002280050604",
     ],
   },
   {
@@ -478,7 +478,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Consult your healthcare provider before combining melatonin with prescription sleep aids. If used together, start with the lowest effective dose of each. Avoid driving or operating machinery. Use extra caution in elderly patients.",
     evidence: "theoretical",
     sources: [
-      "Herxheimer A, Petrie KJ. Melatonin for the prevention and treatment of jet lag. Cochrane Database Syst Rev. 2002;(2):CD001520.",
+      "Herxheimer A, Petrie KJ. Melatonin for the prevention and treatment of jet lag. Cochrane Database Syst Rev. 2002;(2):CD001520. PMID: 12076414. doi:10.1002/14651858.CD001520",
       "NIH NCCIH: Melatonin: What You Need To Know",
     ],
   },
@@ -496,8 +496,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid melatonin if taking immunosuppressant medications or after organ transplantation. Patients with autoimmune diseases should consult their healthcare provider before using melatonin.",
     evidence: "theoretical",
     sources: [
-      "Carrillo-Vico A, et al. Melatonin: buffering the immune system. Int J Mol Sci. 2013;14(4):8638-83.",
-      "Miller SC, et al. The role of melatonin in immuno-enhancement. Int J Exp Pathol. 2006;87(2):81-7.",
+      "Carrillo-Vico A, et al. Melatonin: buffering the immune system. Int J Mol Sci. 2013;14(4):8638-83. PMID: 23609496. doi:10.3390/ijms14048638",
+      "Miller SC, et al. The role of melatonin in immuno-enhancement: potential application in cancer. Int J Exp Pathol. 2006;87(2):81-7. PMID: 16623752. doi:10.1111/j.0959-9673.2006.00474.x",
     ],
   },
 
@@ -516,8 +516,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Separate the administration of calcium supplements and levothyroxine by at least 4 hours. Take levothyroxine on an empty stomach first thing in the morning, and calcium supplements later in the day. Monitor TSH levels periodically.",
     evidence: "established",
     sources: [
-      "Singh N, et al. Effect of calcium carbonate on the absorption of levothyroxine. JAMA. 2000;283(21):2822-5.",
-      "Mazokopakis EE, et al. Effects of 12 months treatment with L-selenomethionine on serum anti-TPO levels. Thyroid. 2007;17(7):609-12.",
+      "Singh N, et al. Effect of calcium carbonate on the absorption of levothyroxine. JAMA. 2000;283(21):2822-5. PMID: 10838651. doi:10.1001/jama.283.21.2822",
+      "Zamfirescu I, Carlson HE. Absorption of levothyroxine when coadministered with various calcium formulations. Thyroid. 2011;21(5):483-6. PMID: 21595516. doi:10.1089/thy.2010.0296",
     ],
   },
   {
@@ -534,7 +534,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Take bisphosphonates on an empty stomach with plain water at least 30-60 minutes before any food, supplements, or other medications including calcium. Never take calcium supplements at the same time as bisphosphonates.",
     evidence: "established",
     sources: [
-      "Gertz BJ, et al. Studies of the oral bioavailability of alendronate. Clin Pharmacol Ther. 1995;58(3):288-98.",
+      "Gertz BJ, et al. Studies of the oral bioavailability of alendronate. Clin Pharmacol Ther. 1995;58(3):288-98. PMID: 7554702. doi:10.1016/0009-9236(95)90245-7",
       "Drugs.com: Alendronate Drug Interactions",
     ],
   },
@@ -552,8 +552,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Separate calcium supplements from tetracycline antibiotics by at least 2 hours (take tetracycline 1 hour before or 2 hours after calcium). Dairy products are also high in calcium and should similarly be separated from tetracycline use.",
     evidence: "established",
     sources: [
-      "Leyden JJ. Absorption of minocycline hydrochloride and tetracycline hydrochloride. J Am Acad Dermatol. 1985;12(2 Pt 1):308-12.",
-      "Jung H, et al. Influence of calcium on the bioavailability of doxycycline. Biopharm Drug Dispos. 1997;18(5):415-24.",
+      "Leyden JJ. Absorption of minocycline hydrochloride and tetracycline hydrochloride. Effect of food, milk, and iron. J Am Acad Dermatol. 1985;12(2 Pt 1):308-12. PMID: 3838321. doi:10.1016/s0190-9622(85)80041-4",
+      "Neuvonen PJ. Interactions with the absorption of tetracyclines. Drugs. 1976;11(1):45-54. PMID: 946598. doi:10.2165/00003495-197611010-00004",
     ],
   },
 
@@ -572,8 +572,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Separate iron supplements from fluoroquinolone antibiotics by at least 2 hours before or 6 hours after the antibiotic dose. Complete the full course of antibiotics as prescribed and discuss timing with your pharmacist.",
     evidence: "established",
     sources: [
-      "Polk RE. Drug-drug interactions with ciprofloxacin and other fluoroquinolones. Am J Med. 1989;87(5A):76S-81S.",
-      "Kara M, et al. Clinical significance of the interaction between ciprofloxacin and ferrous sulfate. Ann Pharmacother. 1991;25(11):1193-5.",
+      "Polk RE. Drug-drug interactions with ciprofloxacin and other fluoroquinolones. Am J Med. 1989;87(5A):76S-81S. PMID: 2686430. doi:10.1016/0002-9343(89)90028-4",
+      "Kara M, et al. Clinical and chemical interactions between iron preparations and ciprofloxacin. Br J Clin Pharmacol. 1991;31(3):257-61. PMID: 2054264. doi:10.1111/j.1365-2125.1991.tb05526.x",
     ],
   },
   {
@@ -590,7 +590,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Separate iron supplements from levothyroxine by at least 4 hours. Take levothyroxine first thing in the morning on an empty stomach, and iron supplements in the afternoon or evening. Monitor TSH levels when starting or stopping iron supplements.",
     evidence: "established",
     sources: [
-      "Campbell NR, et al. Ferrous sulfate reduces thyroxine efficacy in patients with hypothyroidism. Ann Intern Med. 1992;117(12):1010-3.",
+      "Campbell NR, et al. Ferrous sulfate reduces thyroxine efficacy in patients with hypothyroidism. Ann Intern Med. 1992;117(12):1010-3. PMID: 1443969. doi:10.7326/0003-4819-117-12-1010",
     ],
   },
 
@@ -609,8 +609,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Take fluoroquinolone antibiotics at least 2 hours before or 6 hours after magnesium supplements. Do not take them at the same time. This applies to all forms of magnesium supplements including magnesium oxide, citrate, and glycinate.",
     evidence: "established",
     sources: [
-      "Shiba K, et al. Interactions of ciprofloxacin with antacids and some metals. Chemotherapy. 1992;40(Suppl 3):78-84.",
-      "Nix DE, et al. Effects of aluminum and magnesium antacids and ranitidine on the absorption of ciprofloxacin. Clin Pharmacol Ther. 1989;46(6):700-5.",
+      "Lomaestro BM, Bailie GR. Absorption interactions with fluoroquinolones. 1995 update. Drug Saf. 1995;12(5):314-33. PMID: 7669261. doi:10.2165/00002018-199512050-00004",
+      "Nix DE, et al. Effects of aluminum and magnesium antacids and ranitidine on the absorption of ciprofloxacin. Clin Pharmacol Ther. 1989;46(6):700-5. PMID: 2598571. doi:10.1038/clpt.1989.207",
     ],
   },
   {
@@ -627,7 +627,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Take bisphosphonates on an empty stomach with plain water at least 30-60 minutes before any food, beverages, or supplements including magnesium. Never take magnesium supplements at the same time as bisphosphonates.",
     evidence: "established",
     sources: [
-      "Gertz BJ, et al. Studies of the oral bioavailability of alendronate. Clin Pharmacol Ther. 1995;58(3):288-98.",
+      "Gertz BJ, et al. Studies of the oral bioavailability of alendronate. Clin Pharmacol Ther. 1995;58(3):288-98. PMID: 7554702. doi:10.1016/0009-9236(95)90245-7",
     ],
   },
 
@@ -646,8 +646,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "If consuming green tea while on warfarin, maintain consistent daily intake rather than varying amounts. Avoid concentrated green tea extract supplements. Inform your healthcare provider about green tea consumption and monitor INR regularly.",
     evidence: "case_report",
     sources: [
-      "Taylor JR, Wilt VM. Probable antagonism of warfarin by green tea. Ann Pharmacother. 1999;33(4):426-8.",
-      "Booth SL, et al. Dietary vitamin K1 and stability of oral anticoagulation. Thromb Haemost. 2004;92(5):1018-24.",
+      "Taylor JR, Wilt VM. Probable antagonism of warfarin by green tea. Ann Pharmacother. 1999;33(4):426-8. PMID: 10332534. doi:10.1345/aph.18238",
+      "Kurnik D, et al. Over-the-counter vitamin K1-containing multivitamin supplements disrupt warfarin anticoagulation in vitamin K1-depleted patients. Thromb Haemost. 2004;92(5):1018-24. PMID: 15543329. doi:10.1160/TH04-06-0346",
     ],
   },
   {
@@ -664,7 +664,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid consuming large amounts of green tea or green tea extract while taking nadolol. If green tea consumption is desired, separate it from nadolol dosing by several hours and maintain consistent intake. Monitor blood pressure and heart rate.",
     evidence: "established",
     sources: [
-      "Misaka S, et al. Green tea ingestion greatly reduces plasma concentrations of nadolol in healthy subjects. Clin Pharmacol Ther. 2014;95(4):432-8.",
+      "Misaka S, et al. Green tea ingestion greatly reduces plasma concentrations of nadolol in healthy subjects. Clin Pharmacol Ther. 2014;95(4):432-8. PMID: 24419562. doi:10.1038/clpt.2013.241",
     ],
   },
 
@@ -683,8 +683,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Limit cranberry juice intake to small amounts (no more than 8 oz/day) while on warfarin. Avoid concentrated cranberry supplements. Monitor INR more frequently when changing cranberry consumption patterns.",
     evidence: "case_report",
     sources: [
-      "Suvarna R, et al. Possible interaction between warfarin and cranberry juice. BMJ. 2003;327(7429):1454.",
-      "Aston JL, et al. Interaction between warfarin and cranberry juice. Pharmacotherapy. 2006;26(9):1314-9.",
+      "Suvarna R, et al. Possible interaction between warfarin and cranberry juice. BMJ. 2003;327(7429):1454. PMID: 14684645. doi:10.1136/bmj.327.7429.1454",
+      "Aston JL, et al. Interaction between warfarin and cranberry juice. Pharmacotherapy. 2006;26(9):1314-9. PMID: 16945054. doi:10.1592/phco.26.9.1314",
     ],
   },
 
@@ -703,8 +703,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid grapefruit and grapefruit juice entirely while taking simvastatin, lovastatin, or atorvastatin. Pravastatin, rosuvastatin, and fluvastatin are less affected and may be safer alternatives. Report any unexplained muscle pain, tenderness, or weakness immediately.",
     evidence: "established",
     sources: [
-      "Bailey DG, et al. Grapefruit-medication interactions: Forbidden fruit or avoidable consequences? CMAJ. 2013;185(4):309-16.",
-      "Lilja JJ, et al. Grapefruit juice-simvastatin interaction: effect on serum concentrations of simvastatin, simvastatin acid and HMG-CoA reductase inhibitors. Clin Pharmacol Ther. 1998;64(5):477-83.",
+      "Bailey DG, et al. Grapefruit-medication interactions: Forbidden fruit or avoidable consequences? CMAJ. 2013;185(4):309-16. PMID: 23184849. doi:10.1503/cmaj.120951",
+      "Lilja JJ, et al. Grapefruit juice-simvastatin interaction: effect on serum concentrations of simvastatin, simvastatin acid and HMG-CoA reductase inhibitors. Clin Pharmacol Ther. 1998;64(5):477-83. PMID: 9834039. doi:10.1016/S0009-9236(98)90130-8",
       "FDA: Grapefruit Juice and Some Drugs Don't Mix",
     ],
   },
@@ -722,8 +722,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid grapefruit and grapefruit juice while taking calcium channel blockers, especially felodipine and nifedipine. Monitor blood pressure closely. Switch to orange juice or other citrus that does not contain furanocoumarins.",
     evidence: "established",
     sources: [
-      "Bailey DG, et al. Interaction of citrus juices with felodipine and nifedipine. Lancet. 1991;337(8736):268-9.",
-      "Dresser GK, et al. Grapefruit juice--felodipine interaction in the elderly. Clin Pharmacol Ther. 2000;68(1):28-34.",
+      "Bailey DG, et al. Interaction of citrus juices with felodipine and nifedipine. Lancet. 1991;337(8736):268-9. PMID: 1671113. doi:10.1016/0140-6736(91)90872-m",
+      "Dresser GK, et al. Grapefruit juice--felodipine interaction in the elderly. Clin Pharmacol Ther. 2000;68(1):28-34. PMID: 10945313. doi:10.1067/mcp.2000.107524",
     ],
   },
 
@@ -742,8 +742,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "If using CoQ10 while on warfarin, maintain consistent daily dosing and monitor INR frequently, especially when starting, stopping, or changing the dose. Inform your anticoagulation clinic about CoQ10 use.",
     evidence: "case_report",
     sources: [
-      "Spigset O. Reduced effect of warfarin caused by ubidecarenone. Lancet. 1994;344(8933):1372-3.",
-      "Heck AM, et al. Potential interactions between alternative therapies and warfarin. Am J Health Syst Pharm. 2000;57(13):1221-7.",
+      "Spigset O. Reduced effect of warfarin caused by ubidecarenone. Lancet. 1994;344(8933):1372-3. PMID: 7968059. doi:10.1016/s0140-6736(94)90736-6",
+      "Heck AM, et al. Potential interactions between alternative therapies and warfarin. Am J Health Syst Pharm. 2000;57(13):1221-7. PMID: 10902065.",
     ],
   },
 
@@ -762,8 +762,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid high-dose vitamin E supplements (>400 IU/day) while on anticoagulant or antiplatelet therapy. Standard dietary intake and low-dose supplements (up to 200 IU/day) are generally considered safe. Inform your healthcare provider about vitamin E supplementation.",
     evidence: "established",
     sources: [
-      "Corrigan JJ Jr. The effect of vitamin E on warfarin-induced vitamin K deficiency. Ann N Y Acad Sci. 1982;393:361-8.",
-      "Booth SL, et al. Effect of vitamin E supplementation on vitamin K status in adults with normal coagulation status. Am J Clin Nutr. 2004;80(1):143-8.",
+      "Corrigan JJ Jr. The effect of vitamin E on warfarin-induced vitamin K deficiency. Ann N Y Acad Sci. 1982;393:361-8. PMID: 6959563. doi:10.1111/j.1749-6632.1982.tb31275.x",
+      "Booth SL, et al. Effect of vitamin E supplementation on vitamin K status in adults with normal coagulation status. Am J Clin Nutr. 2004;80(1):143-8. PMID: 15213041. doi:10.1093/ajcn/80.1.143",
     ],
   },
 
@@ -782,7 +782,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid licorice root supplements or large amounts of licorice-containing products while taking digoxin. Monitor potassium levels regularly. Deglycyrrhizinated licorice (DGL) does not cause hypokalemia and is a safer alternative.",
     evidence: "established",
     sources: [
-      "Isbrucker RA, Burdock GA. Risk and safety assessment on the consumption of Licorice root. Regul Toxicol Pharmacol. 2006;46(3):167-92.",
+      "Isbrucker RA, Burdock GA. Risk and safety assessment on the consumption of Licorice root (Glycyrrhiza sp.), its extract and powder as a food ingredient, with emphasis on the pharmacology and toxicology of glycyrrhizin. Regul Toxicol Pharmacol. 2006;46(3):167-92. PMID: 16884839. doi:10.1016/j.yrtph.2006.06.002",
       "NIH NCCIH: Licorice Root Fact Sheet",
     ],
   },
@@ -800,8 +800,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid licorice root supplements while taking diuretics. Monitor potassium levels closely. Watch for symptoms of hypokalemia: muscle weakness, cramps, fatigue, constipation, and irregular heartbeat. Use DGL as a safer alternative.",
     evidence: "established",
     sources: [
-      "Farese RV Jr, et al. Licorice-induced hypermineralocorticoidism. N Engl J Med. 1991;325(17):1223-7.",
-      "Omar HR, et al. Licorice abuse: time to send a warning message. Ther Adv Endocrinol Metab. 2012;3(4):125-38.",
+      "Farese RV Jr, et al. Licorice-induced hypermineralocorticoidism. N Engl J Med. 1991;325(17):1223-7. PMID: 1922210. doi:10.1056/NEJM199110243251706",
+      "Omar HR, et al. Licorice abuse: time to send a warning message. Ther Adv Endocrinol Metab. 2012;3(4):125-38. PMID: 23185686. doi:10.1177/2042018812454322",
     ],
   },
 
@@ -820,8 +820,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Consult your healthcare provider before using goldenseal if you take any prescription medications. Provide a complete list of all supplements to your pharmacist for interaction screening. Be especially cautious with medications that have a narrow therapeutic index.",
     evidence: "established",
     sources: [
-      "Gurley BJ, et al. In vivo assessment of botanical supplementation on human cytochrome P450 phenotypes. Clin Pharmacol Ther. 2005;77(5):415-26.",
-      "Gurley BJ, et al. Clinical assessment of effects of botanical supplementation on cytochrome P450 phenotypes. Clin Pharmacol Ther. 2008;83(1):61-9.",
+      "Gurley BJ, et al. In vivo effects of goldenseal, kava kava, black cohosh, and valerian on human cytochrome P450 1A2, 2D6, 2E1, and 3A4/5 phenotypes. Clin Pharmacol Ther. 2005;77(5):415-26. PMID: 15900287. doi:10.1016/j.clpt.2005.01.009",
+      "Gurley BJ, et al. Supplementation with goldenseal (Hydrastis canadensis), but not kava kava (Piper methysticum), inhibits human CYP3A activity in vivo. Clin Pharmacol Ther. 2008;83(1):61-9. PMID: 17495878. doi:10.1038/sj.clpt.6100222",
     ],
   },
 
@@ -840,7 +840,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Inform your healthcare provider if you use saw palmetto while on anticoagulant therapy. Monitor for signs of increased bleeding. Discontinue saw palmetto at least 2 weeks before any scheduled surgery.",
     evidence: "theoretical",
     sources: [
-      "Agbabiaka TB, et al. Serenoa repens (saw palmetto): a systematic review of adverse events. Drug Saf. 2009;32(8):637-47.",
+      "Agbabiaka TB, et al. Serenoa repens (saw palmetto): a systematic review of adverse events. Drug Saf. 2009;32(8):637-47. PMID: 19591529. doi:10.2165/00002018-200932080-00003",
       "NIH NCCIH: Saw Palmetto Fact Sheet",
     ],
   },
@@ -860,8 +860,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor blood glucose levels closely when combining milk thistle with metformin. Watch for symptoms of hypoglycemia. The interaction may actually be beneficial in some cases but should be managed under medical supervision.",
     evidence: "theoretical",
     sources: [
-      "Huseini HF, et al. The efficacy of Silybum marianum (L.) Gaertn. in type 2 diabetes. Phytother Res. 2006;20(12):1036-9.",
-      "Voroneanu L, et al. Silymarin in Type 2 Diabetes Mellitus: A Systematic Review. J Diabetes Res. 2016;2016:5147468.",
+      "Huseini HF, et al. The efficacy of Silybum marianum (L.) Gaertn. (silymarin) in the treatment of type II diabetes: a randomized, double-blind, placebo-controlled, clinical trial. Phytother Res. 2006;20(12):1036-9. PMID: 17072885. doi:10.1002/ptr.1988",
+      "Voroneanu L, et al. Silymarin in Type 2 Diabetes Mellitus: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. J Diabetes Res. 2016;2016:5147468. PMID: 27340676. doi:10.1155/2016/5147468",
     ],
   },
 
@@ -900,7 +900,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Avoid black cohosh if you have liver disease or take hepatotoxic medications. Monitor for symptoms of liver injury: jaundice, dark urine, nausea, fatigue, upper right abdominal pain. Discontinue immediately if liver symptoms develop.",
     evidence: "case_report",
     sources: [
-      "Mahady GB, et al. United States Pharmacopeia review of the black cohosh case reports of hepatotoxicity. Menopause. 2008;15(4 Pt 1):628-38.",
+      "Mahady GB, et al. United States Pharmacopeia review of the black cohosh case reports of hepatotoxicity. Menopause. 2008;15(4 Pt 1):628-38. PMID: 18340277. doi:10.1097/gme.0b013e31816054bf",
       "NIH NCCIH: Black Cohosh Fact Sheet",
     ],
   },
@@ -920,8 +920,8 @@ export const drugInteractions: InteractionSeedData[] = [
       "Use chamomile cautiously while on warfarin. Avoid large amounts of chamomile tea or concentrated supplements. Monitor INR closely and report any signs of unusual bleeding to your healthcare provider.",
     evidence: "case_report",
     sources: [
-      "Segal R, Pilote L. Warfarin interaction with Matricaria chamomilla. CMAJ. 2006;174(9):1281-2.",
-      "Heck AM, et al. Potential interactions between alternative therapies and warfarin. Am J Health Syst Pharm. 2000;57(13):1221-7.",
+      "Segal R, Pilote L. Warfarin interaction with Matricaria chamomilla. CMAJ. 2006;174(9):1281-2. PMID: 16636327. doi:10.1503/cmaj.051191",
+      "Heck AM, et al. Potential interactions between alternative therapies and warfarin. Am J Health Syst Pharm. 2000;57(13):1221-7. PMID: 10902065.",
     ],
   },
 
@@ -940,7 +940,7 @@ export const drugInteractions: InteractionSeedData[] = [
       "Monitor serum calcium levels when taking vitamin D supplements with thiazide diuretics. Avoid very high dose vitamin D supplementation (>4000 IU/day) without medical supervision. Report symptoms of hypercalcemia: increased thirst, frequent urination, nausea, constipation, confusion.",
     evidence: "established",
     sources: [
-      "Grieff M, Bushinsky DA. Diuretics, hypercalcemia and vitamin D. J Steroid Biochem Mol Biol. 2010;121(1-2):258-61.",
+      "Grieff M, Bushinsky DA. Diuretics and disorders of calcium homeostasis. Semin Nephrol. 2011;31(6):535-41. PMID: 22099510. doi:10.1016/j.semnephrol.2011.09.008",
       "NIH Office of Dietary Supplements: Vitamin D Fact Sheet",
     ],
   },

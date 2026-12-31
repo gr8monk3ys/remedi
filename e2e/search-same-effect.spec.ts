@@ -33,8 +33,12 @@ test.describe("search warns about same-effect remedies", () => {
     await expect(
       hibiscus.getByText("Same effect as your medication"),
     ).toBeVisible();
+    // Scoped to the results: the home page's example bottle, hidden while a
+    // search runs, prints its own Complementary sticker with this limit.
     await expect(
-      page.getByText("Alongside your medication, never instead of it"),
+      page
+        .locator("[data-search-result-card]")
+        .getByText("Alongside your medication, never instead of it"),
     ).toHaveCount(0);
   });
 

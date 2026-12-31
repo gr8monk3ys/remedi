@@ -89,7 +89,7 @@ const faqSections = [
       {
         question: "Is my health information secure?",
         answer:
-          "Yes. We use industry-standard encryption and security practices to protect your data. We do not store any sensitive health information beyond your search history and favorites. You can delete your account and all associated data at any time.",
+          "We store what you choose to enter: your search history, favorites, and, if you fill them in, your health profile, medication cabinet and journal. Your data travels over HTTPS, sign-in is handled by Clerk, and we never sell your data. You can delete your account and its data at any time from Settings. See our Privacy Policy for full details.",
       },
     ],
   },

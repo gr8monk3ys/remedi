@@ -72,6 +72,12 @@ export default async function PricingPage() {
             trialEligible={trialEligible}
             isAuthenticated={!!user}
           />
+          <p className="mt-6 max-w-[64ch] text-base leading-relaxed">
+            Remedi does not replace your doctor or pharmacist. Never stop or
+            change a medication without asking them. Interaction alerts cover
+            the interactions in our sources, not every one, so always check with
+            your pharmacist.
+          </p>
         </section>
 
         <section className="pb-20">
@@ -192,7 +198,7 @@ const featureComparison = [
     ...perPlan((l) => count(l.maxMedications, " meds")),
   },
   {
-    name: "Auto-interaction alerts",
+    name: "Interaction alerts (our sources, not a complete list)",
     ...perPlan((l) => l.canViewCabinetInteractions),
   },
   {
@@ -201,7 +207,7 @@ const featureComparison = [
   },
   { name: "Remedy tracking journal", ...perPlan((l) => l.canTrackJournal) },
   {
-    name: "Effectiveness charts",
+    name: "Journal charts of your own ratings",
     free: false,
     basic: "Per remedy",
     premium: "Cross-remedy",
@@ -211,16 +217,10 @@ const featureComparison = [
     ...perPlan((l) => count(l.maxReportsPerMonth, "/month")),
   },
   {
-    name: "AI-powered journal insights",
-    free: false,
-    basic: false,
-    premium: true,
-  },
-  {
     name: "Weekly digest",
     free: "Generic",
     basic: "Personalized",
-    premium: "Full + AI insights",
+    premium: "Full + AI journal summary",
   },
   { name: "Search history", ...perPlan((l) => l.canAccessHistory) },
   {
@@ -260,6 +260,6 @@ const faqs = [
   {
     question: "Is my data secure?",
     answer:
-      "Absolutely. We use industry-standard encryption and security practices. Your data is never sold to third parties, and you can export or delete your data at any time.",
+      "Your data travels over HTTPS, sign-in is handled by Clerk, and we never sell your data. You can delete your account and its data at any time from Settings. On a paid plan or the trial, you can also export it as a file.",
   },
 ];

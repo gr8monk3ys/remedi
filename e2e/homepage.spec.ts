@@ -93,10 +93,10 @@ test.describe("Homepage", () => {
       page.getByText("What a label is allowed to claim"),
     ).toBeVisible();
     await expect(
-      page.getByText("Studied or traditionally used for a similar purpose"),
+      page.getByText("It is not a treatment for the condition the drug treats"),
     ).toBeVisible();
     await expect(
-      page.getByText("Sometimes used alongside the drug, never instead of it"),
+      page.getByText("Ask your doctor or pharmacist before you combine them"),
     ).toBeVisible();
     await expect(page.getByText("Offers general support only")).toBeVisible();
   });

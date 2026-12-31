@@ -44,14 +44,14 @@ export const REPLACEMENT_TYPE_META: Record<
   Alternative: {
     label: "Similar use",
     description:
-      "Studied or traditionally used for a similar purpose. Not a replacement for this medication. Never stop or change a prescribed medication without talking to your doctor or pharmacist.",
-    limit: "Not a replacement for your medication",
+      "Studied or traditionally used for a related symptom. It is not a treatment for the condition this medication treats, and it does not replace it. Evidence varies: see the rating and sources. Never stop or change a prescribed medication without talking to your doctor or pharmacist.",
+    limit: "Does not treat what your medication treats or replace it",
     badgeClassName: "bg-label-similar text-label-ink",
   },
   Complementary: {
     label: "Complementary",
     description:
-      "Sometimes used alongside conventional treatment, never instead of it. Ask your doctor or pharmacist about interactions first.",
+      "Some people take it with conventional treatment, never instead of it. Ask your doctor or pharmacist before you combine them, and check interactions first.",
     limit: "Alongside your medication, never instead of it",
     badgeClassName: "bg-label-complementary text-label-ink",
   },
